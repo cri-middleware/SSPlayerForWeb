@@ -13,7 +13,7 @@ import { defineConfig } from 'tsdown';
 // and `scripts/install.mjs` refuses to deploy a bundle that still has one.
 //
 // The conversion Worker is inlined too, as a string — the `./worker-source`
-// entry of `@spritestudio/ssconverter-importer`. It could have been a second
+// entry of `ssconverter-importer`. It could have been a second
 // file in the plugin folder, but a string costs less in every direction: the
 // folder is under `data/`, which an export copies wholesale into the shipped
 // game, and a separate file could go missing or fall out of step with the
@@ -43,7 +43,7 @@ export default defineConfig({
   deps: {
     alwaysBundle: [
       // The importer, and the Worker's bundle as a string (`./worker-source`).
-      /^@spritestudio\/ssconverter-importer(\/|$)/,
+      /^ssconverter-importer(\/|$)/,
       // Bundled here as well as in the Worker: it is what converts when a
       // builder build turns out not to let the plugin start one.
       '@spritestudio/ssconverter-core',

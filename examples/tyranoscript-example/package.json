@@ -12,7 +12,7 @@
     "clean": "rimraf data/others/plugin/ssplayer/main.js data/others/plugin/ssplayer/ssruntime_bg.wasm"
   },
   "dependencies": {
-    "@spritestudio/ssplayer-tyranoscript": "workspace:*"
+    "ssplayer-tyranoscript": "workspace:*"
   },
   "license": "BSD-3-Clause"
 }

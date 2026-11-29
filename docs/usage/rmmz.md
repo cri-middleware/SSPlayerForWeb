@@ -16,7 +16,7 @@ the bundled sample MZ project in your browser.
 
 1. Download `ssplayer-rmmz-plugin-<version>.zip` from
    [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-rmmz&expanded=true): open the Release named
-   `@spritestudio/ssplayer-rmmz <version>` and take the file under **Assets**, not the
+   `ssplayer-rmmz <version>` and take the file under **Assets**, not the
    *Source code* archives. It holds `ssplayer-rpgmakermz.js`, `ssruntime_bg.wasm` and
    `ssconverter_bg.wasm`.
 2. Unzip it and copy the three files themselves — not a folder around them — into your project's

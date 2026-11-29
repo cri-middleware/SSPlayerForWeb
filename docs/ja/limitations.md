@@ -48,10 +48,10 @@ IIFE バンドルとして提供されるため、**npm からはインストー
 | `@spritestudio/ssplayer-pixi` | npm |
 | `@spritestudio/ssplayer-pixi-ui` | npm |
 | `@spritestudio/ssconverter-core` | npm |
-| `@spritestudio/ssplayer-rmmz` | プラグイン ZIP、または[ソースからビルド](https://github.com/cri-middleware/SSPlayerForWeb/blob/main/packages/ssplayer-rmmz/README.ja.md#コントリビューター向け--ソースからビルド) |
-| `@spritestudio/ssplayer-tyranoscript` | プラグイン ZIP、または[ソースからビルド](https://github.com/cri-middleware/SSPlayerForWeb/blob/main/packages/ssplayer-tyranoscript/README.ja.md#コントリビューター向け--ソースからビルド) |
-| `@spritestudio/ssplayer-tyranobuilder` | `ssplayer.tbp` をティラノビルダーのプラグイン設定から追加、または[ソースからビルド](https://github.com/cri-middleware/SSPlayerForWeb/blob/main/packages/ssplayer-tyranobuilder/README.ja.md#コントリビューター向け--ソースからビルド) |
-| `@spritestudio/ssconverter-web` | GitHub Pages（`/ssconverter/`）でホスト、リポジトリ同梱の Node CLI |
+| `ssplayer-rmmz` | プラグイン ZIP、または[ソースからビルド](https://github.com/cri-middleware/SSPlayerForWeb/blob/main/packages/ssplayer-rmmz/README.ja.md#コントリビューター向け--ソースからビルド) |
+| `ssplayer-tyranoscript` | プラグイン ZIP、または[ソースからビルド](https://github.com/cri-middleware/SSPlayerForWeb/blob/main/packages/ssplayer-tyranoscript/README.ja.md#コントリビューター向け--ソースからビルド) |
+| `ssplayer-tyranobuilder` | `ssplayer.tbp` をティラノビルダーのプラグイン設定から追加、または[ソースからビルド](https://github.com/cri-middleware/SSPlayerForWeb/blob/main/packages/ssplayer-tyranobuilder/README.ja.md#コントリビューター向け--ソースからビルド) |
+| `ssconverter-web` | GitHub Pages（`/ssconverter/`）でホスト、リポジトリ同梱の Node CLI |
 
 ## RPG ツクール MZ {#rpg-maker-mz-beta}
 

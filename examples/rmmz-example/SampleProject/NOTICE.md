@@ -1,6 +1,6 @@
 # Third-Party Notices — rmmz-example SampleProject
 
-This RPG Maker MZ project demonstrates `@spritestudio/ssplayer-rmmz`. It bundles
+This RPG Maker MZ project demonstrates `ssplayer-rmmz`. It bundles
 files that are **NOT** covered by this repository's BSD-3-Clause `LICENSE.md`.
 Each belongs to its respective owner under the license noted below.
 

@@ -1,6 +1,6 @@
 [**English**](./README.md) | [**日本語**](./README.ja.md)
 
-# @spritestudio/ssplayer-rmmz
+# ssplayer-rmmz
 
 **SpriteStudio**（`.ssab`）アニメーションを **RPG ツクール MZ** で再生するプラグインです。キャラやピクチャと正しい前後関係（Z 順）で表示されます。
 
@@ -15,7 +15,7 @@
 
 RPG ツクール MZ と、**SpriteStudio 7.6 以上**で作成したプロジェクトを用意してください。
 
-1. **導入**: [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-rmmz&expanded=true) から `ssplayer-rmmz-plugin-<version>.zip` をダウンロードします。`@spritestudio/ssplayer-rmmz <version>` という名前の Release を開き、**Assets** にあるファイルを取ってください（*Source code* のアーカイブではありません）。中の 3 ファイル（`ssplayer-rpgmakermz.js`・`ssruntime_bg.wasm`・`ssconverter_bg.wasm`）をゲームの `js/plugins/` にフラットに展開し、**ツール → プラグイン管理**で **ssplayer-rpgmakermz** を ON にします。
+1. **導入**: [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-rmmz&expanded=true) から `ssplayer-rmmz-plugin-<version>.zip` をダウンロードします。`ssplayer-rmmz <version>` という名前の Release を開き、**Assets** にあるファイルを取ってください（*Source code* のアーカイブではありません）。中の 3 ファイル（`ssplayer-rpgmakermz.js`・`ssruntime_bg.wasm`・`ssconverter_bg.wasm`）をゲームの `js/plugins/` にフラットに展開し、**ツール → プラグイン管理**で **ssplayer-rpgmakermz** を ON にします。
 2. **変換**: ゲームの直下に `SpriteStudio_Source/` フォルダを作り、SpriteStudio のプロジェクトを `.sspj` だけでなくフォルダごとコピーして、テストプレイを開始します。タイトルが出る前にプロジェクトが `spritestudio/<プロジェクト名>/` へ変換されます。`.ssab` はアニメーションファイル（`.ssae`）1 つにつき 1 つです。
 
    ```
@@ -72,8 +72,8 @@ SpriteStudio のデータが手元に無くても始められます。[公式の
 ### ビルドして試す
 
 ```sh
-pnpm --filter @spritestudio/ssplayer-rmmz build      # dist/browser/ssplayer-rpgmakermz.js
-pnpm --filter @spritestudio/ssplayer-rmmz run pack   # dist/pack/ssplayer-rmmz-plugin-<v>.zip
+pnpm --filter ssplayer-rmmz build      # dist/browser/ssplayer-rpgmakermz.js
+pnpm --filter ssplayer-rmmz run pack   # dist/pack/ssplayer-rmmz-plugin-<v>.zip
 ```
 
 同梱の MZ サンプルで動かすには、次のようにします。

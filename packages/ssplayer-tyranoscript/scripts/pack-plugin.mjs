@@ -8,7 +8,7 @@
 //          readme.txt           (from plugin/readme.txt, {{VERSION}} filled in)
 //
 // A user drops the `ssplayer/` folder into `data/others/plugin/`. Run after
-// `pnpm --filter @spritestudio/ssplayer-tyranoscript run build`.
+// `pnpm --filter ssplayer-tyranoscript run build`.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
@@ -34,7 +34,7 @@ for (const [label, p] of [
   ['readme.txt', readmeTxt],
 ]) {
   if (!existsSync(p)) {
-    console.error(`[pack] missing ${label}: ${p}\n  → build first: pnpm --filter @spritestudio/ssplayer-tyranoscript run build`);
+    console.error(`[pack] missing ${label}: ${p}\n  → build first: pnpm --filter ssplayer-tyranoscript run build`);
     process.exit(1);
   }
 }

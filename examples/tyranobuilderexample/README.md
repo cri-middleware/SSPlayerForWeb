@@ -3,7 +3,7 @@
 [日本語](./README.ja.md)
 
 A TyranoBuilder project that plays a SpriteStudio animation with the
-`@spritestudio/ssplayer-tyranobuilder` components. Its one scene,
+`ssplayer-tyranobuilder` components. Its one scene,
 `data/scenario/scene1.ks`, shows Ringo, switches its animation, waits for one to
 finish, and moves it.
 

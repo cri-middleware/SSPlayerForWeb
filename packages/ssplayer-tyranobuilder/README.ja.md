@@ -1,11 +1,11 @@
 [**English**](./README.md) | [**日本語**](./README.ja.md)
 
-# @spritestudio/ssplayer-tyranobuilder
+# ssplayer-tyranobuilder
 
 **ティラノビルダー** で **SpriteStudio** のアニメを使えるようにするプラグインです。コンポーネントパレットから配置するだけで、シナリオを書く必要はありません。
 
 > **対象読者:** ティラノビルダーで制作する方。シナリオを手書きする場合は
-> [`@spritestudio/ssplayer-tyranoscript`](../ssplayer-tyranoscript/README.ja.md)
+> [`ssplayer-tyranoscript`](../ssplayer-tyranoscript/README.ja.md)
 > を使ってください（同じ `[ss_*]` タグを TyranoScript に追加します）。
 
 ▶️ **[オンラインデモ](https://cri-middleware.github.io/SSPlayerForWeb/examples/tyranoscript/)** —
@@ -17,7 +17,7 @@
 
 ティラノビルダーと、**SpriteStudio 7.6 以上**で作成したプロジェクトを用意してください。
 
-1. **導入**: [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-tyranobuilder&expanded=true) から `ssplayer.tbp` をダウンロードします。`@spritestudio/ssplayer-tyranobuilder <version>` という名前の Release を開き、**Assets** にあるファイルを取ってください（*Source code* のアーカイブではありません）。ティラノビルダーでメニューの **プロジェクト → プラグイン** を開き、**プラグインを追加** でそのファイルを選びます。ティラノビルダーはファイル名からプラグイン名を決めるので、`ssplayer.tbp` の名前は変えないでください。必要なのはこのファイルだけです（TyranoScript 用プラグインの `init.ks`・`main.js`・`ssruntime_bg.wasm` も入っています）。
+1. **導入**: [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-tyranobuilder&expanded=true) から `ssplayer.tbp` をダウンロードします。`ssplayer-tyranobuilder <version>` という名前の Release を開き、**Assets** にあるファイルを取ってください（*Source code* のアーカイブではありません）。ティラノビルダーでメニューの **プロジェクト → プラグイン** を開き、**プラグインを追加** でそのファイルを選びます。ティラノビルダーはファイル名からプラグイン名を決めるので、`ssplayer.tbp` の名前は変えないでください。必要なのはこのファイルだけです（TyranoScript 用プラグインの `init.ks`・`main.js`・`ssruntime_bg.wasm` も入っています）。
 2. **アニメを追加**: SpriteStudio のプロジェクトを `.sspj` だけでなくフォルダごと、ゲームのフォルダの `SpriteStudio_Source/` にコピーし（初めてプロジェクトを開いたときにプラグインが作ります）、プロジェクトを開くか開き直します。開くときに変換され、メッセージで知らせます。
 
    ```
@@ -51,10 +51,10 @@ SpriteStudio のデータが手元に無くても始められます。[公式の
 *プラグインの利用者はここまで。以下はプラグインを開発する人向けです。*
 
 ```sh
-pnpm --filter @spritestudio/ssplayer-tyranoscript  run build   # ランタイム側
-pnpm --filter @spritestudio/ssplayer-tyranobuilder run build
-pnpm --filter @spritestudio/ssplayer-tyranobuilder run pack    # → dist/pack/ssplayer.tbp
-pnpm --filter @spritestudio/ssplayer-tyranobuilder run test
+pnpm --filter ssplayer-tyranoscript  run build   # ランタイム側
+pnpm --filter ssplayer-tyranobuilder run build
+pnpm --filter ssplayer-tyranobuilder run pack    # → dist/pack/ssplayer.tbp
+pnpm --filter ssplayer-tyranobuilder run test
 ```
 
 ビルドのたびにインストールダイアログを操作するのは手間なので、プロジェクトへ直接配置できます:

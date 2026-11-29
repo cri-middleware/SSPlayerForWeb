@@ -1,6 +1,6 @@
 [**English**](./README.md) | [**日本語**](./README.ja.md)
 
-# @spritestudio/ssconverter-web
+# ssconverter-web
 
 Convert SpriteStudio project files (`.sspj`) into the runtime binary format
 (`.ssab`) the players load — in your browser or from the command line.
@@ -53,7 +53,7 @@ Hosted on GitHub Pages at
 From a clone, a Vite **dev server** serves the same tool at the URL it prints:
 
 ```bash
-pnpm --filter @spritestudio/ssconverter-web dev
+pnpm --filter ssconverter-web dev
 ```
 
 Drop the **folder** containing your `.sspj` project into the page, and download the

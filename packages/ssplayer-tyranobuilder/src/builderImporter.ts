@@ -23,7 +23,7 @@ import {
   type AutoImporterOptions,
   type ImportRunResult,
   type PlannedJob,
-} from '@spritestudio/ssconverter-importer';
+} from 'ssconverter-importer';
 
 import { EMPTY_PACK, readPackContents, type PackContents } from './packContents.js';
 

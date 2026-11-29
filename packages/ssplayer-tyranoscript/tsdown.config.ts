@@ -37,7 +37,7 @@ export default defineConfig([
     // needs must be inlined into main.js. Only the WASM binary stays external.
     deps: {
       alwaysBundle: [
-        '@spritestudio/ssplayer-tyranoscript',
+        'ssplayer-tyranoscript',
         '@spritestudio/ssplayer-webgl',
         '@spritestudio/ssplayer-core',
         'flatbuffers',

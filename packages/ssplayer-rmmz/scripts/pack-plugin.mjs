@@ -12,7 +12,7 @@
 // converter is optional: without it the plugin plays .ssab and converts
 // nothing, so an author who converts by hand can leave it out.
 //
-// Run after `pnpm --filter @spritestudio/ssplayer-rmmz run build`.
+// Run after `pnpm --filter ssplayer-rmmz run build`.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
@@ -43,7 +43,7 @@ for (const [label, p] of [
   ['ssconverter_bg.wasm', converterWasm],
 ]) {
   if (!existsSync(p)) {
-    console.error(`[pack] missing ${label}: ${p}\n  → build first: pnpm --filter @spritestudio/ssplayer-rmmz run build`);
+    console.error(`[pack] missing ${label}: ${p}\n  → build first: pnpm --filter ssplayer-rmmz run build`);
     process.exit(1);
   }
 }

@@ -1,6 +1,6 @@
 [**English**](./README.md) | [**日本語**](./README.ja.md)
 
-# @spritestudio/ssconverter-web
+# ssconverter-web
 
 SpriteStudio のプロジェクトファイル（`.sspj`）を、プレイヤーが読み込むランタイムバイナリ形式（`.ssab`）へ変換します。ブラウザでも、コマンドラインでも実行できます。
 
@@ -45,7 +45,7 @@ GitHub Pages の **[/ssconverter/](https://cri-middleware.github.io/SSPlayerForW
 でホストしています。clone 済みであれば、Vite **開発サーバー**でも同じツールを起動できます（表示された URL を開いてください）。
 
 ```bash
-pnpm --filter @spritestudio/ssconverter-web dev
+pnpm --filter ssconverter-web dev
 ```
 
 `.sspj` プロジェクトが入ったフォルダをページにドロップして、変換された

@@ -326,7 +326,7 @@ importers:
       '@spritestudio/ssplayer-core':
         specifier: workspace:*
         version: link:../../packages/ssplayer-core
-      '@spritestudio/ssplayer-rmmz':
+      ssplayer-rmmz:
         specifier: workspace:*
         version: link:../../packages/ssplayer-rmmz
 
@@ -335,12 +335,12 @@ importers:
       '@spritestudio/ssplayer-core':
         specifier: workspace:*
         version: link:../../packages/ssplayer-core
-      '@spritestudio/ssplayer-rmmz':
-        specifier: workspace:*
-        version: link:../../packages/ssplayer-rmmz
       pixi.js:
         specifier: ^5.3.12
         version: 5.3.12
+      ssplayer-rmmz:
+        specifier: workspace:*
+        version: link:../../packages/ssplayer-rmmz
     devDependencies:
       typescript:
         specifier: ^7.0.2
@@ -391,13 +391,13 @@ importers:
 
   examples/tyranobuilderexample:
     dependencies:
-      '@spritestudio/ssplayer-tyranobuilder':
+      ssplayer-tyranobuilder:
         specifier: workspace:*
         version: link:../../packages/ssplayer-tyranobuilder
 
   examples/tyranoscript-example:
     dependencies:
-      '@spritestudio/ssplayer-tyranoscript':
+      ssplayer-tyranoscript:
         specifier: workspace:*
         version: link:../../packages/ssplayer-tyranoscript
 
@@ -513,12 +513,12 @@ importers:
 
   packages/ssplayer-rmmz:
     dependencies:
-      '@spritestudio/ssconverter-importer':
-        specifier: workspace:^
-        version: link:../ssconverter-importer
       '@spritestudio/ssplayer-webgl':
         specifier: workspace:^
         version: link:../ssplayer-webgl
+      ssconverter-importer:
+        specifier: workspace:^
+        version: link:../ssconverter-importer
     devDependencies:
       fflate:
         specifier: ^0.8.3
@@ -538,12 +538,12 @@ importers:
 
   packages/ssplayer-tyranobuilder:
     dependencies:
-      '@spritestudio/ssconverter-importer':
-        specifier: workspace:^
-        version: link:../ssconverter-importer
       '@spritestudio/ssplayer-core':
         specifier: workspace:^
         version: link:../ssplayer-core
+      ssconverter-importer:
+        specifier: workspace:^
+        version: link:../ssconverter-importer
     devDependencies:
       fflate:
         specifier: ^0.8.3

@@ -46,12 +46,12 @@ export default defineConfig([
     // Only the WASM binaries and the host-provided PIXI stay external.
     deps: {
       alwaysBundle: [
-        '@spritestudio/ssplayer-rmmz',
+        'ssplayer-rmmz',
         '@spritestudio/ssplayer-webgl',
         '@spritestudio/ssplayer-core',
         'flatbuffers',
         // The importer, and the conversion Worker as a string.
-        /^@spritestudio\/ssconverter-importer(\/|$)/,
+        /^ssconverter-importer(\/|$)/,
         '@spritestudio/ssconverter-core',
       ],
     },

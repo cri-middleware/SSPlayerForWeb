@@ -78,7 +78,7 @@ document.body.appendChild(app.view);
 async function boot() {
   // Import the package only AFTER window.PIXI is set (SSPlayer resolves its base
   // Container class from the global at import time).
-  const { SSPlayer } = await import('@spritestudio/ssplayer-rmmz');
+  const { SSPlayer } = await import('ssplayer-rmmz');
 
   setStatus('loading WASM…');
   await SSPlayer.initialize(ssruntimeWasmUrl);

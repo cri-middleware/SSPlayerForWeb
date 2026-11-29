@@ -9,7 +9,7 @@
     "build": "echo \"tyranobuilderexample is a TyranoBuilder project; no build step\""
   },
   "dependencies": {
-    "@spritestudio/ssplayer-tyranobuilder": "workspace:*"
+    "ssplayer-tyranobuilder": "workspace:*"
   },
   "license": "BSD-3-Clause"
 }

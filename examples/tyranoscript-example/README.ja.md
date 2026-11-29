@@ -2,7 +2,7 @@
 
 [English](./README.md)
 
-`@spritestudio/ssplayer-tyranoscript` の `[ss_*]` カスタムタグを、実際の **TyranoScript**
+`ssplayer-tyranoscript` の `[ss_*]` カスタムタグを、実際の **TyranoScript**
 プロジェクト上で表示・再生する最小サンプルです。
 
 > **TyranoScript 本体はこのリポジトリに含まれません。**
@@ -71,7 +71,7 @@ examples/tyranoscript-example/
 
 ```bash
 # 1) パッケージをビルド（dist/browser/main.js を生成）
-pnpm --filter @spritestudio/ssplayer-tyranoscript run build
+pnpm --filter ssplayer-tyranoscript run build
 
 # 2) 生成物（main.js + wasm）を data/others/plugin/ssplayer/ へ同期
 #    ★ パッケージを編集したら毎回これを回すのが基本ループ
@@ -96,7 +96,7 @@ pnpm --filter tyranoscript-example run dev
 
 ```
 packages/ssplayer-tyranoscript/src/* を編集
-  → pnpm --filter @spritestudio/ssplayer-tyranoscript run build
+  → pnpm --filter ssplayer-tyranoscript run build
   → pnpm --filter tyranoscript-example run sync:plugin
   → dev サーバをリロード（サーバ再起動は不要。ブラウザ強制リロードでキャッシュ回避）
 ```
@@ -104,7 +104,7 @@ packages/ssplayer-tyranoscript/src/* を編集
 ロジックの速い内側ループは、実エンジン不要の vitest モックで回せます:
 
 ```bash
-pnpm --filter @spritestudio/ssplayer-tyranoscript run test
+pnpm --filter ssplayer-tyranoscript run test
 ```
 
 ## トラブルシューティング

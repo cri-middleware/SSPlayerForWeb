@@ -1,13 +1,13 @@
 [**English**](./README.md) | [**日本語**](./README.ja.md)
 
-# @spritestudio/ssplayer-tyranoscript
+# ssplayer-tyranoscript
 
 Show and play **SpriteStudio** animations in a **TyranoScript** visual novel by
 writing `[ss_*]` tags in your scenario — no coding required.
 
 > **Who this is for:** scenario writers using TyranoScript.
 > Using **TyranoBuilder**? Install
-> [`@spritestudio/ssplayer-tyranobuilder`](../ssplayer-tyranobuilder/README.md)
+> [`ssplayer-tyranobuilder`](../ssplayer-tyranobuilder/README.md)
 > instead: it wraps this runtime, adds the animations to the component palette,
 > and converts your `.sspj` files for you.
 
@@ -25,7 +25,7 @@ You need a TyranoScript project, and a project made in **SpriteStudio 7.6 or lat
 
 1. **Install**: Download `ssplayer-tyranoscript-plugin-<version>.zip` from
    [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-tyranoscript&expanded=true):
-   open the Release named `@spritestudio/ssplayer-tyranoscript <version>` and take the
+   open the Release named `ssplayer-tyranoscript <version>` and take the
    file under **Assets**, not the *Source code* archives. Unzip it and copy the
    `ssplayer/` folder inside into your project's `data/others/plugin/`, keeping its name —
    `[plugin name="ssplayer"]` looks for it there.
@@ -139,8 +139,8 @@ control. Remaining work lives in
 Not published to npm (`private`). TyranoScript authors consume the plugin bundle:
 
 ```bash
-pnpm --filter @spritestudio/ssplayer-tyranoscript run build   # dist/browser/main.js
-pnpm --filter @spritestudio/ssplayer-tyranoscript run pack    # dist/pack/ssplayer-tyranoscript-plugin-<ver>.zip
+pnpm --filter ssplayer-tyranoscript run build   # dist/browser/main.js
+pnpm --filter ssplayer-tyranoscript run pack    # dist/pack/ssplayer-tyranoscript-plugin-<ver>.zip
 ```
 
 `pack` zips `ssplayer/{init.ks, main.js, ssruntime_bg.wasm, readme.txt}`, the archive the package's
@@ -150,7 +150,7 @@ template lives in [`plugin/`](./plugin/README.md) (its README is in Japanese).
 ### API (ESM)
 
 ```ts
-import { registerSSTags } from '@spritestudio/ssplayer-tyranoscript';
+import { registerSSTags } from 'ssplayer-tyranoscript';
 
 // Call once the TyranoScript runtime is up to register [ss_*].
 // Uses the global TYRANO when omitted; a no-op returning false if Tyrano is absent.
@@ -160,8 +160,8 @@ registerSSTags();
 ### Development
 
 ```bash
-pnpm --filter @spritestudio/ssplayer-tyranoscript run build   # dist/index.js + dist/browser/main.js
-pnpm --filter @spritestudio/ssplayer-tyranoscript run test    # vitest (mock TYRANO harness, no real engine)
+pnpm --filter ssplayer-tyranoscript run build   # dist/index.js + dist/browser/main.js
+pnpm --filter ssplayer-tyranoscript run test    # vitest (mock TYRANO harness, no real engine)
 pnpm --filter tyranoscript-example run sync:plugin             # copy the built plugin + wasm into the example
 ```
 

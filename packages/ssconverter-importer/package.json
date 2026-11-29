@@ -1,5 +1,5 @@
 {
-  "name": "@spritestudio/ssconverter-importer",
+  "name": "ssconverter-importer",
   "version": "7.0.0-beta.1",
   "description": "The auto-importer the in-repo editor plugins share: converts the SpriteStudio projects (.sspj) in a source folder to .ssab, and only the ones that changed",
   "type": "module",

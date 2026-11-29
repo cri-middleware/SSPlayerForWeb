@@ -2,7 +2,7 @@
 
 [English](./README.md)
 
-`@spritestudio/ssplayer-tyranobuilder` のコンポーネントで SpriteStudio のアニメーションを再生する、ティラノビルダーのプロジェクトです。シーンは `data/scenario/scene1.ks` の 1 つで、Ringo を表示し、アニメーションを切り替え、終わるまで待ち、移動させます。
+`ssplayer-tyranobuilder` のコンポーネントで SpriteStudio のアニメーションを再生する、ティラノビルダーのプロジェクトです。シーンは `data/scenario/scene1.ks` の 1 つで、Ringo を表示し、アニメーションを切り替え、終わるまで待ち、移動させます。
 
 ## コミットしているもの
 

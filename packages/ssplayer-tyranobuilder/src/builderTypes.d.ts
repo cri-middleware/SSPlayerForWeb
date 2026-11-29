@@ -9,14 +9,14 @@
 //   - `js/app/core/plugin.js` — how plugins are loaded and what `TB` holds
 //   - `js/app/core/io.js`     — the `TB.io` methods
 
-import type { HostBackend, HostFsModule } from '@spritestudio/ssconverter-importer';
+import type { HostBackend, HostFsModule } from 'ssconverter-importer';
 
 /**
  * `window.studio_api` — installed by the builder's `preload.js` via
  * `contextBridge.exposeInMainWorld`. This is the whole reason an in-editor
  * importer is possible at all: the renderer gets real filesystem access. Its
  * filesystem half is what the shared importer is written against
- * (`HostBackend`, in `@spritestudio/ssconverter-importer`).
+ * (`HostBackend`, in `ssconverter-importer`).
  */
 export interface StudioApi extends HostBackend {
   /** `fs-extra`. */

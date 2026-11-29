@@ -1,6 +1,6 @@
 // Copy the freshly-built ssplayer-rmmz plugin assets into this RPG Maker MZ
 // project's js/plugins/ folder. Both files are git-ignored build artefacts —
-// run this after `pnpm --filter @spritestudio/ssplayer-rmmz run build`.
+// run this after `pnpm --filter ssplayer-rmmz run build`.
 //
 //   ssplayer-rpgmakermz.js  ← packages/ssplayer-rmmz/dist/browser/ (IIFE, self-registers)
 //   ssruntime_bg.wasm       ← packages/ssplayer-core/wasm-nosimd/ (no-SIMD runtime;
@@ -35,7 +35,7 @@ for (const { from, to } of copies) {
   } catch {
     console.error(
       `[sync-plugin] missing ${from}\n` +
-        `  → build first: pnpm --filter @spritestudio/ssplayer-rmmz run build`,
+        `  → build first: pnpm --filter ssplayer-rmmz run build`,
     );
     process.exit(1);
   }

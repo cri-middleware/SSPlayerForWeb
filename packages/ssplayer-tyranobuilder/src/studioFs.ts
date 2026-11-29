@@ -1,6 +1,6 @@
 // The importer's filesystem, as the builder publishes it.
 
-import { HostFs } from '@spritestudio/ssconverter-importer';
+import { HostFs } from 'ssconverter-importer';
 
 /** Throws unless the builder actually exposed its filesystem bridge. */
 export function studioFs(): HostFs {

@@ -17,8 +17,8 @@ import {
   ImportLog,
   type HostFs,
   type ImportRunResult,
-} from '@spritestudio/ssconverter-importer';
-import workerSource from '@spritestudio/ssconverter-importer/worker-source';
+} from 'ssconverter-importer';
+import workerSource from 'ssconverter-importer/worker-source';
 
 import { BuilderImporter } from './builderImporter.js';
 import type { BuilderComponentEntry, JQueryLike, TB } from './builderTypes.js';
@@ -494,7 +494,7 @@ export class plugin_setting {
    * Contributed to `data/scenario/system/plugin_third.ks`, which the builder
    * regenerates on every load. `[plugin name="ssplayer"]` makes TyranoScript
    * run `data/others/plugin/ssplayer/init.ks` at game boot — that is the
-   * runtime half (`@spritestudio/ssplayer-tyranoscript`). Emit nothing when it is not
+   * runtime half (`ssplayer-tyranoscript`). Emit nothing when it is not
    * installed, or the game would fail on a missing `init.ks`.
    */
   getPluginTag(): string {

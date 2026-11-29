@@ -20,7 +20,7 @@ import { tmpdir } from 'node:os';
 import * as nodePath from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { HostFs } from '@spritestudio/ssconverter-importer';
+import { HostFs } from 'ssconverter-importer';
 import { afterAll, describe, expect, it } from 'vitest';
 
 import {

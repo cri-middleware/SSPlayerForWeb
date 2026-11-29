@@ -1,4 +1,4 @@
-// @spritestudio/ssplayer-rmmz
+// ssplayer-rmmz
 //
 // RPG Maker MZ (PixiJS v5) renderer + plugin glue for the SpriteStudio-SDK
 // player. This ESM entry is side-effect-free: importing it does NOT register any

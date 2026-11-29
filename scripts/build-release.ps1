@@ -75,9 +75,9 @@ $STAGES = @("install", "wasm", "build", "typecheck", "test", "npm", "plugins")
 # grows a `pack` script without a row here, which would otherwise read as a
 # release with one plugin missing.
 $PLUGIN_ROWS = @(
-    @{ Package = "@spritestudio/ssplayer-rmmz";         Pattern = "dist/pack/ssplayer-rmmz-plugin-%v.zip" }
-    @{ Package = "@spritestudio/ssplayer-tyranoscript"; Pattern = "dist/pack/ssplayer-tyranoscript-plugin-%v.zip" }
-    @{ Package = "@spritestudio/ssplayer-tyranobuilder"; Pattern = "dist/pack/ssplayer.tbp" }
+    @{ Package = "ssplayer-rmmz";         Pattern = "dist/pack/ssplayer-rmmz-plugin-%v.zip" }
+    @{ Package = "ssplayer-tyranoscript"; Pattern = "dist/pack/ssplayer-tyranoscript-plugin-%v.zip" }
+    @{ Package = "ssplayer-tyranobuilder"; Pattern = "dist/pack/ssplayer.tbp" }
 )
 
 function Fail {

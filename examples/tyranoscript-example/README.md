@@ -2,7 +2,7 @@
 
 [日本語](./README.ja.md)
 
-A minimal sample that shows and plays `@spritestudio/ssplayer-tyranoscript`'s `[ss_*]` custom
+A minimal sample that shows and plays `ssplayer-tyranoscript`'s `[ss_*]` custom
 tags in a real **TyranoScript** project.
 
 > **TyranoScript itself is not in this repository.**
@@ -80,7 +80,7 @@ examples/tyranoscript-example/
 
 ```bash
 # 1) build the package (produces dist/browser/main.js)
-pnpm --filter @spritestudio/ssplayer-tyranoscript run build
+pnpm --filter ssplayer-tyranoscript run build
 
 # 2) sync the output (main.js + wasm) into data/others/plugin/ssplayer/
 #    ★ run this after every change to the package: it is the basic loop
@@ -107,7 +107,7 @@ It works when `[ss_new]` shows the Ringo animation on layer 0 and loops it. To c
 
 ```
 edit packages/ssplayer-tyranoscript/src/*
-  → pnpm --filter @spritestudio/ssplayer-tyranoscript run build
+  → pnpm --filter ssplayer-tyranoscript run build
   → pnpm --filter tyranoscript-example run sync:plugin
   → reload the dev server's page (no server restart needed; force-reload to skip the cache)
 ```
@@ -115,7 +115,7 @@ edit packages/ssplayer-tyranoscript/src/*
 The fast inner loop on the logic runs on vitest mocks, with no real engine:
 
 ```bash
-pnpm --filter @spritestudio/ssplayer-tyranoscript run test
+pnpm --filter ssplayer-tyranoscript run test
 ```
 
 ## Troubleshooting

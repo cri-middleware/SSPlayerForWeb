@@ -1,5 +1,5 @@
 // Copy the ssplayer-tyranoscript plugin folder into this TyranoScript project.
-// Run this after `pnpm --filter @spritestudio/ssplayer-tyranoscript run build`.
+// Run this after `pnpm --filter ssplayer-tyranoscript run build`.
 //
 //   main.js            ← packages/ssplayer-tyranoscript/dist/browser/main.js (IIFE, self-registers [ss_*])
 //   ssruntime_bg.wasm  ← packages/ssplayer-core/dist/ssruntime_bg.wasm (the runtime binary)
@@ -41,7 +41,7 @@ for (const { from, to } of copies) {
   } catch {
     console.error(
       `[sync-plugin] missing ${from}\n` +
-        `  → build first: pnpm --filter @spritestudio/ssplayer-tyranoscript run build`,
+        `  → build first: pnpm --filter ssplayer-tyranoscript run build`,
     );
     process.exit(1);
   }
