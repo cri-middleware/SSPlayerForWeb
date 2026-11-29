@@ -30,8 +30,9 @@ per-part overrides, textures) is the same path further in, in the
 [WebGL guide](https://cri-middleware.github.io/SSPlayerForWeb/usage/webgl).
 **Working on the renderer?** [For contributors](#for-contributors--building-from-source) below, then [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
-1. **Install** with `npm install @spritestudio/ssplayer-webgl` — or, with no bundler, load it
-   from a CDN: [the snippets](https://cri-middleware.github.io/SSPlayerForWeb/usage/webgl#without-a-bundler-cdn).
+1. **Install** with `npm install @spritestudio/ssplayer-webgl`. With no bundler there is nothing
+   to install: step 3 loads `<ss-player>` from a CDN, and
+   [the CDN snippets](https://cri-middleware.github.io/SSPlayerForWeb/usage/webgl#without-a-bundler-cdn) load the JS API the same way.
 2. **Convert** your `.sspj` (SpriteStudio 7.6 or later) in the browser with
    [ssconverter-web](https://cri-middleware.github.io/SSPlayerForWeb/ssconverter/): drop the project folder on it and extract the ZIP it
    downloads into the folder your app serves as-is — Vite's `public/`, for example. The `.ssab`
@@ -45,7 +46,7 @@ per-part overrides, textures) is the same path further in, in the
        └── Ringo.png
    ```
 
-3. **Play** it — with the `<ss-player>` element:
+3. **Play** it — with the `<ss-player>` element, registered by an import:
 
    ```ts
    import { defineSSPlayerElement } from '@spritestudio/ssplayer-webgl/element';
@@ -53,6 +54,16 @@ per-part overrides, textures) is the same path further in, in the
    ```
 
    ```html
+   <ss-player src="/Ringo/Ringo.ssab" animation="run" autoplay style="width:640px;height:480px"></ss-player>
+   ```
+
+   or, with no bundler and no JavaScript, by one `<script>` tag from a CDN. Copy both URLs
+   together: the `.wasm` has to match the script that loads it.
+
+   ```html
+   <script src="https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-webgl@7.0.0-beta.1/dist/browser/ss-player.element.min.js"
+           data-wasm="https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-core@7.0.0-beta.1/wasm/ssruntime_bg.wasm"></script>
+
    <ss-player src="/Ringo/Ringo.ssab" animation="run" autoplay style="width:640px;height:480px"></ss-player>
    ```
 
