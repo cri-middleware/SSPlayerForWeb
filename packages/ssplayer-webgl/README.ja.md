@@ -23,7 +23,7 @@
 
 **アプリで使う場合**はこのまま下へ。入れる → 変換する → 再生する、の順です。その先（イベント、パーツ単位の上書き、テクスチャ）も同じ道の続きで、[WebGL ガイド](https://cri-middleware.github.io/SSPlayerForWeb/ja/usage/webgl)にあります。**レンダラー自体を変更する場合**は下の[コントリビューター向け](#コントリビューター向け--ソースからビルド)、その後 [CONTRIBUTING.md](../../CONTRIBUTING.md) へ。
 
-1. **導入**: `npm install @spritestudio/ssplayer-webgl`。バンドラーを使わない場合は CDN から読み込めます（[スニペット](https://cri-middleware.github.io/SSPlayerForWeb/ja/usage/webgl#without-a-bundler-cdn)）。
+1. **導入**: `npm install @spritestudio/ssplayer-webgl`。バンドラーを使わない場合は導入の作業はありません。手順 3 で `<ss-player>` を CDN から読み込みます。JS API も同じように CDN から読み込めます（[CDN のスニペット](https://cri-middleware.github.io/SSPlayerForWeb/ja/usage/webgl#without-a-bundler-cdn)）。
 2. **変換**: `.sspj`（SpriteStudio 7.6 以上）をブラウザ上の [ssconverter-web](https://cri-middleware.github.io/SSPlayerForWeb/ssconverter/) で変換します。プロジェクトのフォルダをドロップし、ダウンロードされた ZIP を、アプリがそのまま配信するフォルダ（Vite の `public/` など）に展開します。`.ssab` はテクスチャを隣から読み込みます。**Embedded Assets** にチェックを入れて変換すれば、テクスチャは `.ssab` の中に入ります（[アセットの準備](https://cri-middleware.github.io/SSPlayerForWeb/ja/usage/assets)）。
 
    ```
@@ -33,7 +33,7 @@
        └── Ringo.png
    ```
 
-3. **再生**: `<ss-player>` 要素で再生するか、
+3. **再生**: `<ss-player>` 要素を import で登録して再生するか、
 
    ```ts
    import { defineSSPlayerElement } from '@spritestudio/ssplayer-webgl/element';
@@ -41,6 +41,15 @@
    ```
 
    ```html
+   <ss-player src="/Ringo/Ringo.ssab" animation="run" autoplay style="width:640px;height:480px"></ss-player>
+   ```
+
+   バンドラーも JavaScript も使わずに、CDN の `<script>` タグ 1 つで登録するか（2 つの URL は組のまま写します。`.wasm` は読み込むスクリプトと合っている必要があります）、
+
+   ```html
+   <script src="https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-webgl@7.0.0-beta.1/dist/browser/ss-player.element.min.js"
+           data-wasm="https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-core@7.0.0-beta.1/wasm/ssruntime_bg.wasm"></script>
+
    <ss-player src="/Ringo/Ringo.ssab" animation="run" autoplay style="width:640px;height:480px"></ss-player>
    ```
 
