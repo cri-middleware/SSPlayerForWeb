@@ -5,8 +5,9 @@
 #   scripts/release-channel.sh <tag>    # latest, prerelease or old
 #
 #   latest      a full release newer than any already tagged, or a prerelease
-#               before its package's first full release: the Release is Latest,
-#               and pages.yml deploys the site from it.
+#               before its package's first full release: the Release is not a
+#               pre-release (RELEASING says which one becomes Latest), and
+#               pages.yml deploys the site from it.
 #   prerelease  a prerelease once its package has a full release: the Release
 #               is a pre-release, and the site stays as it is.
 #   old         a full release older than one already tagged, a patch to an
