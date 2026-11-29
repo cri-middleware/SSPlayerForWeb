@@ -91,7 +91,7 @@ RUN=$(gh workflow run release.yml --ref main -f versions="${VERSIONS:?}" -f publ
 gh run watch "${RUN:?}" --exit-status
 ```
 
-The run writes the versions, dates their changelog sections, repoints the version-pinned snippets in the package READMEs and `examples/cdn`, and commits; then it builds and checks everything with `scripts/build-release.sh`, and only after that pushes the commit, gives every package it releases a `<package>-v<version>` tag, drafts its Release, and stages each public package on npm, where it waits for step 6. A failure before the push leaves `main` untouched, and so does a `main` that moved during the run, which rejects the push. Then see what it made:
+The run writes the versions, dates their changelog sections, repoints every exact-version `@spritestudio/<package>@<version>` in the READMEs, the docs site and the samples to that package's version after this run (`scripts/sync-doc-versions.mjs`; nothing to edit by hand), and commits; then it builds and checks everything with `scripts/build-release.sh`, and only after that pushes the commit, gives every package it releases a `<package>-v<version>` tag, drafts its Release, and stages each public package on npm, where it waits for step 6. A failure before the push leaves `main` untouched, and so does a `main` that moved during the run, which rejects the push. Then see what it made:
 
 ```bash
 git fetch origin --tags
