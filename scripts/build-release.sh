@@ -67,9 +67,9 @@ STAGES="install wasm build typecheck test npm plugins"
 # takes them out of the manifest this run writes -- and the drift guard below
 # refuses to run at all when a private package grows a `pack` script without a
 # row here, which would otherwise read as a release with one plugin missing.
-PLUGIN_ROWS="@spritestudio/ssplayer-rmmz|ssplayer-rmmz|dist/pack/ssplayer-rmmz-plugin-%v.zip
-@spritestudio/ssplayer-tyranoscript|ssplayer-tyranoscript|dist/pack/ssplayer-tyranoscript-plugin-%v.zip
-@spritestudio/ssplayer-tyranobuilder|ssplayer-tyranobuilder|dist/pack/ssplayer.tbp"
+PLUGIN_ROWS="ssplayer-rmmz|ssplayer-rmmz|dist/pack/ssplayer-rmmz-plugin-%v.zip
+ssplayer-tyranoscript|ssplayer-tyranoscript|dist/pack/ssplayer-tyranoscript-plugin-%v.zip
+ssplayer-tyranobuilder|ssplayer-tyranobuilder|dist/pack/ssplayer.tbp"
 
 # --- options --------------------------------------------------------------
 

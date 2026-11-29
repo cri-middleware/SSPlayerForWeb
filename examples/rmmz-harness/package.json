@@ -12,7 +12,7 @@
   },
   "dependencies": {
     "@spritestudio/ssplayer-core": "workspace:*",
-    "@spritestudio/ssplayer-rmmz": "workspace:*",
+    "ssplayer-rmmz": "workspace:*",
     "pixi.js": "^5.3.12"
   },
   "devDependencies": {

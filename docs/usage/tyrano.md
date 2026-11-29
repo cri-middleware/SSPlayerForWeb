@@ -35,7 +35,7 @@ automatic restore does not run and you must write `[ss_restore]` into `data/scen
 
 1. Download `ssplayer-tyranoscript-plugin-<version>.zip` from
    [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-tyranoscript&expanded=true): open the Release named
-   `@spritestudio/ssplayer-tyranoscript <version>` and take the file under **Assets**, not
+   `ssplayer-tyranoscript <version>` and take the file under **Assets**, not
    the *Source code* archives. Unzip it — it contains an `ssplayer/` folder holding
    `init.ks` (the loader), `main.js` (the plugin), `ssruntime_bg.wasm` (the runtime), and
    `readme.txt` (the version and a quick start, in Japanese).

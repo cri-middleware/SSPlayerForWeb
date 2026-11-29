@@ -1,4 +1,4 @@
-// @spritestudio/ssplayer-tyranoscript
+// ssplayer-tyranoscript
 //
 // A thin TyranoScript / TyranoBuilder adapter over `@spritestudio/ssplayer-webgl`
 // (`SSPlayer`). All GPU/WebGL work lives in the webgl package; this layer

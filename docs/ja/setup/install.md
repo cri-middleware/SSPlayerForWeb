@@ -14,9 +14,9 @@ description: レンダラーパッケージの選び方、インストール、�
 | **PixiJS v8** で構築済みのアプリ | [`@spritestudio/ssplayer-pixi`](../usage/pixi.md) |
 | **PixiJS v8** のアプリで、アニメーションで描くボタン（`@pixi/ui`） | [`@spritestudio/ssplayer-pixi-ui`](../usage/pixi-ui.md) |
 | 独自エンジンにレンダラーを自作する | `@spritestudio/ssplayer-core` |
-| **RPG ツクール MZ** で作るゲーム | [`@spritestudio/ssplayer-rmmz`](../usage/rmmz.md)（プラグイン） |
-| **TyranoScript** のノベル | [`@spritestudio/ssplayer-tyranoscript`](../usage/tyrano.md)（プラグイン） |
-| **ティラノビルダー** で作るゲーム | [`@spritestudio/ssplayer-tyranobuilder`](../usage/tyranobuilder.md)（`.tbp` のプラグイン） |
+| **RPG ツクール MZ** で作るゲーム | [`ssplayer-rmmz`](../usage/rmmz.md)（プラグイン） |
+| **TyranoScript** のノベル | [`ssplayer-tyranoscript`](../usage/tyrano.md)（プラグイン） |
+| **ティラノビルダー** で作るゲーム | [`ssplayer-tyranobuilder`](../usage/tyranobuilder.md)（`.tbp` のプラグイン） |
 
 レンダラーパッケージは `@spritestudio/ssplayer-core` を再エクスポートしているため、コアを個別に入れる必要はありません。`@spritestudio/ssplayer-pixi-ui` も同じく `@spritestudio/ssplayer-pixi` を再エクスポートしています。
 

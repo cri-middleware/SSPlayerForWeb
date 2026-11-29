@@ -14,9 +14,9 @@ Pick the one package that matches your environment.
 | Apps already built on **PixiJS v8** | [`@spritestudio/ssplayer-pixi`](../usage/pixi.md) |
 | Buttons drawn by animations in a **PixiJS v8** app (`@pixi/ui`) | [`@spritestudio/ssplayer-pixi-ui`](../usage/pixi-ui.md) |
 | Building your own renderer on a custom engine | `@spritestudio/ssplayer-core` |
-| A game made in **RPG Maker MZ** | [`@spritestudio/ssplayer-rmmz`](../usage/rmmz.md) (a plugin) |
-| A **TyranoScript** visual novel | [`@spritestudio/ssplayer-tyranoscript`](../usage/tyrano.md) (a plugin) |
-| A game made in **TyranoBuilder** | [`@spritestudio/ssplayer-tyranobuilder`](../usage/tyranobuilder.md) (a `.tbp` plugin) |
+| A game made in **RPG Maker MZ** | [`ssplayer-rmmz`](../usage/rmmz.md) (a plugin) |
+| A **TyranoScript** visual novel | [`ssplayer-tyranoscript`](../usage/tyrano.md) (a plugin) |
+| A game made in **TyranoBuilder** | [`ssplayer-tyranobuilder`](../usage/tyranobuilder.md) (a `.tbp` plugin) |
 
 Each renderer package re-exports `@spritestudio/ssplayer-core`, so you don't need to
 install the core separately; `@spritestudio/ssplayer-pixi-ui` re-exports `@spritestudio/ssplayer-pixi`

@@ -1,5 +1,5 @@
 {
-  "name": "@spritestudio/ssplayer-rmmz",
+  "name": "ssplayer-rmmz",
   "version": "7.0.0-beta.1",
   "description": "RPG Maker MZ (PixiJS v5) renderer + plugin for the SpriteStudio-SDK player",
   "type": "module",
@@ -22,7 +22,7 @@
     "LICENSE.ja.md"
   ],
   "dependencies": {
-    "@spritestudio/ssconverter-importer": "workspace:^",
+    "ssconverter-importer": "workspace:^",
     "@spritestudio/ssplayer-webgl": "workspace:^"
   },
   "peerDependencies": {

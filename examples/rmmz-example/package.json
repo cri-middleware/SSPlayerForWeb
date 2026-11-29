@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@spritestudio/ssplayer-core": "workspace:*",
-    "@spritestudio/ssplayer-rmmz": "workspace:*"
+    "ssplayer-rmmz": "workspace:*"
   },
   "license": "BSD-3-Clause"
 }

@@ -1,5 +1,5 @@
 // Test-play import of SpriteStudio projects: the auto-importer TyranoBuilder
-// runs on project open (`@spritestudio/ssconverter-importer`), run where RPG
+// runs on project open (`ssconverter-importer`), run where RPG
 // Maker MZ gives a plugin a filesystem — the NW.js of a test play.
 //
 // The MZ editor is a native application a plugin cannot reach, so conversion
@@ -33,8 +33,8 @@ import {
   ImportLog,
   type HostBackend,
   type ImportRunResult,
-} from '@spritestudio/ssconverter-importer';
-import workerSource from '@spritestudio/ssconverter-importer/worker-source';
+} from 'ssconverter-importer';
+import workerSource from 'ssconverter-importer/worker-source';
 
 /** Where authors put SpriteStudio projects, relative to the project root. */
 export const SOURCE_DIR = 'SpriteStudio_Source';

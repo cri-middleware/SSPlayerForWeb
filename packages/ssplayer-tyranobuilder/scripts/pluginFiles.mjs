@@ -15,7 +15,7 @@ export const PLUGIN_ID = 'ssplayer';
  * One plugin folder, two halves.
  *
  * The editor half is this package. The runtime half is
- * `@spritestudio/ssplayer-tyranoscript`'s `main.js`, which registers the `[ss_*]` tags
+ * `ssplayer-tyranoscript`'s `main.js`, which registers the `[ss_*]` tags
  * the components write — without it a GUI-built scenario parses fine and then
  * dies at run time on an unknown `[ss_init]`, with nothing visible in the
  * editor. `init.ks` ties them together (see the README).
@@ -29,7 +29,7 @@ export function pluginFiles(repoRoot, pkgRoot) {
       // The builder finds the editor half by name: <id>/<id>.builder.js.
       name: `${PLUGIN_ID}.builder.js`,
       path: join(pkgRoot, 'dist/ssplayer.builder.js'),
-      hint: 'pnpm --filter @spritestudio/ssplayer-tyranobuilder run build',
+      hint: 'pnpm --filter ssplayer-tyranobuilder run build',
     },
     {
       name: 'ssconverter_bg.wasm',
@@ -39,7 +39,7 @@ export function pluginFiles(repoRoot, pkgRoot) {
     {
       name: 'main.js',
       path: join(repoRoot, 'packages/ssplayer-tyranoscript/dist/browser/main.js'),
-      hint: 'pnpm --filter @spritestudio/ssplayer-tyranoscript run build',
+      hint: 'pnpm --filter ssplayer-tyranoscript run build',
     },
     {
       name: 'ssruntime_bg.wasm',

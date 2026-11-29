@@ -1,5 +1,5 @@
 // Guards the seam between the two halves of the integration: the builder writes
-// `[<key> <param>="…"]`, and @spritestudio/ssplayer-tyranoscript executes it at run
+// `[<key> <param>="…"]`, and ssplayer-tyranoscript executes it at run
 // time. Nothing else ties the two together, so a renamed attribute on either
 // side would silently produce scenarios that parse but do nothing.
 //

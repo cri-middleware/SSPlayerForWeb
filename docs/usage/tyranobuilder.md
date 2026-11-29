@@ -20,7 +20,7 @@ what the components place is what you see here.
 
 1. Download `ssplayer.tbp` from
    [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-tyranobuilder&expanded=true): open the Release named
-   `@spritestudio/ssplayer-tyranobuilder <version>` and take the file under **Assets**, not
+   `ssplayer-tyranobuilder <version>` and take the file under **Assets**, not
    the *Source code* archives. It is the only download you need: it already holds the
    TyranoScript plugin (`init.ks`, `main.js`, `ssruntime_bg.wasm`).
 2. In TyranoBuilder, open **Project → Plugins**, press **Add New** and pick that file.

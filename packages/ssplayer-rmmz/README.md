@@ -1,6 +1,6 @@
 [**English**](./README.md) | [**日本語**](./README.ja.md)
 
-# @spritestudio/ssplayer-rmmz
+# ssplayer-rmmz
 
 Play **SpriteStudio** (`.ssab`) animations in **RPG Maker MZ** — shown in correct
 Z-order with your characters and pictures.
@@ -21,7 +21,7 @@ You need RPG Maker MZ, and a project made in **SpriteStudio 7.6 or later**.
 
 1. **Install**: Download `ssplayer-rmmz-plugin-<version>.zip` from
    [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-rmmz&expanded=true):
-   open the Release named `@spritestudio/ssplayer-rmmz <version>` and take the file under
+   open the Release named `ssplayer-rmmz <version>` and take the file under
    **Assets**, not the *Source code* archives. Extract its three files —
    `ssplayer-rpgmakermz.js`, `ssruntime_bg.wasm` and `ssconverter_bg.wasm` — themselves, not a
    folder around them, into your game's `js/plugins/`, and turn **ssplayer-rpgmakermz** ON in **Tools → Plugin Manager**.
@@ -105,8 +105,8 @@ Keeping the animation in place under such a filter is a planned follow-up — se
 ### Build & try it
 
 ```sh
-pnpm --filter @spritestudio/ssplayer-rmmz build      # dist/browser/ssplayer-rpgmakermz.js
-pnpm --filter @spritestudio/ssplayer-rmmz run pack   # dist/pack/ssplayer-rmmz-plugin-<v>.zip
+pnpm --filter ssplayer-rmmz build      # dist/browser/ssplayer-rpgmakermz.js
+pnpm --filter ssplayer-rmmz run pack   # dist/pack/ssplayer-rmmz-plugin-<v>.zip
 ```
 
 Run it in the bundled MZ example:

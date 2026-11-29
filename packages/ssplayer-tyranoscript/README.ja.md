@@ -1,11 +1,11 @@
 [**English**](./README.md) | [**日本語**](./README.ja.md)
 
-# @spritestudio/ssplayer-tyranoscript
+# ssplayer-tyranoscript
 
 **TyranoScript** のシナリオに `[ss_*]` タグを書くだけで、**SpriteStudio** のアニメを表示・再生できます。プログラミングは不要です。
 
 > **対象読者:** TyranoScript を使うシナリオ作者。
-> **ティラノビルダー**をお使いの場合は [`@spritestudio/ssplayer-tyranobuilder`](../ssplayer-tyranobuilder/README.ja.md) を導入してください。本パッケージのランタイムを内包した上で、コンポーネントパレットからの配置と `.sspj` の自動変換に対応します。
+> **ティラノビルダー**をお使いの場合は [`ssplayer-tyranobuilder`](../ssplayer-tyranobuilder/README.ja.md) を導入してください。本パッケージのランタイムを内包した上で、コンポーネントパレットからの配置と `.sspj` の自動変換に対応します。
 
 ▶️ **[オンラインデモ](https://cri-middleware.github.io/SSPlayerForWeb/examples/tyranoscript/)** —
 同梱の TyranoScript サンプルをブラウザで動かせます。
@@ -16,7 +16,7 @@
 
 TyranoScript のプロジェクトと、**SpriteStudio 7.6 以上**で作成したプロジェクトを用意してください。
 
-1. **導入**: [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-tyranoscript&expanded=true) から `ssplayer-tyranoscript-plugin-<version>.zip` をダウンロードします。`@spritestudio/ssplayer-tyranoscript <version>` という名前の Release を開き、**Assets** にあるファイルを取ってください（*Source code* のアーカイブではありません）。解凍し、中の `ssplayer/` フォルダを名前を変えずにプロジェクトの `data/others/plugin/` へコピーします。`[plugin name="ssplayer"]` はそこを探します。
+1. **導入**: [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-tyranoscript&expanded=true) から `ssplayer-tyranoscript-plugin-<version>.zip` をダウンロードします。`ssplayer-tyranoscript <version>` という名前の Release を開き、**Assets** にあるファイルを取ってください（*Source code* のアーカイブではありません）。解凍し、中の `ssplayer/` フォルダを名前を変えずにプロジェクトの `data/others/plugin/` へコピーします。`[plugin name="ssplayer"]` はそこを探します。
 2. **変換**: ブラウザで [ssconverter-web](https://cri-middleware.github.io/SSPlayerForWeb/ssconverter/) を開き、`.sspj` の入ったフォルダをドロップ（または **Browse...** で選択）して **⚡ Convert & Download** を押し、ダウンロードされた ZIP を `data/others/ssdata/` に展開すると、プロジェクト名のフォルダの中に `.ssab` とテクスチャが入っています。デスクトップでは [SSConverterGUI](https://github.com/cri-middleware/SSConverterGUI/releases) で同じことができます。
 
    ```
@@ -99,8 +99,8 @@ SpriteStudio のデータが手元に無くても始められます。[公式の
 npm には**公開しません**（`private`）。TyranoScript 作者はプラグイン一式を使います:
 
 ```bash
-pnpm --filter @spritestudio/ssplayer-tyranoscript run build   # dist/browser/main.js
-pnpm --filter @spritestudio/ssplayer-tyranoscript run pack    # dist/pack/ssplayer-tyranoscript-plugin-<ver>.zip
+pnpm --filter ssplayer-tyranoscript run build   # dist/browser/main.js
+pnpm --filter ssplayer-tyranoscript run pack    # dist/pack/ssplayer-tyranoscript-plugin-<ver>.zip
 ```
 
 `pack` は `ssplayer/{init.ks, main.js, ssruntime_bg.wasm, readme.txt}` を zip 化します。パッケージの
@@ -109,7 +109,7 @@ pnpm --filter @spritestudio/ssplayer-tyranoscript run pack    # dist/pack/ssplay
 ### API（ESM）
 
 ```ts
-import { registerSSTags } from '@spritestudio/ssplayer-tyranoscript';
+import { registerSSTags } from 'ssplayer-tyranoscript';
 
 // TyranoScript ランタイム起動後に呼ぶと [ss_*] を登録する。
 // 省略時はグローバル TYRANO を使用。Tyrano 不在なら false を返す no-op。
@@ -119,8 +119,8 @@ registerSSTags();
 ### 開発
 
 ```bash
-pnpm --filter @spritestudio/ssplayer-tyranoscript run build   # dist/index.js + dist/browser/main.js
-pnpm --filter @spritestudio/ssplayer-tyranoscript run test    # vitest (モック TYRANO ハーネス, 実エンジン不要)
+pnpm --filter ssplayer-tyranoscript run build   # dist/index.js + dist/browser/main.js
+pnpm --filter ssplayer-tyranoscript run test    # vitest (モック TYRANO ハーネス, 実エンジン不要)
 pnpm --filter tyranoscript-example run sync:plugin             # ビルド済みプラグイン + wasm をサンプルへコピー
 ```
 

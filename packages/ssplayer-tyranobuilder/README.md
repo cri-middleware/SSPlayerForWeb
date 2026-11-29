@@ -1,13 +1,13 @@
 [**English**](./README.md) | [**日本語**](./README.ja.md)
 
-# @spritestudio/ssplayer-tyranobuilder
+# ssplayer-tyranobuilder
 
 Use **SpriteStudio** animations in **TyranoBuilder** — placed from the
 component palette, with no scenario code to write.
 
 > **Who this is for:** TyranoBuilder authors.
 > Writing scenarios by hand instead? Use
-> [`@spritestudio/ssplayer-tyranoscript`](../ssplayer-tyranoscript/README.md),
+> [`ssplayer-tyranoscript`](../ssplayer-tyranoscript/README.md),
 > which adds the same `[ss_*]` tags to TyranoScript.
 
 ▶️ **[Online demo](https://cri-middleware.github.io/SSPlayerForWeb/examples/tyranoscript/)** —
@@ -25,7 +25,7 @@ You need TyranoBuilder, and a project made in **SpriteStudio 7.6 or later**.
 
 1. **Install**: Download `ssplayer.tbp` from
    [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-tyranobuilder&expanded=true):
-   open the Release named `@spritestudio/ssplayer-tyranobuilder <version>` and take the
+   open the Release named `ssplayer-tyranobuilder <version>` and take the
    file under **Assets**, not the *Source code* archives. In TyranoBuilder, open
    **Project → Plugins**, press **Add New** and pick that file. Keep the name `ssplayer.tbp` —
    TyranoBuilder takes the plugin's name from it. It is the only download you need: it
@@ -69,10 +69,10 @@ No `.sspj` of your own yet? SpriteStudio's [official sample data](https://www.we
 *Plugin users can stop here — everything below is for hacking on the plugin.*
 
 ```sh
-pnpm --filter @spritestudio/ssplayer-tyranoscript  run build   # the runtime half
-pnpm --filter @spritestudio/ssplayer-tyranobuilder run build
-pnpm --filter @spritestudio/ssplayer-tyranobuilder run pack    # → dist/pack/ssplayer.tbp
-pnpm --filter @spritestudio/ssplayer-tyranobuilder run test
+pnpm --filter ssplayer-tyranoscript  run build   # the runtime half
+pnpm --filter ssplayer-tyranobuilder run build
+pnpm --filter ssplayer-tyranobuilder run pack    # → dist/pack/ssplayer.tbp
+pnpm --filter ssplayer-tyranobuilder run test
 ```
 
 Going through the install dialog on every build gets old, so install straight

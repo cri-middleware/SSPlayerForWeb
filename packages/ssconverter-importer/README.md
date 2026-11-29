@@ -1,6 +1,6 @@
 [**English**](./README.md) | [**日本語**](./README.ja.md)
 
-# @spritestudio/ssconverter-importer
+# ssconverter-importer
 
 The auto-importer the editor plugins in this repository share: it finds the SpriteStudio
 projects (`.sspj`) in a source folder, converts the ones that changed since their last
@@ -35,14 +35,14 @@ It is the shape of SSPlayerForRenPy's auto-importer, run through
   (`SpriteStudio_Source` by default), the output folder, and the state file — put the last
   two where the host's export does what you want with them.
 - **The converter wasm** (`ssconverter_bg.wasm`, from `ssconverter-core`), as a path.
-- **The Worker**, optionally: `import workerSource from '@spritestudio/ssconverter-importer/worker-source'`
+- **The Worker**, optionally: `import workerSource from 'ssconverter-importer/worker-source'`
   and pass it as `workerSource`.
 
 ## Build and test
 
 ```sh
-pnpm --filter @spritestudio/ssconverter-importer build   # the Worker first, then the entries
-pnpm --filter @spritestudio/ssconverter-importer test
+pnpm --filter ssconverter-importer build   # the Worker first, then the entries
+pnpm --filter ssconverter-importer test
 ```
 
 The tests convert a real project from the `SpriteStudio-SDK` submodule with the converter

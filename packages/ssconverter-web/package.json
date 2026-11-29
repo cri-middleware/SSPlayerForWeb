@@ -1,5 +1,5 @@
 {
-  "name": "@spritestudio/ssconverter-web",
+  "name": "ssconverter-web",
   "private": true,
   "version": "7.0.0-beta.1",
   "type": "module",

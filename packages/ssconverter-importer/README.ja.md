@@ -1,6 +1,6 @@
 [**English**](./README.md) | [**日本語**](./README.ja.md)
 
-# @spritestudio/ssconverter-importer
+# ssconverter-importer
 
 このリポジトリのエディタ用プラグインが共有する取り込み処理です。ソースフォルダにある SpriteStudio のプロジェクト（`.sspj`）を探し、前回の取り込みが成功してから変わったものだけを変換し、それぞれの変換が書き出したファイルを記録します。
 
@@ -19,13 +19,13 @@ SSPlayerForRenPy の取り込み処理と同じ形で、変換には [`@spritest
 - **ファイルシステム**（`HostBackend`）。Node の `fs` に `copySync` / `removeSync` を加えたもの、`node:path`、再帰的な mkdir です。TyranoBuilder はちょうどこの形を `window.studio_api` として公開しています。`require()` が使えるホスト（MZ の NW.js）は Node から組み立てます。どちらも `HostFs` で包んで渡します。
 - **置き場所**（プロジェクトルートからの相対パス）。ソースフォルダ（既定は `SpriteStudio_Source`）、出力フォルダ、状態ファイルです。出力フォルダと状態ファイルは、ホストの書き出しで扱いたいとおりになる場所に置いてください。
 - **コンバータの wasm**（`ssconverter-core` の `ssconverter_bg.wasm`）のパス。
-- **Worker**（任意）。`import workerSource from '@spritestudio/ssconverter-importer/worker-source'` を `workerSource` に渡します。
+- **Worker**（任意）。`import workerSource from 'ssconverter-importer/worker-source'` を `workerSource` に渡します。
 
 ## ビルドとテスト
 
 ```sh
-pnpm --filter @spritestudio/ssconverter-importer build   # Worker を先に、続けて各エントリ
-pnpm --filter @spritestudio/ssconverter-importer test
+pnpm --filter ssconverter-importer build   # Worker を先に、続けて各エントリ
+pnpm --filter ssconverter-importer test
 ```
 
 テストは `SpriteStudio-SDK` サブモジュールの実プロジェクトを、コンバータの wasm で変換します。どちらかが無いときは skipped として報告されます。

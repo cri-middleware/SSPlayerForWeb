@@ -19,8 +19,8 @@ data/others/plugin/ssplayer/
 `main.js` / `ssruntime_bg.wasm` はビルド生成物なのでこのフォルダにはコミットされていません。配布用 zip は次で生成します（`dist/pack/ssplayer-tyranoscript-plugin-<ver>.zip`）:
 
 ```bash
-pnpm --filter @spritestudio/ssplayer-tyranoscript run build   # main.js を生成
-pnpm --filter @spritestudio/ssplayer-tyranoscript run pack    # 配布 zip を組み立て
+pnpm --filter ssplayer-tyranoscript run build   # main.js を生成
+pnpm --filter ssplayer-tyranoscript run pack    # 配布 zip を組み立て
 ```
 
 ## 導入（手書きシナリオ）
@@ -45,6 +45,6 @@ pnpm --filter @spritestudio/ssplayer-tyranoscript run pack    # 配布 zip を�
 ## ティラノビルダー（TyranoBuilder）を使う場合
 
 この zip は **TyranoScript 用**です。ティラノビルダーには別配布の `.tbp`
-（[`@spritestudio/ssplayer-tyranobuilder`](../../ssplayer-tyranobuilder/README.ja.md)）があり、そちらは init.ks / main.js / ssruntime_bg.wasm — つまりこの zip の中身をそのまま — 内包した上でエディタ側（コンポーネントと自動変換）を追加したものです。
+（[`ssplayer-tyranobuilder`](../../ssplayer-tyranobuilder/README.ja.md)）があり、そちらは init.ks / main.js / ssruntime_bg.wasm — つまりこの zip の中身をそのまま — 内包した上でエディタ側（コンポーネントと自動変換）を追加したものです。
 
 **どちらか一方だけを入れてください。** 展開先はどちらも `data/others/plugin/ssplayer/` で、重ねて入れるとエディタ側とランタイム側でバージョンがずれます。

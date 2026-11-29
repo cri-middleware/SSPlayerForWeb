@@ -44,12 +44,12 @@ body:
         - "@spritestudio/ssplayer-webgl"
         - "@spritestudio/ssplayer-pixi"
         - "@spritestudio/ssplayer-pixi-ui"
-        - "@spritestudio/ssplayer-rmmz"
-        - "@spritestudio/ssplayer-tyranoscript"
-        - "@spritestudio/ssplayer-tyranobuilder"
+        - "ssplayer-rmmz"
+        - "ssplayer-tyranoscript"
+        - "ssplayer-tyranobuilder"
         - "@spritestudio/ssplayer-core"
         - "@spritestudio/ssconverter-core"
-        - "@spritestudio/ssconverter-web"
+        - "ssconverter-web"
         - Not sure / わからない
     validations:
       required: true

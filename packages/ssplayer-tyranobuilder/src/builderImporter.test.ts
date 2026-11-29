@@ -1,6 +1,6 @@
 // The TyranoBuilder half of the importer, against a real SpriteStudio project
 // from the SDK submodule: the pickers and `Reconvert`. The pass itself — freshness,
-// the converter, the bridge fallback — is covered in `@spritestudio/ssconverter-importer`.
+// the converter, the bridge fallback — is covered in `ssconverter-importer`.
 
 import {
   cpSync,
@@ -17,7 +17,7 @@ import { tmpdir } from 'node:os';
 import * as nodePath from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import type { HostFs } from '@spritestudio/ssconverter-importer';
+import type { HostFs } from 'ssconverter-importer';
 import { afterAll, describe, expect, it } from 'vitest';
 
 import { BuilderImporter } from './builderImporter.js';
