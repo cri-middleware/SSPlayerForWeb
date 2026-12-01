@@ -11,6 +11,8 @@
 ▶️ **[オンラインデモ](https://cri-middleware.github.io/SSPlayerForWeb/examples/tyranoscript/)** —
 エディタ用プラグイン自体はブラウザで動かせませんが、これは同梱しているランタイムと同じもので、TyranoScript のサンプルで動かしています。
 
+![ティラノビルダーのシーンに「SpriteStudio 表示」を置いたところ。パレットの「プラグイン」に SpriteStudio のコンポーネントが並び、右の設定で Ringo.ssab とアニメーション wait1 を選んでいる](../../docs/assets/tyranobuilder/show-component.webp)
+
 ## クイックスタート
 
 **ゲームを作る場合**はこのまま下へ。入れる → 追加する → 配置する、の順で、シナリオは書きません。その先（編集の取り込み、全コンポーネント、うまくいかないとき）も同じ道の続きで、[ティラノビルダーガイド](https://cri-middleware.github.io/SSPlayerForWeb/ja/usage/tyranobuilder)にあります。**プラグイン自体を変更する場合**は下の[コントリビューター向け](#コントリビューター向け--ソースからビルド)、その後 [CONTRIBUTING.md](../../CONTRIBUTING.md) へ。

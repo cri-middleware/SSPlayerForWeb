@@ -25,6 +25,10 @@ what the components place is what you see here.
    TyranoScript plugin (`init.ks`, `main.js`, `ssruntime_bg.wasm`).
 2. In TyranoBuilder, open **Project → Plugins**, press **Add New** and pick that file.
 
+   ![TyranoBuilder's Plugins window: SpriteStudio selected in the plugin list, its Import now, Open the source folder and Open the conversion log buttons above the converter's version, and Add New below the list](../assets/tyranobuilder/plugins-window.webp)
+
+   The screenshots on this page are of TyranoBuilder in Japanese.
+
 **Keep the file named `ssplayer.tbp`.** TyranoBuilder finds the plugin by its file name, so
 under another name, such as `ssplayer-1.2.0.tbp`, nothing installs. The Release's name tells
 you the version.
@@ -56,6 +60,8 @@ dropdowns list both (see [Bringing in a pack you converted yourself](#bringing-i
    **Animation pack** and the **Animation**, and preview the scene. Any other SpriteStudio
    component goes after this one, since it finds the animation by the **Player name** *show*
    gave it.
+
+   ![The editor with SpriteStudio: show placed in scene1.ks and selected: the palette's Plugins section lists the SpriteStudio components, and the settings on the right have the Player name ringo, the Animation pack others/ssdata/Ringo/Ringo.ssab and the Animation wait1](../assets/tyranobuilder/show-component.webp)
 
 Each `.sspj` becomes a folder named after it, under `data/others/ssdata/`:
 

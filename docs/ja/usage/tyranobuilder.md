@@ -17,6 +17,8 @@ TyranoScript 版のサンプルシーンです。ランタイムは同じなの�
 1. [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-tyranobuilder&expanded=true) から `ssplayer.tbp` をダウンロードします。`ssplayer-tyranobuilder <version>` という名前の Release を開き、**Assets** にあるファイルを取ってください（*Source code* のアーカイブではありません）。必要なのはこのファイルだけです（TyranoScript 用プラグインの `init.ks`・`main.js`・`ssruntime_bg.wasm` も入っています）。
 2. ティラノビルダーでメニューの **プロジェクト → プラグイン** を開き、**プラグインを追加** でそのファイルを選びます。
 
+   ![ティラノビルダーのプラグイン画面。プラグイン一覧で SpriteStudio が選ばれ、右に「今すぐ取り込む」「SpriteStudio_Source を開く」「変換ログを開く」のボタンとコンバータの版、一覧の下に「プラグインを追加」がある](../../assets/tyranobuilder/plugins-window.webp)
+
 **ファイル名は `ssplayer.tbp` のまま使います。** ティラノビルダーはファイル名からプラグインを探すので、`ssplayer-1.2.0.tbp` のように名前が変わると何もインストールされません。版は Release の名前で分かります。
 
 これ以外の準備は不要です。プラグイン読み込みのタグも、ランタイムの初期化も要りません。
@@ -33,6 +35,8 @@ TyranoScript 版のサンプルシーンです。ランタイムは同じなの�
 2. ティラノビルダーでプロジェクトを開きます。すでに開いている場合は、代わりに **今すぐ取り込む**（**プロジェクト → プラグイン** → **SpriteStudio**）を押します。プラグインが自分で変換するのは、プロジェクトを開いたときだけです。
 3. 変換の結果がメッセージで表示されます。変換に失敗したときは、理由がダイアログで表示されます。
 4. パレット（**プラグイン** の下）から **SpriteStudio 表示** をシーンにドラッグし、**アニメデータ** と **アニメーション** を選んで、シーンをプレビューします。ほかの SpriteStudio のコンポーネントはこの後に置きます。「表示」で付けた **管理名** でアニメを探すためです。
+
+   ![scene1.ks に「SpriteStudio 表示」を置いて選んだエディタ。パレットの「プラグイン」に SpriteStudio のコンポーネントが並び、右の設定は管理名 ringo、アニメデータ others/ssdata/Ringo/Ringo.ssab、アニメーション wait1](../../assets/tyranobuilder/show-component.webp)
 
 `.sspj` ごとに、その名前のフォルダが `data/others/ssdata/` 以下に作られます。
 
