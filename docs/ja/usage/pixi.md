@@ -7,7 +7,7 @@ description: PixiJS v8 で作られたアプリ向けのレンダラー。バッ
 `@spritestudio/ssplayer-pixi` は、すでに **PixiJS v8** を採用しているアプリ向けのレンダラーです。**Direct Drawing（バッチ描画）** を使い、多数のキャラクターをまとめて描画します。
 
 ▶️ **[ライブデモ](https://cri-middleware.github.io/SSPlayerForWeb/examples/pixi/)** —
-PixiJS v8 アプリで複数のアニメを再生する例です。`.ssab` をドロップすれば手元のデータも再生できます。
+PixiJS v8 アプリで複数のアニメを再生する例です。変換したフォルダー（`Ringo/`）か embedded の `.ssab` をドロップすれば手元のデータも再生できます。
 
 🎨 **[パーツ上書きデモ](https://cri-middleware.github.io/SSPlayerForWeb/examples/override/)** —
 同じレンダラーでパーツの色 / セル / 表示を実行時に差し替える例です（[パーツ制御](../customize/part-overrides.md)）。

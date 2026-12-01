@@ -24,10 +24,14 @@ A **rigid** mesh — one with no bone binding, deformed only by its own mesh key
 
 ## Basic usage
 
+`FrontHand` and `effect_root` in the samples stand for parts of your own character. In Ringo, `body`
+(a normal part) and `apple_base` (a null part) can be followed; `player.getPartNames()` lists them all.
+
 ```ts
 import { Container } from 'pixi.js';
 
 const sword = new Container();  // the target is yours
+const effect = new Container();
 
 // Follow the "FrontHand" part. Position and rotation are driven by default;
 // a sword is part of the artwork, so drive its scale too.
@@ -55,7 +59,7 @@ player.detachFromPart(sword);
 | `isPartSkinnedMesh(part)` | Whether the part is a **skinned (bone-bound) mesh** — a poor follow target (see the warning above). `null` if the part is unknown |
 | `getPartQuad(part, out?)` | The outline the part is drawn with on the current frame, as four corners `[ltx, lty, rtx, rty, lbx, lby, rbx, rby]` in the same space as `getPartTransform` (see [A part's outline](#a-parts-outline)). `null` if the part is unknown or hidden, or draws nothing of its own |
 | `hitTestPart(x, y, parts?)` | Index of the front-most part whose outline holds the point, among `parts` (names or indices; every part when omitted), or `-1` |
-| `onFrame(cb)` | Fires on each advanced frame, after the world matrices are final. Returns an unsubscribe function (`Unsubscribe`) |
+| `onFrame(cb)` | Fires on each advanced frame, after the world matrices are final — on PixiJS / MZ also while paused (see [Behaviour per playback state](#behaviour-per-playback-state)). Returns an unsubscribe function (`Unsubscribe`) |
 | `findPartIndex(partName)` | Part index, or `-1` if it isn't in the current animation |
 
 Every `part` argument takes either a **part name** or a **part index** (`number | string`).
@@ -112,7 +116,7 @@ Following is driven after that frame's world matrices are final, so the target u
 
 - With `addAsChild: true` (the default) the target becomes a child of the player, inherits the player's own transform through the hierarchy, and **matches the part exactly**.
 - With `addAsChild: false` the target is driven where it already lives. It only matches while it shares the player's coordinate space.
-- To follow with a DOM element or a second canvas on the WebGL player, compose this affine with the display-side transform (`transformMatrix` and the projection) yourself.
+- To follow with a DOM element or a second canvas on the WebGL player, compose this affine yourself with how the player is drawn: its placement in its box and the canvas's position on the page. No API returns that screen transform (see [Following by hand](#following-by-hand-the-pull-api)).
 
 ### Behaviour per playback state
 
@@ -146,7 +150,7 @@ Passing `out` (a `Float32Array(6)`) writes into that array and avoids a per-fram
 When you want the individual components, the core exports a decomposition helper.
 
 ```ts
-import { decomposePartAffine } from '@spritestudio/ssplayer-pixi';
+import { decomposePartAffine } from '@spritestudio/ssplayer-webgl'; // or -pixi
 
 const { x, y, rotation, scaleX, scaleY } = decomposePartAffine(m);
 ```
@@ -161,7 +165,7 @@ right-bottom — in the same space as `getPartTransform()`, so a rotated part gi
 
 ```ts
 // A point in the player's own space: on PixiJS, a pointer event's position through player.toLocal().
-const index = player.hitTestPart(local.x, local.y, ['button_face']);
+const index = player.hitTestPart(local.x, local.y, ['apple']);
 if (index >= 0) console.log('hit', player.getPartNames()[index]);
 ```
 
@@ -212,7 +216,7 @@ The `examples/part-follow` demo does exactly this: the Ringo character's skinned
 
 ## Using it from each host
 
-- **`<ss-player>` Web Component** — the element deliberately carries only the playback verbs, so reach the pull API through `el.player` (the `SSPlayer` underneath). See [WebGL & Web Components](../usage/webgl.md).
+- **`<ss-player>` Web Component** — the element deliberately carries only the playback verbs, so reach the pull API through `el.player` (the `SSPlayer` underneath) once its `load` event has fired. See [WebGL & Web Components](../usage/webgl.md).
 - **RPG Maker MZ** — there are no plugin commands for part tracking. Get the `SSPlayer` instance from a script and call `attachToPart()`. See [RPG Maker MZ](../usage/rmmz.md).
 - **TyranoScript / TyranoBuilder** — no tags are provided.
 

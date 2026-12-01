@@ -12,6 +12,7 @@ const off = player.onUserData((e) => {
 });
 
 player.onSignal((e) => console.log('signal', e.commandId, e.partName));
+// 音を自前で鳴らすときだけ。プレイヤーはすでに鳴らしています（下の「サウンドの再生」を参照）
 player.onAudio((e) => playSound(e.soundName ?? e.soundNameHash, e.loopNum));
 
 player.onAnimationStarted(() => console.log('started'));
@@ -37,10 +38,10 @@ off(); // 購読解除
 | `onSignal` | `commandId` と `params`（パラメータ ID から真偽値・数値・文字列への対応）。有効なシグナルだけが届きます |
 | `onAudio` | `soundName`・`soundNameHash`・`soundListNameHash`・`loopNum`（再生回数） |
 
-`onAnimationStarted` / `onAnimationFinished` / `onAnimationLooped` は引数を取りません。`<ss-player>` では、同じイベントが要素上の DOM イベント（`animationstarted`・`animationfinished`・`animationlooped`・`userdata`・`signal`・`audio`）として届き、中身は `detail` にあります（[WebGL・Web Components で使う](../usage/webgl.md)を参照）。`onFrame` などは `el.player` にあります。
+`onAnimationStarted` / `onAnimationFinished` / `onAnimationLooped` は引数を取りません。`<ss-player>` では、同じイベントが要素上の DOM イベント（`animationstarted`・`animationfinished`・`animationlooped`・`userdata`・`signal`・`audio`）として届き、中身は `detail` にあります（[WebGL・Web Components で使う](../usage/webgl.md)を参照）。`onFrame` などは、`load` イベントの後で `el.player` から使えます。
 
 このほかに、オーサリングされたイベントではなく**フレームが進むたび**に発火する
-`onFrame` があります。そのフレームのパーツ変換が確定するタイミングです。詳しくは[パーツトラッキング](./part-following.md) を参照してください。
+`onFrame` があります（PixiJS 版は一時停止中も発火します）。そのフレームのパーツ変換が確定するタイミングです。詳しくは[パーツトラッキング](./part-following.md) を参照してください。
 
 ## 複数のアニメーションを再生しているとき
 
@@ -76,4 +77,4 @@ player.audioManager = myAudioManager; // IAudioManager 実装（load() の前に
 
 ## シーク時の扱い
 
-シークは通過したフレームのイベントを発火しません。報告されるのは移動先フレームのユーザーデータ・シグナル・オーディオキーだけです。再生ヘッドはそのオーディオキーを通過していないため、その音は鳴りません（`onAudio` には届きます）。`frameNo` でも `setTrackFrame(0, …)` でも、再生中でも一時停止中でも同じです。`onAudio` から自前で音を鳴らす場合は、シーク後の最初の更新で報告された移動先フレームのキーを飛ばしてください。区間内のキーをすべて受け取りたい場合は、シークせずに再生で通過させてください（[基本的な再生](../usage/basic.md) の `setAnimationSection`）。
+シークは通過したフレームのイベントを発火しません。報告されるのは移動先フレームのユーザーデータ・シグナル・オーディオキーだけです。再生ヘッドはそのオーディオキーを通過していないため、その音は鳴りません（`onAudio` には届きます）。`frameNo` でも `setTrackFrame(0, …)` でも、再生中でも一時停止中でも同じです。`onAudio` から自前で音を鳴らす場合は、シーク後の最初の更新で報告された移動先フレームのキー（`frameNo` がシークした先のフレームのもの）を飛ばしてください。区間内のキーをすべて受け取りたい場合は、シークせずに再生で通過させてください（[基本的な再生](../usage/basic.md) の `setAnimationSection`）。

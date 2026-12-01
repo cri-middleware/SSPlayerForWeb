@@ -59,11 +59,12 @@ currently emits". Stay on the facade unless you are writing a renderer.
 **Part overrides** — see [Part control](./customize/part-overrides.md).
 [`SSBlendOp`](https://cri-middleware.github.io/SSPlayerForWeb/api/@spritestudio/ssplayer-core/enumerations/SSBlendOp),
 [`SSOverridePriority`](https://cri-middleware.github.io/SSPlayerForWeb/api/@spritestudio/ssplayer-core/enumerations/SSOverridePriority),
+and, for a host that saves and restores overrides itself,
 [`SSPartOverrideTarget`](https://cri-middleware.github.io/SSPlayerForWeb/api/@spritestudio/ssplayer-core/interfaces/SSPartOverrideTarget).
 
 **Texture replacement** — see [Runtime texture replacement](./customize/texture-replacement.md).
-`setCellmapTexture` / `getReplaceableTextureNames` live on `SSPlayer`; each takes its engine's own
-texture object (no dedicated type to import).
+`setCellmapTexture` / `getReplaceableTextureNames` live on `SSPlayer`; `setCellmapTexture` takes its
+engine's own texture object (no dedicated type to import).
 
 **Part tracking** — see [Part tracking](./customize/part-following.md).
 [`SSPartFollowOptions`](https://cri-middleware.github.io/SSPlayerForWeb/api/@spritestudio/ssplayer-core/interfaces/SSPartFollowOptions),
@@ -91,7 +92,7 @@ These are the extension points — the player calls *you*.
 
 | Interface | Implement it when |
 |---|---|
-| [`IAudioManager`](https://cri-middleware.github.io/SSPlayerForWeb/api/@spritestudio/ssplayer-core/interfaces/IAudioManager) | You want the animation's sounds played by your own audio engine. `@spritestudio/ssplayer-core` ships a ready-made `SSWebAudioManager` (its `/audio` subpath) you can use instead. |
+| [`IAudioManager`](https://cri-middleware.github.io/SSPlayerForWeb/api/@spritestudio/ssplayer-core/interfaces/IAudioManager) | You want the animation's sounds played by your own audio engine. It preloads and stops the sounds; you play them from `onAudio` ([Sound playback](./customize/events.md#sound-playback)). Without one, the players play them through the ready-made `SSWebAudioManager`, which `ssplayer-webgl` also exports. |
 | [`IResourceManager`](https://cri-middleware.github.io/SSPlayerForWeb/api/@spritestudio/ssplayer-core/interfaces/IResourceManager) | You are writing a renderer, or you need textures to come from somewhere other than sibling files. See [Resources & lifecycle](./customize/resources.md). |
 | [`InstancePackProvider`](https://cri-middleware.github.io/SSPlayerForWeb/api/@spritestudio/ssplayer-core/type-aliases/InstancePackProvider) | Instance parts reference packs that are not URL-addressable (in-memory bundles, drag-and-drop). |
 

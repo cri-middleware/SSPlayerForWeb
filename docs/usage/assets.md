@@ -5,9 +5,9 @@ description: Converting a .sspj into the .ssab the player plays, with the browse
 # Preparing assets (.sspj → .ssab)
 
 The player does not play SpriteStudio's `.sspj` directly; it plays **`.ssab`**, a
-parse-free runtime binary. A converter reads the `.sspj` and its referenced files
-(`.ssae` / `.ssee` / `.ssqe` / `.ssce`) and produces `.ssab` (animations) plus, when
-needed, `.ssqb` (sequence packs). Who runs the converter depends on where the animation plays:
+parse-free runtime binary. A converter reads the `.sspj` and the files it references — its animation packs (`.ssae`),
+effects (`.ssee`), sequences (`.ssqe`) and cellmaps (`.ssce`) — and produces one `.ssab` per
+animation pack plus, when needed, `.ssqb` (sequences). Who runs the converter depends on where the animation plays:
 
 ```mermaid
 ---
@@ -102,7 +102,8 @@ No build environment required.
 
 ### Single mode (one project)
 
-You can set the output directory with `-o`.
+You can set the output directory with `-o`. The files then go straight into that directory, with no
+`<name>/` folder around them.
 
 ```bash
 # Convert (with an output directory)
@@ -134,10 +135,13 @@ ssconverter-cli ./assets/projects ./extra_assets
 
 ### Output
 
-| Mode | Output directory | Contents |
+| Mode | Output directory (without `-o`) | Contents |
 |---|---|---|
-| Normal | `<name>/` | `.ssab` (per animation) + `.ssqb` (when `.ssqe` is referenced) + copies of referenced textures |
+| Normal | `<name>/` | `.ssab` (one per animation pack, `.ssae`) + `.ssqb` (when `.ssqe` is referenced) + copies of referenced textures |
 | `--embedded` | `<name>_emb/` | Same as above, but referenced assets are embedded in each `.ssab` (no separate texture copies) |
+
+The players here do not read `.ssqb` (sequence playback is not supported), so there is no need to
+serve it.
 
 For details, see the SDK's
 [ssconverter-cli README](https://github.com/cri-middleware/SpriteStudio-SDK/blob/HEAD/cli/README.md).
@@ -155,7 +159,7 @@ It is **bytes in, bytes out** and depends on neither the file system nor the DOM
 the same core runs in the browser, Node, a Web Worker, or an edge runtime
 (`ssconverter-web`'s browser UI and Node CLI both sit on top of this core).
 
-📂 **[Drop a `.sspj` and play it](https://cri-middleware.github.io/SSPlayerForWeb/examples/sspj-preview/)**
+📂 **[Drop a SpriteStudio project folder and play it](https://cri-middleware.github.io/SSPlayerForWeb/examples/sspj-preview/)**
 is this library and a player on one page — `ssplayer-webgl`, or `ssplayer-pixi` on WebGPU or
 WebGL, picked from a menu — and its source
 ([`examples/sspj-preview`](https://github.com/cri-middleware/SSPlayerForWeb/tree/main/examples/sspj-preview))
@@ -175,7 +179,7 @@ import {
   ssabSchemaVersion,
 } from '@spritestudio/ssconverter-core';
 
-// Browser: load the bundled wasm by URL
+// Browser, with Vite: load the bundled wasm by URL (`?url` is Vite's; other bundlers have their own way)
 import wasmUrl from '@spritestudio/ssconverter-core/wasm/ssconverter_bg.wasm?url';
 await init(wasmUrl);
 
@@ -188,7 +192,9 @@ await init(wasmUrl);
 
 console.log(`converter ${version()} (ssab v${ssabSchemaVersion()})`);
 
-// files: every path inside the project directory (including the .sspj) → bytes
+// Every path inside the project directory (including the .sspj) → its bytes,
+// for example read from the File objects of a folder <input>
+const files = new Map<string, Uint8Array>();
 const { stem } = locateProject(files.keys());
 const result = convertProject(files, { embedded: false });
 

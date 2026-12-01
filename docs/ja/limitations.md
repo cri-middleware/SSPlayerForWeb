@@ -8,7 +8,7 @@ description: Web 版 Player がまだ対応していないこと、ブラウザ�
 
 本リポジトリは monorepo のため、制約は 3 つの階層のいずれかに属します。各セクションでどの階層の話かを明示しています。
 
-## 未実装の機能 — すべてのレンダラー共通
+## 未実装の機能 — すべてのレンダラー共通 {#not-yet-implemented}
 
 `ssplayer-webgl`・`ssplayer-pixi`、およびそれらの上に構築されたすべてのフレームワーク連携に適用されます。
 
@@ -31,7 +31,7 @@ description: Web 版 Player がまだ対応していないこと、ブラウザ�
 ## ブラウザ要件
 
 ::: warning WebAssembly SIMD が必須
-ランタイムは WebAssembly SIMD 命令を使用してビルドされており、**SIMD 非対応のブラウザでは動作しません**。本リポジトリのすべてのパッケージが対象です（RPG Maker MZ プラグインは、MZ の NW.js 向けに SIMD なしのビルドを同梱しているため対象外です）。配信先のブラウザ要件として扱ってください。
+ランタイムは WebAssembly SIMD 命令を使用してビルドされており、**SIMD 非対応のブラウザでは動作しません**（Chrome / Edge 91 以降、Firefox 89 以降、Safari 16.4 以降が対応しています）。本リポジトリのすべてのパッケージが対象です（RPG Maker MZ プラグインは、MZ の NW.js 向けに SIMD なしのビルドを同梱しているため対象外です）。配信先のブラウザ要件として扱ってください。
 :::
 
 ブラウザ版コンバーター `ssconverter-web` でフォルダーをドロップするには **File System Access API** が要るため、**Chromium 系ブラウザ**（Chrome / Edge など）でしか動作しません。ほかのブラウザでは `Browse...` でフォルダーを選択してください。[アセットの準備](./usage/assets.md) を参照してください。
@@ -50,7 +50,7 @@ IIFE バンドルとして提供されるため、**npm からはインストー
 | `@spritestudio/ssconverter-core` | npm |
 | `ssplayer-rmmz` | プラグイン ZIP、または[ソースからビルド](https://github.com/cri-middleware/SSPlayerForWeb/blob/main/packages/ssplayer-rmmz/README.ja.md#コントリビューター向け--ソースからビルド) |
 | `ssplayer-tyranoscript` | プラグイン ZIP、または[ソースからビルド](https://github.com/cri-middleware/SSPlayerForWeb/blob/main/packages/ssplayer-tyranoscript/README.ja.md#コントリビューター向け--ソースからビルド) |
-| `ssplayer-tyranobuilder` | `ssplayer.tbp` をティラノビルダーのプラグイン設定から追加、または[ソースからビルド](https://github.com/cri-middleware/SSPlayerForWeb/blob/main/packages/ssplayer-tyranobuilder/README.ja.md#コントリビューター向け--ソースからビルド) |
+| `ssplayer-tyranobuilder` | `ssplayer.tbp` をティラノビルダーの **プロジェクト → プラグイン → プラグインを追加** で追加、または[ソースからビルド](https://github.com/cri-middleware/SSPlayerForWeb/blob/main/packages/ssplayer-tyranobuilder/README.ja.md#コントリビューター向け--ソースからビルド) |
 | `ssconverter-web` | GitHub Pages（`/ssconverter/`）でホスト、リポジトリ同梱の Node CLI |
 
 ## RPG ツクール MZ {#rpg-maker-mz-beta}
@@ -68,7 +68,7 @@ IIFE バンドルとして提供されるため、**npm からはインストー
 
 ## TyranoScript / ティラノビルダー {#tyranoscript-tyranobuilder}
 
-[TyranoScript で使う](./usage/tyrano.md) および[ティラノビルダーで使う](./usage/tyranobuilder.md) を参照してください。
+[TyranoScript で使う](./usage/tyrano.md) および[ティラノビルダーで使う](./usage/tyranobuilder.md) を参照してください。すべてのパッケージに当てはまるものは、この 2 つにも当てはまります。テキストパーツと 9 スライスパーツは描画されません（[未実装の機能](#not-yet-implemented)）。マスクの制限（[マスク](#マスク)）もあり、ブラウザは WebAssembly SIMD に対応している必要があります（[ブラウザ要件](#ブラウザ要件)）。
 
 ::: warning ティラノビルダー
 - **スタンダード版が読み込めるプラグインは 2 つまで**で、本プラグインはその 1 つを消費します。
@@ -86,5 +86,5 @@ IIFE バンドルとして提供されるため、**npm からはインストー
 - **シークは通過したフレームのイベントを発火しません。** 発火するのは移動先フレームの
   `UserData` / `Signal` / `Audio` のみで、そのオーディオキーの音は鳴りません。
 - **オーディオは逆再生できません。** 実質的な進行方向が逆向き（逆再生、ピンポンの復路）の場合、サウンドはスキップされます。負の再生速度はこれに該当しません。速度は倍率であり、負値は再生ヘッドの向きを変えるのではなく停止させます（`0` も同様）。
-- **ランタイムは音声を再生しません。** `onAudio` はサウンドの参照とタイミングを通知します。プレイヤーは、自前の `audioManager` を設定しない限り、Web Audio での再生までしてくれます（[サウンドの再生](./customize/events.md#サウンドの再生)）。
+- **ランタイムは音声を再生しません。** `onAudio` はサウンドの参照とタイミングを通知します。WebGL 版と PixiJS 版のプレイヤーは、自前の `audioManager` を設定しない限り、Web Audio での再生までしてくれます（[サウンドの再生](./customize/events.md#サウンドの再生)）。RPG ツクール MZ と TyranoScript のプラグインは、ゲーム自身の効果音として再生します。
 :::

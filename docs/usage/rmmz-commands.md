@@ -25,19 +25,22 @@ the internal command ID.
   Use a `Loop Count` of `1` or more with `Wait for Completion`: an endless animation never finishes.
 - **Set SS As Picture** (`setSSAsPicture`) — attach SS to a picture you have **already**
   shown with the native *Show Picture* command. From there, position and erase it with
-  the standard *Move / Erase Picture* commands. Don't drive one picture id with both a
-  raw *Show Picture* and SS.
+  the standard *Move / Erase Picture* commands. Its arguments are those of *Show SS* without
+  the position and scale, which the picture already has.
+
+*Show SS* creates its picture itself, so do not also run a native *Show Picture* on the same
+picture number.
 
 ## Animation control
 
 - **Change SS Animation** (`changeSSAnimation`) — switch to another animation **within
-  the same `.ssab`** (no reload).
-- **Play SS Once (return to loop)** (`playSSOnce`) — play an animation a set number of times, then
+  the same `.ssab`** (no reload): `Animation Name` and `Loop Count`.
+- **Play SS Once (return to loop)** (`playSSOnce`) — play `Animation Name` `Play Count` times, then
   **auto-return to the current loop** (idle → expression → idle).
-- **Play SS Sequence** (`playSSSequence`) — a comma-separated list where each entry plays
-  once except the **last, which loops** (e.g. `attack1,attack2,wait1`). Once the last
-  starts, it is the picture's animation.
-- **Set SS Speed** (`setSSSpeed`) — a playback-speed multiplier (subframe-interpolated,
+- **Play SS Sequence** (`playSSSequence`) — `Animations (comma-separated)` is a list where each
+  entry plays once except the **last, which loops** (e.g. `attack1,attack2,wait1`), as many times as
+  `Final Loop Count` says. Once the last starts, it is the picture's animation.
+- **Set SS Speed** (`setSSSpeed`) — `Speed` is a playback-speed multiplier (subframe-interpolated,
   smooth even when slow).
 
 *Change SS Animation*, *Play SS Once*, *Play SS Sequence* and *Set SS Talk* take a
@@ -47,10 +50,11 @@ and 0 (the default) cuts.
 ## Tracks (layering animations)
 
 Lay more animations over the picture's own one (track 0), on tracks numbered 1 and up — a
-gesture over a walk, an expression over a pose. Tracks are saved with the picture. A change of the picture's animation **without** a
+gesture over a walk, an expression over a pose. Each command below names its track in `Track`
+(`1` or above). Tracks are saved with the picture. A change of the picture's animation **without** a
 crossfade empties them, as it does in the player itself; a crossfade keeps them.
 
-- **Set SS Track** (`setSSTrack`) — lay an animation on a track, with its `Alpha` (how
+- **Set SS Track** (`setSSTrack`) — lay `Animation Name` on a track, with its `Alpha` (how
   strongly it applies), `Blend` (*Mix*, or *Additive* to add its offset from the setup
   pose), `Loop Count` and `Transition (ms)`.
 - **Fade SS Track** (`fadeSSTrack`) — fade a track's alpha to `Target Alpha` over
@@ -63,15 +67,17 @@ crossfade empties them, as it does in the player itself; a crossfade keeps them.
 Replace how one part looks at run time, **winning over the animation's keyframes**. The
 settings are stored on the picture, so they **survive save/load**.
 
-- **Set SS Part Color** (`setSSPartColor`) — tint one part. The colour is hex
-  (`#RRGGBB` / `#RRGGBBAA`) because MZ has no colour parameter type; the four blend
-  operations are the authored Parts Color ones. **Normal parts only.**
-- **Set SS Part Visibility** (`setSSPartVisibility`) — force-hide one part. Turn on
+Each names its part in `Part Name`.
+
+- **Set SS Part Color** (`setSSPartColor`) — tint one part. `Color (hex)` is `#RRGGBB` /
+  `#RRGGBBAA`, because MZ has no colour parameter type; the four `Blend` operations are the
+  authored Parts Color ones. **Normal parts only.**
+- **Set SS Part Visibility** (`setSSPartVisibility`) — force-hide one part with `Hide`. Turn on
   `Cascade to descendants` to hide its descendants too: an authored hide never cascades, so this is the
   way to hide a whole body part.
 - **Set SS Part Cell** (`setSSPartCell`) — make a part draw a different cell (swapping
-  equipment, for instance). The cell-map name carries no `.ssce` extension. **Normal and
-  mask parts only.**
+  equipment, for instance), named by `Cell Map Name` and `Cell Name`. The cellmap name carries no
+  `.ssce` extension. **Normal and mask parts only.**
 - **Clear SS Part Overrides** (`clearSSPartOverrides`) — leave `Part Name` blank to clear every
   part on that picture.
 
@@ -90,8 +96,9 @@ Making a display object of your own follow a part has **no plugin command**. Get
 
 ## Playback / lifecycle
 
-- **Play / Pause / Stop / Remove SS** (`playSS` / `pauseSS` / `stopSS` / `removeSS`), and
-  **Wait for SS** (`waitForSS`) — by `Picture Id`. *Wait for SS* holds the event until
+- **Play SS**, **Pause SS**, **Stop SS** and **Remove SS** (`playSS` / `pauseSS` / `stopSS` /
+  `removeSS`) — each takes the picture number, shown as `pictureId` on these four.
+- **Wait for SS** (`waitForSS`) — by `Picture Id`. *Wait for SS* holds the event until
   the picture has played every loop of its `Loop Count` (keep that finite: `0` is a synonym
   for infinite, so it waits forever).
 

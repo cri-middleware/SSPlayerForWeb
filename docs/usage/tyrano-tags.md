@@ -42,10 +42,11 @@ same tags.
 What the shared attributes take:
 
 - `x` / `y`: Tyrano's normal top-left pixels (`config.scWidth × scHeight`, default `0,0`),
-  the same as any other on-screen element. The animation's **anchor** lands at that point.
+  the same as any other on-screen element. The animation's **origin** — the point it was
+  authored around in SpriteStudio — lands at that point.
 - `loop`: `true` = infinite (default) / `false` = once / a number = that many loops.
-- `layer`: the Tyrano layer number (**higher = in front**; default `0`). `page` is `fore`
-  (default) / `back`.
+- `layer`: the Tyrano layer number (**higher = in front**; default `0`), or `base` for the
+  background layer. `page` is `fore` (default) / `back`.
 - `scale`: a scale factor (default `1`).
 - `anime`: an animation name inside the `.ssab`; empty picks the **first** animation.
 - `[ss_play]`'s `start`: the frame to start from (default `-1` = from the beginning of the animation, or of its `[ss_section]`).
@@ -58,7 +59,9 @@ What the shared attributes take:
 - `wait`: `true` holds the scenario until the effect finishes — the default for the fades,
   not for `[ss_move]`.
 
-The rest are described with their tags below.
+The rest are described with their tags below. The samples use the official Ringo sample
+data; put a comment on a line of its own, since text after a tag on the same line shows as
+dialogue.
 
 A tag that fails never stops the scenario. With the engine's debug switch on
 (`;debugMenu.visible = true` in `data/system/Config.tjs`), the reason appears in the
@@ -72,9 +75,11 @@ Turn the switch off for release; the reason then goes only to the browser consol
 can be prepared ahead of the scene that needs it and revealed instantly:
 
 ```
-[ss_new name="akane" storage="others/ssdata/Akane/Akane.ssab" visible="false"]
-[ss_show name="akane" x="640" y="480" time="800"]   ; appears, already loaded
-[ss_hide name="akane" time="500"]                   ; off screen, still loaded
+[ss_new name="ringo" storage="others/ssdata/Ringo/Ringo.ssab" visible="false"]
+; appears, already loaded
+[ss_show name="ringo" x="640" y="480" time="800"]
+; off screen, still loaded
+[ss_hide name="ringo" time="500"]
 ```
 
 `[ss_hide]` keeps the animation loaded (so `[ss_show]` is instant) and stops its GPU
@@ -88,8 +93,10 @@ exactly the players that were on screen before the fade-out.
 `[ss_wait]` and never stops the scenario:
 
 ```
-[ss_play name="akane" anime="appear" next="wait"]                ; once → idle loop
-[ss_play name="akane" anime="attack" next="wait" atframe="20"]   ; switch at frame 20
+; once, then the idle loop
+[ss_play name="ringo" anime="joy" next="wait1"]
+; switch to the idle loop at frame 10
+[ss_play name="ringo" anime="attack1" next="wait1" atframe="10"]
 ```
 
 `next=` with no `loop=` plays the current animation once (an infinite loop would never
@@ -105,7 +112,8 @@ is still the fade onto the screen. On `[ss_chara]`, `transition=` crossfades bet
 talk and idle animations. A `next=` follow-up still cuts.
 
 ```
-[ss_play name="akane" anime="smile" transition="300"]   ; blend into smile over 0.3 s
+; blend into the walk over 0.3 s
+[ss_play name="ringo" anime="walk" transition="300"]
 ```
 
 A crossfade keeps the part overrides and the tracks. A cut to another animation clears
@@ -116,10 +124,14 @@ Tracks lay more animations **above** the character's own one (track 0, the one
 `[ss_play]` sets) — a gesture over a walk, an expression over a pose:
 
 ```
-[ss_track name="akane" track="1" anime="wave" blend="add" loop="false"]  ; wave over the walk
-[ss_track_fade name="akane" track="1" alpha="0" time="500"]               ; fade it out
-[ss_track_clear name="akane" track="1"]                                   ; then empty the track
+; lay a wave over the walk, fade it out, then empty the track
+[ss_track name="ringo" track="1" anime="wave" blend="add" loop="false"]
+[ss_track_fade name="ringo" track="1" alpha="0" time="500"]
+[ss_track_clear name="ringo" track="1"]
 ```
+
+`wave` stands for an animation of your own that keys only an arm: an overlay acts on the parts
+its animation keys, and Ringo has no such animation.
 
 - `track=` is `1` or above; track 0 is refused.
 - `alpha=` is how strongly the track applies (default `1`). `blend=` is `mix` (default —
@@ -136,10 +148,13 @@ Tracks lay more animations **above** the character's own one (track 0, the one
 ## Speed, seeking and sections
 
 ```
-[ss_speed name="akane" speed="0.5"]             ; half speed
-[ss_seek name="akane" frame="12"]               ; jump to frame 12
-[ss_section name="akane" start="10" end="30"]   ; loop frames 10–30 only
-[ss_direction name="akane" direction="backward" style="pingpong"]
+; half speed
+[ss_speed name="ringo" speed="0.5"]
+; jump to frame 12
+[ss_seek name="ringo" frame="12"]
+; loop frames 10–30 only
+[ss_section name="ringo" start="10" end="30"]
+[ss_direction name="ringo" direction="backward" style="pingpong"]
 ```
 
 Frame numbers count from 0, as SpriteStudio shows them. `[ss_seek]` keeps a playing
@@ -160,12 +175,14 @@ and optional parameters. `[ss_wait_signal]` holds the scenario until the animati
 fires one, so "the moment the attack lands" can be written in the scenario:
 
 ```
-[ss_play name="akane" anime="attack" loop="false"]
-[ss_wait_signal name="akane" command="hit"]   ; hold until the attack lands
+[ss_play name="ringo" anime="attack1" loop="false"]
+; hold until the attack lands
+[ss_wait_signal name="ringo" command="hit"]
 [quake count="3" time="300" hmax="20"]
 ```
 
-`command=` is the command ID set in SpriteStudio; leave it out to take any signal.
+`command=` is the command ID set in SpriteStudio — `hit` stands for one in your own animation,
+since Ringo has no signals; leave it out to take any signal.
 `var="f.sig"` stores the command ID of the signal that ended the wait, so an `[if]` can
 branch on which one it was. A queued `next=` follow-up counts as part of the wait. If
 the animation finishes, or plays a whole loop, without the signal, the wait ends and
@@ -179,9 +196,9 @@ out, and returns to idle when it ends — the `jname` idea of TyranoScript's cha
 whole SpriteStudio animations rather than a mouth parameter:
 
 ```
-[ss_chara name="akane_ss" jname="あかね" talk="talk" idle="wait"]
+[ss_chara name="ringo" jname="Ringo" talk="joy" idle="wait1"]
 
-#あかね
+#Ringo
 Nice to meet you.[p]
 ```
 
@@ -195,13 +212,13 @@ flickers past.
 ## Part overrides
 
 The `[ss_part_*]` tags replace how one part looks, **winning over the animation's
-keyframes** (the SS6 PartsColorChange / CellChangeParts / HideSet equivalents).
+keyframes** (the equivalents of SS6Player's PartsColorChange / CellChangeParts / HideSet).
 
 ```
-[ss_part_color name="chr" part="apple" color="#0033FFBF" blend="mul"]
-[ss_part_visible name="chr" part="heta" cascade="true"]
-[ss_part_cell    name="chr" part="apple" cellmap="Ringo" cell="effect3"]
-[ss_part_clear   name="chr"]
+[ss_part_color name="ringo" part="apple" color="#0033FFBF" blend="mul"]
+[ss_part_visible name="ringo" part="heta" cascade="true"]
+[ss_part_cell    name="ringo" part="apple" cellmap="Ringo" cell="effect3"]
+[ss_part_clear   name="ringo"]
 ```
 
 - `color=` is `#RRGGBB` / `#RRGGBBAA` (alpha defaults to opaque); the `#RGB` shorthand works too, and so does TyranoScript's own `0xRRGGBB`.

@@ -39,9 +39,9 @@ TyranoScript プラグインが追加する `[ss_*]` タグのすべてです。
 
 共通の属性は次の値を取ります。
 
-- `x` / `y`: 他の画面要素と同じく、Tyrano の通常の左上原点ピクセル（`config.scWidth × scHeight`、既定 `0,0`）です。アニメの**アンカー**がその位置に来ます。
+- `x` / `y`: 他の画面要素と同じく、Tyrano の通常の左上原点ピクセル（`config.scWidth × scHeight`、既定 `0,0`）です。アニメの**原点**（SpriteStudio で作ったときの基準点）がその位置に来ます。
 - `loop`: `true` = 無限（既定）/ `false` = 1 回 / 数値 = その回数。
-- `layer`: Tyrano のレイヤー番号（**大きいほど手前**、既定 `0`）。`page` は `fore`（既定）/ `back` です。
+- `layer`: Tyrano のレイヤー番号（**大きいほど手前**、既定 `0`）。背景レイヤーには `base` を指定します。`page` は `fore`（既定）/ `back` です。
 - `scale`: 拡大率（既定 `1`）。
 - `anime`: `.ssab` 内のアニメ名。空にすると**先頭**のアニメになります。
 - `[ss_play]` の `start`: 開始フレーム（既定 `-1` = アニメーションの先頭から。`[ss_section]` で区間を設定している場合は区間の先頭から）。
@@ -50,7 +50,7 @@ TyranoScript プラグインが追加する `[ss_*]` タグのすべてです。
 - `time`: 時間（ms）。フェード、`[ss_move]` では移動にかける時間です。既定は `[ss_show]` / `[ss_hide]` が `0`（即時）、`[ss_fadein]` / `[ss_fadeout]` が `1000`、`[ss_track_fade]` と `[ss_move]` が `500` です。
 - `wait`: `true` にすると演出が終わるまでシナリオを止めます。フェードでは既定で `true`、`[ss_move]` では既定で `false` です。
 
-そのほかの属性は、以下でタグごとに説明します。
+そのほかの属性は、以下でタグごとに説明します。サンプルは公式サンプルデータの Ringo を使います。コメントは行を分けて書いてください。タグと同じ行の後ろに書いた文字は台詞として表示されます。
 
 タグは失敗してもシナリオを止めません。エンジンのデバッグ設定（`data/system/Config.tjs` の `;debugMenu.visible = true`）が有効なら、原因はエンジン自身のエラーダイアログに、シナリオのファイル名と行番号付きで表示されます。たとえば `[ss_play] next="Wiat" is not in others/ssdata/Ringo/Ringo.ssab.` のように表示されます。リリース時はこの設定をオフにしてください。オフのときは、原因はブラウザのコンソールにだけ出力されます。
 
@@ -59,9 +59,11 @@ TyranoScript プラグインが追加する `[ss_*]` タグのすべてです。
 `[ss_new visible="false"]` は**表示せずにロードだけ**行います。サイズの大きい `.ssab` を必要な場面より前に準備しておき、その瞬間に即座に出せます:
 
 ```
-[ss_new name="akane" storage="others/ssdata/Akane/Akane.ssab" visible="false"]
-[ss_show name="akane" x="640" y="480" time="800"]   ; ロード済みなので待たされない
-[ss_hide name="akane" time="500"]                   ; 画面から消す（ロードは維持）
+[ss_new name="ringo" storage="others/ssdata/Ringo/Ringo.ssab" visible="false"]
+; ロード済みなので待たされない
+[ss_show name="ringo" x="640" y="480" time="800"]
+; 画面から消す（ロードは維持）
+[ss_hide name="ringo" time="500"]
 ```
 
 `[ss_hide]` はアニメをロードしたまま（＝ `[ss_show]` が即時）画面外にし、GPU 消費も止めます。実際に解放するのは `[ss_free]` です。`[ss_fadeout]` / `[ss_fadein]` はシーン切替向けに全プレイヤーを一括でフェードし、フェードイン時には**元々表示されていたものだけ**が戻ります。
@@ -71,8 +73,10 @@ TyranoScript プラグインが追加する `[ss_*]` タグのすべてです。
 `next=` は連鎖をプレイヤー側に予約するので、「登場 → 待機ループ」に `[ss_wait]` は不要で、シナリオも止まりません:
 
 ```
-[ss_play name="akane" anime="appear" next="wait"]                ; 1回再生 → 待機ループ
-[ss_play name="akane" anime="attack" next="wait" atframe="20"]   ; 20フレーム目で切替
+; 1 回再生して待機ループへ
+[ss_play name="ringo" anime="joy" next="wait1"]
+; 10 フレーム目で待機ループへ切り替え
+[ss_play name="ringo" anime="attack1" next="wait1" atframe="10"]
 ```
 
 `next=` を指定して `loop=` を省略すると 1 回再生になります（無限ループには終わりが来ないため）。
@@ -83,7 +87,8 @@ TyranoScript プラグインが追加する `[ss_*]` タグのすべてです。
 `[ss_play]` / `[ss_show]` に `transition=`（ms）を指定すると、`anime=` への切り替えを即座に行う代わりに、いま表示中の絵からその時間をかけてクロスフェードします。`0` または省略時はこれまでどおり即座に切り替えます。`[ss_show]` の `time=` は従来どおり画面に現れるときのフェードです。`[ss_chara]` に指定すると、トークアニメと待機アニメの間をクロスフェードします。`next=` の続きは即座に切り替わります。
 
 ```
-[ss_play name="akane" anime="smile" transition="300"]   ; 0.3 秒かけて smile へ
+; 0.3 秒かけて歩きへ
+[ss_play name="ringo" anime="walk" transition="300"]
 ```
 
 クロスフェードではパーツ上書きもトラックも残ります。別のアニメへ即座に切り替えると `permanent` 以外のパーツ上書きが解除され、トラックも空になります。再生中と同じアニメへの切り替えでは何も変わりません。
@@ -91,10 +96,13 @@ TyranoScript プラグインが追加する `[ss_*]` タグのすべてです。
 トラックは、キャラ自身のアニメ（`[ss_play]` が設定するトラック 0）の**上に**別のアニメを重ねます。歩きの上に手振り、ポーズの上に表情、といった使い方です:
 
 ```
-[ss_track name="akane" track="1" anime="wave" blend="add" loop="false"]  ; 歩きの上に手振り
-[ss_track_fade name="akane" track="1" alpha="0" time="500"]               ; フェードアウト
-[ss_track_clear name="akane" track="1"]                                   ; トラックを空に
+; 歩きの上に手振りを重ね、フェードアウトしてから、トラックを空にする
+[ss_track name="ringo" track="1" anime="wave" blend="add" loop="false"]
+[ss_track_fade name="ringo" track="1" alpha="0" time="500"]
+[ss_track_clear name="ringo" track="1"]
 ```
+
+`wave` は、腕だけにキーを打った自前のアニメを指しています。重ねたアニメはキーを打ったパーツにだけ効き、Ringo にはそうしたアニメがありません。
 
 - `track=` は `1` 以上です。トラック 0 はエラーになります。
 - `alpha=` はトラックの効き具合（既定 `1`）。`blend=` は `mix`（既定。このアニメへ寄せる）か `add`（セットアップポーズからの差分を加算）です。
@@ -106,10 +114,13 @@ TyranoScript プラグインが追加する `[ss_*]` タグのすべてです。
 ## 速度・シーク・区間 {#speed-seeking-and-sections}
 
 ```
-[ss_speed name="akane" speed="0.5"]             ; 半分の速度
-[ss_seek name="akane" frame="12"]               ; 12 フレーム目へ
-[ss_section name="akane" start="10" end="30"]   ; 10〜30 フレームだけをループ
-[ss_direction name="akane" direction="backward" style="pingpong"]
+; 半分の速度
+[ss_speed name="ringo" speed="0.5"]
+; 12 フレーム目へ
+[ss_seek name="ringo" frame="12"]
+; 10〜30 フレームだけをループ
+[ss_section name="ringo" start="10" end="30"]
+[ss_direction name="ringo" direction="backward" style="pingpong"]
 ```
 
 フレーム番号は SpriteStudio の表示と同じく 0 から数えます。`[ss_seek]` は、再生中なら再生を続け、一時停止中なら一時停止のままです。`[ss_section]` は再生位置を区間の先頭へ移します。`start=` か `end=` を省略するとその側はアニメの端になり、両方省略するとアニメ全体に戻ります。`end=` が `start=` より前なら受け付けず、区間はそのままで、理由はブラウザのコンソールに出ます。`direction=` は `forward`（順）か `backward`（逆）、`style=` は `normal`（1 回）か `pingpong`（往復）です。
@@ -121,12 +132,13 @@ TyranoScript プラグインが追加する `[ss_*]` タグのすべてです。
 シグナルは、アニメーターが SpriteStudio 上でフレームに置く目印で、コマンド ID と任意のパラメータを持ちます。`[ss_wait_signal]` はアニメがシグナルを出すまでシナリオを止めるので、「攻撃が当たった瞬間」をシナリオに書けます:
 
 ```
-[ss_play name="akane" anime="attack" loop="false"]
-[ss_wait_signal name="akane" command="hit"]   ; 攻撃が当たるまで待つ
+[ss_play name="ringo" anime="attack1" loop="false"]
+; 攻撃が当たるまで待つ
+[ss_wait_signal name="ringo" command="hit"]
 [quake count="3" time="300" hmax="20"]
 ```
 
-`command=` は SpriteStudio で設定したコマンド ID です。省略するとどのシグナルでも進みます。`var="f.sig"` を指定すると待ちを終えたシグナルのコマンド ID が入るので、`[if]` でどれだったかを分岐できます。`next=` で予約した続きのアニメも待つ対象に含まれます。シグナルが出ないままアニメが終わるか 1 周ループした場合は待ちを終え、ほかのタグの失敗と同じように原因を表示します。多くはコマンド ID の書き間違いです。シグナルのパラメータは受け渡しません。
+`command=` は SpriteStudio で設定したコマンド ID です（`hit` は自前のアニメのものを指しています。Ringo にはシグナルがありません）。省略するとどのシグナルでも進みます。`var="f.sig"` を指定すると待ちを終えたシグナルのコマンド ID が入るので、`[if]` でどれだったかを分岐できます。`next=` で予約した続きのアニメも待つ対象に含まれます。シグナルが出ないままアニメが終わるか 1 周ループした場合は待ちを終え、ほかのタグの失敗と同じように原因を表示します。多くはコマンド ID の書き間違いです。シグナルのパラメータは受け渡しません。
 
 ## 話者と連動したトークアニメ {#speaker-linked-talk-animations}
 
@@ -134,9 +146,9 @@ TyranoScript プラグインが追加する `[ss_*]` タグのすべてです。
 SpriteStudio のアニメ単位で行うものです:
 
 ```
-[ss_chara name="akane_ss" jname="あかね" talk="talk" idle="wait"]
+[ss_chara name="ringo" jname="りんご" talk="joy" idle="wait1"]
 
-#あかね
+#りんご
 はじめまして。[p]
 ```
 
@@ -144,13 +156,13 @@ SpriteStudio のアニメ単位で行うものです:
 
 ## パーツ上書きについて {#part-overrides}
 
-`[ss_part_*]` はアニメのキーフレームより **優先** して、特定パーツの見た目を差し替えます（SS6 の PartsColorChange / CellChangeParts / HideSet に相当）。
+`[ss_part_*]` はアニメのキーフレームより **優先** して、特定パーツの見た目を差し替えます（SS6Player の PartsColorChange / CellChangeParts / HideSet に相当）。
 
 ```
-[ss_part_color name="chr" part="apple" color="#0033FFBF" blend="mul"]
-[ss_part_visible name="chr" part="heta" cascade="true"]
-[ss_part_cell    name="chr" part="apple" cellmap="Ringo" cell="effect3"]
-[ss_part_clear   name="chr"]
+[ss_part_color name="ringo" part="apple" color="#0033FFBF" blend="mul"]
+[ss_part_visible name="ringo" part="heta" cascade="true"]
+[ss_part_cell    name="ringo" part="apple" cellmap="Ringo" cell="effect3"]
+[ss_part_clear   name="ringo"]
 ```
 
 - `color=` は `#RRGGBB` / `#RRGGBBAA`（α 省略時は不透明）。`#RGB` の短縮形や、TyranoScript の他のタグと同じ `0xRRGGBB` も使えます

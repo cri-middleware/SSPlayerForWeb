@@ -14,6 +14,7 @@ const off = player.onUserData((e) => {
 });
 
 player.onSignal((e) => console.log('signal', e.commandId, e.partName));
+// Only when you play the sounds yourself — the players already do (see Sound playback below)
 player.onAudio((e) => playSound(e.soundName ?? e.soundNameHash, e.loopNum));
 
 player.onAnimationStarted(() => console.log('started'));
@@ -58,10 +59,10 @@ the handle of the animation that fired it — see below. The rest depends on the
 `onAnimationStarted`, `onAnimationFinished` and `onAnimationLooped` take no argument. On `<ss-player>` the
 same events arrive as DOM events on the element — `animationstarted`, `animationfinished`,
 `animationlooped`, `userdata`, `signal`, `audio` — with the payload in `detail` (see
-[WebGL & Web Components](../usage/webgl.md)); `onFrame` and the rest are on `el.player`.
+[WebGL & Web Components](../usage/webgl.md)); `onFrame` and the rest are on `el.player` once its `load` event has fired.
 
 There is one more hook, `onFrame`, which fires on every advanced frame rather than
-on an authored event — it is the point at which a part's transform is final for
+on an authored event (the PixiJS player fires it while paused too) — it is the point at which a part's transform is final for
 that frame. See [Part tracking](./part-following.md).
 
 ## With several animations playing
@@ -123,5 +124,5 @@ Seeking does not fire the events it skips over — only the destination frame's 
 and audio keys are reported. Those audio keys are not sounded, since the playhead crossed none of
 them, though `onAudio` still reports them. That holds for `frameNo` and for `setTrackFrame(0, …)`,
 playing or paused. If you play sounds yourself from `onAudio`, skip the destination frame's keys
-that the first update after a seek reports. To receive every key in a span, let playback pass through it instead of seeking
+that the first update after a seek reports: those whose `frameNo` is the frame you sought to. To receive every key in a span, let playback pass through it instead of seeking
 (`setAnimationSection` in [Basic playback](../usage/basic.md)).

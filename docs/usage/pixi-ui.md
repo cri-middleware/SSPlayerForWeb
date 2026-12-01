@@ -25,12 +25,20 @@ import { SSButton, SSPlayer } from '@spritestudio/ssplayer-pixi-ui';
 
 await SSPlayer.initialize();
 
-const start = new SSButton({ hitParts: ['face'], accessibleTitle: 'Start' });
-await start.player.load('/ui/start/start.ssab');
+const start = new SSButton({
+  hitParts: ['apple'],        // take the pointer on Ringo's apple only
+  accessibleTitle: 'Start',
+  // Ringo has no labels named after the states, so each state plays one of its animations
+  clips: { normal: { animation: 'wait1' }, hover: { animation: 'walk' }, pressed: { animation: 'attack1' } },
+});
+await start.player.load('/Ringo/Ringo.ssab');
 start.position.set(640, 360);
-start.onPress.connect(() => startGame());
-app.stage.addChild(start);
+start.onPress.connect(() => startGame()); // startGame: your own
+app.stage.addChild(start);                // app: the Application from PixiJS (v8)
 ```
+
+A button drawn for the purpose carries labels named after the states instead, and needs no
+`clips` — see the next section.
 
 `SSButton` is a `ButtonContainer`: `enabled`, and the signals `onPress`, `onDown`, `onUp`, `onUpOut`,
 `onOut` and `onHover`, are `@pixi/ui`'s own. Its `player` is an `SSPlayer` it made, a child of it; pass
@@ -70,6 +78,8 @@ new SSButton({
   },
 });
 ```
+
+The names stand for animations and labels of your own pack.
 
 A section a clip names runs to the frame before the next label as well. A clip naming an animation or a
 label the pack does not have is reported once in the console, and the state plays as if it had no clip.
@@ -127,7 +137,7 @@ shows its state on the tick after the pack is in, and again after the player loa
 ```ts
 import { SSUiStateDriver, uiStateOf } from '@spritestudio/ssplayer-pixi-ui';
 
-const driver = new SSUiStateDriver(player, { clips });
+const driver = new SSUiStateDriver(player, { clips: { normal: { animation: 'wait1' }, hover: { animation: 'walk' } } });
 driver.show(uiStateOf({ hovered: true }));
 driver.show('normal', true); // under reduced motion
 ```

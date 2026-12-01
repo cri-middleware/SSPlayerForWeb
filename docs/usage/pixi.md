@@ -9,7 +9,8 @@ It uses **Direct Drawing (batch rendering)** to draw large numbers of characters
 together.
 
 ▶️ **[Live demo](https://cri-middleware.github.io/SSPlayerForWeb/examples/pixi/)** — a PixiJS
-v8 app playing several animations; drop a `.ssab` onto it to play your own.
+v8 app playing several animations; drop a converted folder (`Ringo/`), or an embedded `.ssab`, onto
+it to play your own.
 
 🎨 **[Part override demo](https://cri-middleware.github.io/SSPlayerForWeb/examples/override/)** —
 the same renderer swapping a part's colour, cell and visibility at runtime (see

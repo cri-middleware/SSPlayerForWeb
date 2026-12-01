@@ -8,7 +8,7 @@ description: WebGL と PixiJS のプレイヤーに共通する再生制御 API�
 
 ▶️ **[WebGL デモ](https://cri-middleware.github.io/SSPlayerForWeb/examples/webgl/)** ·
 **[PixiJS デモ](https://cri-middleware.github.io/SSPlayerForWeb/examples/pixi/)** —
-このページの API が動いている状態をバックエンド別に見られます。どちらも `.ssab` のドロップ再生に対応しています。
+このページの API が動いている状態をバックエンド別に見られます。どちらも、変換したフォルダー（`Ringo/`）か embedded の `.ssab` をドロップすれば手元のデータも再生できます。
 
 ## 読み込みとアニメーション選択
 
@@ -25,7 +25,7 @@ player.currentAnimation;       // 現在のアニメーション名
 再生設定は引数ではなくプロパティです（[再生制御](#playback-control)）。これらはアニメーションではなく呼び出し側のものなので、`setAnimation` を跨いで保持されます。`loopCount = 3` は切り替え後も
 3 回のままです。
 
-`setAnimation` は同期です。`.ssab` が必要とするアセットはアニメーション単位ではなくパック単位なので`load()` で全て読み込まれ、切り替えはランタイムのリセットのみ — 待つべき読み込みはありません。
+`setAnimation` は同期です。`.ssab` が必要とするアセットはアニメーション単位ではなくパック（`.ssab`、SpriteStudio プロジェクトのアニメーションパック 1 つ）単位なので`load()` で全て読み込まれ、切り替えはランタイムのリセットのみ — 待つべき読み込みはありません。
 
 有効なのは最後の `load()` だけです。追い越された `load()` は何もバインドせずに解決するので、パックを素早く切り替えるページは、続ける前に `player.internalPlayer.ssabUrl` と求めた URL を比べてください。
 
@@ -63,6 +63,8 @@ player.subFrameEnabled;     // サブフレーム補間（既定 on。スロー�
 ## 区間・方向
 
 ```ts
+import { WebPlaybackDirection, WebPlaybackStyle } from '@spritestudio/ssplayer-webgl'; // または -pixi
+
 player.setAnimationSection(startFrame, endFrame);      // 再生区間を限定
 player.setPlaybackDirection(WebPlaybackDirection.Backward, WebPlaybackStyle.PingPong);  // 方向（Forward | Backward）/ スタイル（Normal | PingPong）
 player.frameSkipEnabled = false;                       // フレームスキップを止める（サブフレームも off にしないとタイミングが崩れる）
@@ -75,9 +77,11 @@ player.frameSkipEnabled = false;                       // フレームスキッ�
 区間の両端は、今のアニメーションの[ラベル](https://cri-middleware.github.io/SpriteStudio-Docs/ja/sdk/glossary/#-制作---spritestudio-側)で指定することもできます。それぞれにフレーム数のオフセットを足せます。
 
 ```ts
-player.setAnimation('attack');
+player.setAnimation('attack1');
 player.setAnimationSectionByLabel('windup', 'hit', 0, -1); // `hit` の 1 フレーム手前まで
 ```
+
+`windup` と `hit` は、自分のアニメに付けたラベルを指しています。Ringo にはラベルがありません。
 
 `_start` と `_end` は SpriteStudio と同じくアニメーションの最初と最後のフレームを指します。アニメーションに無いラベルを渡したときと、ラベルとオフセットから出たフレームが `setAnimationSection` の受け付けない区間になったときは、`false` を返してコンソールに 1 度だけ知らせ、区間はそのままにします。`setAnimationSection` と同じく再生は始めず、別のアニメーションに切り替えると消えます。
 
@@ -106,9 +110,9 @@ player.flipX = velocityX < 0;
 | プレイヤーの `scale` | 大きさ専用のまま使える | 向きと大きさを兼ねるので、拡縮と併用するなら符号を自分で掛ける |
 | プレイヤーにぶら下げた子（MZ のネームプレート等） | **そのまま** | 一緒に反転する |
 
-`flipX` の利点は、**プレイヤーの外側にいるものが反転を知らずに済む**ことです。DOM オーバーレイ、当たり判定の座標、別コンテナに置いたオブジェクト、`attachToPart(..., { addAsChild: false })` のターゲット — いずれも `getPartTransform()` を読むだけで正しい位置に付いてきます。`scale.x = -1` の場合は、これらすべてにホスト側で反転を掛け直す必要があります。
+`flipX` の利点は、**プレイヤーの外側にいるものが反転を知らずに済む**ことです。DOM オーバーレイ、当たり判定の座標、別コンテナに置いたオブジェクト、PixiJS 版の `attachToPart(..., { addAsChild: false })` のターゲット — いずれも `getPartTransform()` を読むだけで正しい位置に付いてきます。`scale.x = -1` の場合は、これらすべてにホスト側で反転を掛け直す必要があります。
 
-逆に、`attachToPart()` で 3 軸すべてを駆動している（`scale: true`）場合は**両者に見た目の差はありません**。どちらのやり方でもターゲットは反転後のパーツに乗り、ターゲット自身の絵も裏返ります。既定の `scale: false` では差が出ます。`scale.x = -1` は子のターゲットを階層ごと裏返しますが、`flipX` ではターゲットの向きに 180 度の差が残ります（詳しくは [パーツトラッキング](../customize/part-following.md)）。
+逆に、PixiJS 版の `attachToPart()` で 3 軸すべてを駆動している（`scale: true`）場合は**両者に見た目の差はありません**。どちらのやり方でもターゲットは反転後のパーツに乗り、ターゲット自身の絵も裏返ります。既定の `scale: false` では差が出ます。`scale.x = -1` は子のターゲットを階層ごと裏返しますが、`flipX` ではターゲットの向きに 180 度の差が残ります（詳しくは [パーツトラッキング](../customize/part-following.md)）。
 
 補足:
 
@@ -142,7 +146,7 @@ WebGL 版パッケージでは、HTML に記述するだけで簡単に利用で
 </script>
 
 <!-- src に ssab のパス、animation にアニメーション名を指定 -->
-<ss-player src="/assets/Ringo.ssab" animation="run" autoplay speed-scale="1.5" style="width: 640px; height: 480px;"></ss-player>
+<ss-player src="/Ringo/Ringo.ssab" animation="run" autoplay speed-scale="1.5" style="width: 640px; height: 480px;"></ss-player>
 ```
 
 JavaScript から DOM 要素を取得して、`play()` / `pause()` などのメソッドを呼ぶことも可能です。

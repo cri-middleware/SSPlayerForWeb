@@ -20,7 +20,7 @@ description: 従来の SS6Player for Web（ss6player-pixi）から ssplayer-pixi
 ## 2. クラス構成と初期化の変更
 
 - **SS6Player**: アセットコンテナ **`SS6Project`**（`.ssfb`＋テクスチャをロード）と、表示オブジェクト **`SS6Player`**（`Container` 継承）の 2 クラス構成でした。`new SS6Player(project, animePackName, animeName)` のように **アニメパック名＋アニメ名**で生成していました。
-- **本バージョン**: **`SSPlayer` 1 クラス**（`Container` 継承）に集約されています。**引数なしで生成**し、`load()` で `.ssab` を読み込み、`setAnimation()` で**アニメ名を直接指定**します。アニメパック名の指定は不要です（インスタンスパートの解決は内部で自動）。
+- **本バージョン**: **`SSPlayer` 1 クラス**（`Container` 継承）に集約されています。**引数なしで生成**し、`load()` で `.ssab` を読み込み、`setAnimation()` で**アニメ名を直接指定**します。アニメパック（アニメーションパック、`.ssae`）はコードで指定しなくなりました。パックごとに 1 つの `.ssab` になるので、パックを選ぶことはどの `.ssab` を `load()` するかを選ぶことで、アニメ名はそのパックの中だけで探されます。インスタンスパートの解決は内部で自動です。
   - WASM ランタイムの初期化のため、**アプリ起動時に一度だけ `await SSPlayer.initialize()`** が必要です。
 
 ```ts
@@ -51,12 +51,12 @@ player.play();
 
 | SS6Player | 本バージョン | 備考 |
 |---|---|---|
-| `Setup(pack, anime)` / コンストラクタ引数 | `setAnimation(name)` | パック名不要。アニメ名のみ |
+| `Setup(pack, anime)` / コンストラクタ引数 | `load(url)` ＋ `setAnimation(name)` | パックは読み込む `.ssab`、名前はその中のアニメ |
 | `Play(frameNo?)` | `play(startFrame = -1)` | `-1` はセクションの先頭から。今の位置から続けるなら `play(player.frameNo)` |
 | `Pause()` / `Resume()` / `Stop()` | `pause()` / `resume()` / `stop()` | |
 | `SetFrame(frame)` | `frameNo`（get/set） | シーク。サブフレーム可 |
 | `NextFrame()` / `PrevFrame()` | `frameNo = frameNo ± 1` | 専用メソッドは廃止 |
-| `loop`（get/set, `-1`=無限） | `loopCount`（get/set, `-1`=無限） | `setAnimation` の後に設定 |
+| `loop`（get/set, `-1`=無限） | `loopCount`（get/set, `-1`=無限） | `setAnimation` を跨いで保持されるので、前後どちらで設定してもよい |
 | `SetAnimationSpeed(rate)`（負値で逆再生） | `speedScale`（get/set） | 倍率指定。**負値では逆再生しなくなりました** —— 下記参照 |
 | `SetAnimationFramerate(fps)`（非推奨） | `frameRate`（get/set） | 絶対 fps 指定 |
 | `SetAnimationSection(s, e, loops)` | `setAnimationSection(s, e)` | ループは `loopCount` に分離 |
@@ -64,7 +64,7 @@ player.play();
 | `SetAlpha(alpha)` | `player.alpha`（Pixi 標準） | `Container` の標準プロパティを利用 |
 | `GetPartIndexFromName(name)` | `findPartIndex(name)` | 不明なパーツは `-1` |
 | `isPlaying` / `isPausing` | `isPlaying` / `isPausing` | 同名 |
-| `frameNo` / `totalFrame` / `fps` | `frameNo` / `totalFrames` / `frameRate` | 再生ヘッドは同名 |
+| `frameNo` / `totalFrame` / `fps` | `frameNo` / `totalFrames` / `frameRate` | `frameNo` は小数になりました（SS6Player は切り捨てていた）。`===` ではなく範囲で比べてください。`totalFrames` はアニメ全体ではなく、再生中の区間のフレーム数です |
 
 ### `speedScale` に負値を渡しても逆再生しません
 
@@ -89,12 +89,12 @@ player.loopCount = -1;               // ループ回数は分離
 ## 4. イベント / コールバックの変更
 
 - **SS6Player**: `SetUserDataCalback(fn)` / `SetPlayEndCallback(fn)` のように**単一のコールバックを登録**していました（※旧 API のスペルは `Calback`）。
-- **本バージョン**: `on*` メソッドで**複数のリスナーを登録**でき、戻り値の **`Unsubscribe`（`() => void`）** で解除します。イベント種別も増えています。
+- **本バージョン**: `on*` メソッドで**複数のリスナーを登録**でき、戻り値の **`Unsubscribe`（`() => void`）** で解除します。イベント種別も増えています（[イベントとユーザーデータ](./customize/events.md)）。
 
 | SS6Player | 本バージョン | ペイロード |
 |---|---|---|
-| `SetUserDataCalback(fn)` | `onUserData(listener)` | `SSUserDataEvent`（int/string/rect/point + partIndex/partName） |
-| `SetPlayEndCallback(fn)` | `onAnimationFinished(listener)` | なし（指定したループ回数をすべて再生し終えたときに発火。無限ループでは発火しない） |
+| `SetUserDataCalback(fn)` | `onUserData(listener)` | `SSUserDataEvent`。パーツのキーごとに 1 回（SS6Player はそのフレームの分を 1 つの配列で渡していた）。`integer` / `str` / `rect` / `point` と、`partIndex` / `partName`・`frameNo`・`source` |
+| `SetPlayEndCallback(fn)` | `onAnimationFinished(listener)` | なし。指定したループ回数をすべて再生し終えたときに 1 回だけ発火し、無限ループでは発火しない。SS6Player はループの終わりごとに呼んでいたので、それには `onAnimationLooped` も購読する |
 | （なし・新規） | `onAnimationLooped(listener)` | なし（ループ境界ごと） |
 | （なし・新規） | `onSignal(listener)` | `SSSignalEvent`（commandId + パラメータ） |
 | （なし・新規） | `onAudio(listener)` | `SSAudioEvent`（サウンドキュー） |
@@ -122,9 +122,9 @@ SS6Player のパーツ単位のセッターは、Override Layer API として**�
 
 | SS6Player | 本バージョン | 備考 |
 |---|---|---|
-| `SetPartVisible` / `SetPartVisibleByIndex` | `setPartVisibilityOverride(part, hide, cascade?)` | `hide = false` でアニメーション側に戻ります。`cascade` で子孫も非表示 |
+| `SetPartVisible` / `SetPartVisibleByIndex` | `setPartVisibilityOverride(part, hide, cascade?)` | 真偽が逆です（SS6Player は `visible`、こちらは `hide`）。`hide = false` でアニメーション側に戻ります。`cascade` で子孫も非表示 |
 | `SetPartCell` / `SetPartCellByIndex` | `setPartCellOverride(part, cellmapName, cellName, priority?)` | 設定時に解決するため、存在しないセルマップ名 / セル名はその場で失敗します |
-| `SetPartTint` / `SetPartTintByIndex` | `setPartColorOverride(part, rgba, blendOp?, priority?)` | 色は `0xRRGGBBAA` にパックした数値。グラデーションは `setPartColorOverrideCorners()` |
+| `SetPartTint` / `SetPartTintByIndex` | `setPartColorOverride(part, rgba, blendOp?, priority?)` | 色は `0xRRGGBBAA` にパックした数値（SS6Player の tint は `0xRRGGBB`）。SS6Player の `0xff0000` は、`0xff0000ff` と `SSBlendOp.Mul` にあたります。グラデーションは `setPartColorOverrideCorners()` |
 | （新規） | `clearPartColorOverride` / `clearPartCellOverride` / `clearPartVisibilityOverride` / `clearAllPartOverrides` | 個別、またはそのプレイヤーの全上書きを解除 |
 | （新規） | `getCellmapNames()` / `getCellNames(cellmapName)` | セル上書きで指定できる名前の一覧 |
 
@@ -140,7 +140,7 @@ player.setPartColorOverride('body', 0xff0000ff, SSBlendOp.Mul);
 player.setPartVisibilityOverride('body', true);
 ```
 
-パーツ照会 API は従来どおりです。
+パーツの照会:
 
 ```ts
 player.getPartNames();               // パーツ名の一覧（パーツ index 順。length が個数）

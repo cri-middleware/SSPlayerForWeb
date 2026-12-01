@@ -17,7 +17,8 @@ commands that crossfades track 0 — see [RPG Maker MZ](../usage/rmmz.md). Tyran
 
 ## The model: a stack of tracks
 
-Tracks fold onto the **setup pose** in ascending order. Each one carries an animation, an
+Tracks fold onto the **setup pose** — the parts as they stand with no animation applied, the pose
+the `.ssae` defines — in ascending order. Each one carries an animation, an
 **alpha** (how much of it survives onto the pose below) and a **blend**.
 
 ```mermaid
@@ -47,6 +48,10 @@ artist keyed it.
 
 ## Laying an overlay
 
+`walk`, `run` and `wait1` below are Ringo's. The overlays — `aim_up`, `hit_react`, `look_lr` — stand
+for animations of your own that key only some parts: an overlay acts on the parts its animation keys,
+and Ringo has none. A name the pack does not have throws.
+
 ```ts
 import { SSTrackBlend } from '@spritestudio/ssplayer-pixi'; // or -webgl
 
@@ -64,9 +69,10 @@ player.clearTrack(1);
 `clearTrack` refuses track 0; fade it to alpha 0 instead, which settles the character
 onto the setup pose.
 
-::: warning Setting track 0 rebuilds the stack
-`setAnimation` folds the stack back to track 0, and the overlays go with it. Lay them
-again after switching the base animation.
+::: warning `setAnimation` folds the stack
+`setAnimation` to a different animation folds the stack back to track 0, and the overlays go with
+it. Lay them again after switching the base animation. `setTrackAnimation(0, …)` and
+`crossfade(0, …)` leave the tracks above as they are.
 :::
 
 ## Fading instead of cutting
@@ -124,7 +130,7 @@ player.play();
 const walk = player.getTrackMainSource(0)!;
 const run = player.addTrackSource(0, 'run', 0); // beside the walk, silent for now
 
-// every frame, from the character's speed
+// every frame, from the character's speed: t is 0 walking to 1 running
 player.setSourceWeight(walk, 1 - t);
 player.setSourceWeight(run, t);
 ```
@@ -217,7 +223,7 @@ other, an eyelid opening — and do not play it. **Scrub** it with the value you
 player.setTrackAnimation(1, 'look_lr');
 player.setTrackBlend(1, SSTrackBlend.Additive);
 player.setTrackSpeed(1, 0);               // it does not advance by itself
-player.setTrackFrame(1, headYawFrame);    // ... you move it
+player.setTrackFrame(1, headYawFrame);    // ... you move it, to a frame worked out from the value
 ```
 
 The face then follows the camera or the mouse with no blend authored per frame: the

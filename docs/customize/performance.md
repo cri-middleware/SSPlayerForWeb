@@ -19,13 +19,13 @@ nearly 90%.
 **WebGL** — cap the device pixel ratio. The default cap is already `2`:
 
 ```ts
-const surface = new SSSurface(canvas, { maxDPR: 1.5 });
+const surface = new SSSurface(canvas, { maxDPR: 1.5, autoStart: true });
 const player = surface.createPlayer();
 surface.resize(cssWidth, cssHeight);      // recomputes the buffer under the cap
 ```
 
 ```html
-<ss-player src="/assets/Ringo.ssab" animation="run" standalone max-dpr="1.5"></ss-player>
+<ss-player src="/Ringo/Ringo.ssab" animation="run" standalone max-dpr="1.5"></ss-player>
 ```
 
 `max-dpr` configures the element's own context, so it takes effect on a `standalone` element. Elements
@@ -39,8 +39,8 @@ shares), before the first element connects.
 await app.init({ resolution: Math.min(window.devicePixelRatio, 1.5), autoDensity: true });
 ```
 
-Turning `antialias` off is worth trying in the same pass — the animation is textured quads, so MSAA
-buys little here and costs bandwidth.
+Leave `antialias` off, as it is by default on both — the animation is textured quads, so MSAA buys
+little here and costs bandwidth.
 
 ::: tip Confirm you are actually fill-rate bound
 Shrink the canvas to a quarter of its size and see whether the frame time drops roughly in

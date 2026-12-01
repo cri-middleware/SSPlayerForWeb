@@ -13,13 +13,13 @@ SpriteStudio のコンテンツはたいてい CPU ではなく **フィルレ�
 **WebGL** — デバイスピクセル比に上限をかけます。既定でも `2` が上限です。
 
 ```ts
-const surface = new SSSurface(canvas, { maxDPR: 1.5 });
+const surface = new SSSurface(canvas, { maxDPR: 1.5, autoStart: true });
 const player = surface.createPlayer();
 surface.resize(cssWidth, cssHeight);      // 上限を反映してバッファを再計算します
 ```
 
 ```html
-<ss-player src="/assets/Ringo.ssab" animation="run" standalone max-dpr="1.5"></ss-player>
+<ss-player src="/Ringo/Ringo.ssab" animation="run" standalone max-dpr="1.5"></ss-player>
 ```
 
 `max-dpr` は要素自身のコンテキストを設定するので、効くのは `standalone` の要素です。要素は既定で 1 枚のオーバーレイキャンバスを共有し、そのキャンバスは最初の要素が接続する前に `SSOverlay.getOrCreate('default', { maxDPR: 1.5 })` で一度だけ設定します（`'default'` はすべての `<ss-player>` が共有するオーバーレイです）。
@@ -30,7 +30,7 @@ surface.resize(cssWidth, cssHeight);      // 上限を反映してバッファ�
 await app.init({ resolution: Math.min(window.devicePixelRatio, 1.5), autoDensity: true });
 ```
 
-同じタイミングで `antialias` を切ってみる価値もあります。描画対象はテクスチャ付きの矩形なので、
+`antialias` は、どちらも既定どおりオフのままにしてください。描画対象はテクスチャ付きの矩形なので、
 MSAA の効果は小さい一方で帯域を消費します。
 
 ::: tip 本当にフィルレート律速か確かめる

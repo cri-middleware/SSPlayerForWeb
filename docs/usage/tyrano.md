@@ -22,14 +22,13 @@ reference on this page still applies — the components write these tags.
 
 | | |
 | --- | --- |
-| TyranoScript | Verified on **V6**: **Ver603b**, the same build as the `master` the example fetches, and **Ver602c**, the build TyranoStudio 6.03 creates new projects with. Only automatic save restore needs **V515 or later** |
-| Rendering | **WebGL1** required (auto-upgrades to WebGL2 when available) |
+| TyranoScript | Verified on **V6**: **Ver603b**, and **Ver602c**, the build TyranoStudio 6.03 creates new projects with. Only automatic save restore needs **V515 or later** |
+| Browser | **WebGL1** (WebGL2 is used when available) and **WebAssembly SIMD**: Chrome / Edge 91+, Firefox 89+, Safari 16.4+ |
 | SpriteStudio | Projects made in **SpriteStudio 7.6 or later** |
 
-Restoring players from a save uses TyranoScript's `load-beforemaking` and `snapsave-start`
-events, which were **added in V515**. On **V514 and earlier** there is no event system, so the
-automatic restore does not run and you must write `[ss_restore]` into `data/scenario/make.ks`
-(see "6. Save / load & lifecycle"). No other tag is affected.
+On **V515 or later**, loading a save brings the players back by itself. On **V514 and earlier**,
+write `[ss_restore]` into `data/scenario/make.ks` for that (see "6. Save / load & lifecycle"). No
+other tag is affected.
 
 ## 1. Install
 
@@ -85,36 +84,42 @@ if you want effects. The downloaded project converts exactly as above.
 
 ## 3. Quick start
 
-A minimal scenario that shows one looping character. Load the plugin once, at the top of your game:
+A minimal scenario that shows one looping character. Load the plugin once, by adding this line
+to your project's `data/scenario/first.ks`, which runs before anything else — above the line that
+moves on to the title or the first scene:
 
 ```
-; first.ks
 [plugin name="ssplayer"]
 ```
 
-Then show a character wherever you want one:
+Then show a character in a scenario, for example in `data/scenario/scene1.ks` of a new project:
 
 ```
-; scene1.ks
 [ss_new name="chr" storage="others/ssdata/Ringo/Ringo.ssab" layer="0" x="640" y="480" loop="true"]
 [ss_play name="chr"]
 ```
 
-- `[plugin]` loads the plugin and starts the animation runtime. It is the only
-  line that belongs in `first.ks`, and the only setup there is: no `[ss_init]`,
-  and nothing to add to `make.ks`.
+- `[plugin]` loads the plugin and starts the animation runtime. It is the only setup:
+  no `[ss_init]`, and nothing to add to `make.ks`.
+- `x="640" y="480"` is a point on the default 1280 × 720 stage; the animation's origin, the point
+  it was authored around, lands there.
 - `[ss_new]` creates a named player, loads its `.ssab`, drops it on a layer, and plays.
 - `[ss_play]` plays or switches an animation on an existing player.
 
-One `.ssab` can hold several animations (idle, smile, jump …); `anime=` picks one by name,
-and an empty one picks the first:
+One `.ssab` can hold several animations — Ringo's include `wait1`, `walk`, `jump` and `joy`;
+`anime=` picks one by name, and an empty one picks the first:
 
 ```
-[ss_play name="chr" anime="smile"]                ; switch animation (same .ssab, no reload)
-[ss_play name="chr" anime="jump" loop="false"]    ; play once…
-[ss_wait name="chr"]                              ; …hold the scenario until it ends
-[ss_play name="chr" anime="wait" loop="true"]     ; …then back to the idle loop
+; switch animation (same .ssab, no reload)
+[ss_play name="chr" anime="joy"]
+; play once, hold the scenario until it ends, then go back to the idle loop
+[ss_play name="chr" anime="jump" loop="false"]
+[ss_wait name="chr"]
+[ss_play name="chr" anime="wait1" loop="true"]
 ```
+
+A comment needs a line of its own: TyranoScript shows text written after a tag on the same line
+as dialogue.
 
 The same without stopping the scenario is a `next=` — see
 [Chaining animations](./tyrano-tags.md#chaining-animations). A runnable minimal project lives at
@@ -130,18 +135,20 @@ overrides.
 
 ## 5. Movement & effects with `[anim]` / `[kanim]`
 
-Each SS player is a real element on the layer, tagged with your player name, so Tyrano's
+Each player is a real element on the layer, tagged with your player name, so Tyrano's
 own `[anim]` / `[kanim]` tags drive it directly — just like any character. The element is a
 positioning box: the drawing happens on the layer's shared canvas, which follows the element
 every frame (see [Resources & lifecycle](../customize/resources.md)):
 
 ```
 [ss_new name="ringo" storage="others/ssdata/Ringo/Ringo.ssab" layer="0" x="640" y="480"]
-[anim name="ringo" time="800" opacity="0"]        ; fade out (disappear)
-[anim name="ringo" time="800" opacity="255"]      ; fade in (appear)
-[anim name="ringo" time="600" left="120" top="0"] ; slide
-[kanim name="ringo" time="500" ...]               ; keyframes too
+; fade out, fade back in, then slide
+[anim name="ringo" time="800" opacity="0"]
+[anim name="ringo" time="800" opacity="255"]
+[anim name="ringo" time="600" left="120" top="0"]
 ```
+
+`[kanim]` keyframes reach it the same way.
 
 ::: warning `[anim]` opacity is 0–255
 TyranoScript's `[anim]` **`opacity` is 0–255** (not 0–1): `opacity="1"` is nearly
@@ -150,12 +157,12 @@ invisible (≈ 0.4%). **Full opacity is `255`.**
 
 ::: warning `scale` and `rotate` do not reach the animation
 `[anim]` / `[kanim]` `scale` and `rotate` transform the character's **element**, and every
-SS character on a layer is drawn on that layer's shared canvas rather than inside its own
+character this plugin shows on a layer is drawn on that layer's shared canvas rather than inside its own
 element. A CSS transform therefore moves and resizes where the character sits without
 scaling or rotating what is drawn there.
 
 Use **`[ss_pos]`** (instant) or **`[ss_move]`** (tween), which scale the animation itself
-and about its own anchor.
+and about its own origin.
 :::
 
 **When to use which:**
@@ -177,7 +184,7 @@ and about its own anchor.
   releases the players on it automatically, whatever did it. `[ss_free]` / `[ss_free_all]` are for
   letting a player go without touching the layer.
 - **Skip**: while the game is skipping with `skipEffectIgnore = true` in
-  `data/system/Config.tjs` (the default), SS effects are cut the way `[chara_show]`'s
+  `data/system/Config.tjs` (the default), this plugin's effects are cut the way `[chara_show]`'s
   are. `time=` on `[ss_show]` / `[ss_hide]` / `[ss_fadein]` / `[ss_fadeout]` /
   `[ss_move]` / `[ss_track_fade]` and `transition=` on `[ss_play]` / `[ss_show]` /
   `[ss_track]` / `[ss_chara]` become the engine's skip duration, and `[ss_wait]` does not wait. The
@@ -186,11 +193,11 @@ and about its own anchor.
 
 ## 7. Audio
 
-SpriteStudio sound events play through TyranoScript's bundled audio (howler), at the game's SE
-volume: the config screen's slider (`[seopt]`) applies, to a sound already playing as well. Sound
-files are expected under `data/sound/`; an SS sound name resolves to `data/<dir>/<name>.<ext>`,
-the way other storage paths do (tune with `[ss_init sounddir= soundext= sevolume=]`, disable with
-`audio="false"`).
+SpriteStudio sound events play through TyranoScript's own sound playback, at the game's SE
+volume: the config screen's slider (`[seopt]`) applies, to a sound already playing as well. A
+sound name — its name in SpriteStudio's sound list — is the file `data/sound/<name>.ogg`, so
+convert the sounds to Ogg Vorbis. To use another folder or format, set
+`[ss_init sounddir= soundext=]` (`sevolume=` sets the volume, and `audio="false"` turns sound off).
 
 A sound plays as many times as its key says, and then stops: SpriteStudio audio has no endless
 loop. Stopping, pausing or switching the animation leaves a sound that is already playing alone.
@@ -216,5 +223,6 @@ the player; neither touches any other sound. `[stopse]` does not reach these sou
 ## Known limitations
 
 What this plugin does not cover is listed in
-[Limitations & Scope](../limitations.md#tyranoscript-tyranobuilder).
+[Limitations & Scope](../limitations.md#tyranoscript-tyranobuilder): text and 9-slice parts are not
+drawn, and the browser needs WebAssembly SIMD.
 

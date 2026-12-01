@@ -8,13 +8,14 @@ This page collects the playback-control API shared by `SSPlayer` (both the WebGL
 
 ▶️ **[WebGL demo](https://cri-middleware.github.io/SSPlayerForWeb/examples/webgl/)** ·
 **[PixiJS demo](https://cri-middleware.github.io/SSPlayerForWeb/examples/pixi/)** — this API on a
-running player, one per backend; both play a `.ssab` dropped onto the page.
+running player, one per backend; drop a converted folder (`Ringo/`), or an embedded `.ssab`, onto
+either to play your own.
 
 ## Loading and selecting an animation
 
 ```ts
 await player.load(ssabUrl); // textures, instance packs and sounds load from the .ssab's own directory
-// or: await player.loadBuffer(ssabBytes, new Map()); // a .ssab already in memory (drag-and-drop, inlined); the Map holds textures by cell-map hash, empty for an embedded .ssab
+// or: await player.loadBuffer(ssabBytes, new Map()); // a .ssab already in memory (drag-and-drop, inlined); the Map holds textures by cellmap hash, empty for an embedded .ssab
 ```
 
 ```ts
@@ -27,7 +28,7 @@ Playback settings are properties, not arguments — set `loopCount`, `speedScale
 hold across a `setAnimation`: a `loopCount` of 3 still means three cycles after a switch.
 
 `setAnimation` is synchronous: `load()` brings in everything the `.ssab` needs — those assets belong to
-the pack, not to one animation — so switching is only a runtime reset, with no loading to wait for.
+the pack (the `.ssab`, one animation pack of the SpriteStudio project), not to one animation — so switching is only a runtime reset, with no loading to wait for.
 
 Only the last `load()` counts. One overtaken by another resolves without binding anything, so a page
 that switches packs quickly compares `player.internalPlayer.ssabUrl` with the URL it asked for before going on.
@@ -72,6 +73,8 @@ when you turn it back on.
 ## Section and direction
 
 ```ts
+import { WebPlaybackDirection, WebPlaybackStyle } from '@spritestudio/ssplayer-webgl'; // or -pixi
+
 player.setAnimationSection(startFrame, endFrame);      // limit the playback range
 player.setPlaybackDirection(WebPlaybackDirection.Backward, WebPlaybackStyle.PingPong);  // Forward | Backward, Normal | PingPong
 player.frameSkipEnabled = false;                       // stop skipping frames; also turn sub-frame off, or timing drifts
@@ -87,9 +90,11 @@ the section and the playhead as they were.
 The ends can be [labels](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) of the current animation instead, each with an offset in frames:
 
 ```ts
-player.setAnimation('attack');
+player.setAnimation('attack1');
 player.setAnimationSectionByLabel('windup', 'hit', 0, -1); // up to the frame before `hit`
 ```
+
+`windup` and `hit` stand for labels of your own animation; Ringo has none.
 
 `_start` and `_end` name the animation's first and last frame, as they do in SpriteStudio. A label the
 animation does not have, or labels and offsets that land on a section `setAnimationSection` refuses,
@@ -122,9 +127,9 @@ What differs is **who knows the player was mirrored**.
 | The player's `scale` | stays free to mean size | means size *and* facing, so combining it with scaling needs the sign applied by hand |
 | Children parented onto the player (an MZ nameplate, …) | **left alone** | mirrored too |
 
-The value of `flipX` is that **things outside the player do not have to know about the flip**: a DOM overlay, a hitbox coordinate, an object in another container, a target from `attachToPart(..., { addAsChild: false })` — each of them lands correctly just by reading `getPartTransform()`. With `scale.x = -1` the host has to re-apply the mirror to every one of them.
+The value of `flipX` is that **things outside the player do not have to know about the flip**: a DOM overlay, a hitbox coordinate, an object in another container, a target from the PixiJS player's `attachToPart(..., { addAsChild: false })` — each of them lands correctly just by reading `getPartTransform()`. With `scale.x = -1` the host has to re-apply the mirror to every one of them.
 
-Conversely, for `attachToPart()` with all three axes driven (`scale: true`) **there is no visible difference**: either way the target sits on the mirrored part and the target's own artwork is mirrored with it. Under the default `scale: false` they do differ — `scale.x = -1` still mirrors a child target through the hierarchy, while `flipX` leaves it a 180-degree difference in orientation (see [part tracking](../customize/part-following.md)).
+Conversely, for the PixiJS player's `attachToPart()` with all three axes driven (`scale: true`) **there is no visible difference**: either way the target sits on the mirrored part and the target's own artwork is mirrored with it. Under the default `scale: false` they do differ — `scale.x = -1` still mirrors a child target through the hierarchy, while `flipX` leaves it a 180-degree difference in orientation (see [part tracking](../customize/part-following.md)).
 
 Notes:
 
@@ -159,7 +164,7 @@ The WebGL package also ships a Custom Element (`<ss-player>`) that you can use j
 </script>
 
 <!-- src: path to the ssab, animation: animation name -->
-<ss-player src="/assets/Ringo.ssab" animation="run" autoplay speed-scale="1.5" style="width: 640px; height: 480px;"></ss-player>
+<ss-player src="/Ringo/Ringo.ssab" animation="run" autoplay speed-scale="1.5" style="width: 640px; height: 480px;"></ss-player>
 ```
 
 You can also grab the DOM element from JavaScript and call methods such as `play()` / `pause()`.

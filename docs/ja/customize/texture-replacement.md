@@ -12,6 +12,8 @@ description: .ssab を変えずに、セルマップが結びつけるテクス�
 
 ## 基本的な使い方
 
+下の `Clothes` は自分のセルマップを指しています。Ringo のセルマップは `Ringo` の 1 つで、パックが受け付ける名前は `player.getReplaceableTextureNames()` で一覧できます。パックに無い名前を渡しても何も起きません。差し替え先は、元と同じ大きさ・同じ配置のアトラスにしてください（[注意点](#注意点) を参照）。
+
 ```ts
 // PixiJS — PIXI.Texture を渡す
 import { Assets, Texture } from 'pixi.js';
@@ -94,4 +96,4 @@ player.getReplaceableTextureNames(); // → ["Clothes", "common", "common.png", 
 
 ## Web Component からの使い方
 
-`<ss-player>` 要素は再生系のメソッドだけを持つため、差し替えは `el.player`（下層の `SSPlayer`）経由で呼び出します。詳しくは [WebGL・Web Components で使う](../usage/webgl.md) を参照してください。テクスチャ差し替えには、プラグインコマンドや TyranoScript タグのオーサリング面はありません。コードから使う機能です。
+`<ss-player>` 要素は再生系のメソッドだけを持つため、差し替えは `el.player`（下層の `SSPlayer`）経由で、`load` イベントの後に呼び出します。詳しくは [WebGL・Web Components で使う](../usage/webgl.md) を参照してください。テクスチャ差し替えには、プラグインコマンドや TyranoScript タグのオーサリング面はありません。コードから使う機能です。

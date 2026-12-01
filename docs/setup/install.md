@@ -36,6 +36,9 @@ pnpm add @spritestudio/ssplayer-webgl
 
 # For apps built on PixiJS v8 (pixi.js is a peer dependency)
 pnpm add @spritestudio/ssplayer-pixi pixi.js
+
+# Buttons drawn by animations, on top of ssplayer-pixi (@pixi/ui is a peer dependency too)
+pnpm add @spritestudio/ssplayer-pixi-ui @pixi/ui pixi.js
 ```
 
 ```bash [npm]
@@ -44,6 +47,9 @@ npm install @spritestudio/ssplayer-webgl
 
 # For apps built on PixiJS v8 (pixi.js is a peer dependency)
 npm install @spritestudio/ssplayer-pixi pixi.js
+
+# Buttons drawn by animations, on top of ssplayer-pixi (@pixi/ui is a peer dependency too)
+npm install @spritestudio/ssplayer-pixi-ui @pixi/ui pixi.js
 ```
 
 :::
@@ -60,7 +66,10 @@ No bundler? Both load straight from a CDN — see
   version 2 for `ssplayer-pixi`). `ssplayer-pixi` also runs on **WebGPU**: PixiJS v8
   uses WebGL unless you pass `preference: 'webgpu'` to `app.init()`, and then falls
   back to WebGL where the browser has no WebGPU.
-- The browser must support **WebAssembly SIMD** (see [Limitations & Scope](../limitations.md#browser-requirements)).
+- The browser must support **WebAssembly SIMD**: Chrome / Edge 91+, Firefox 89+, Safari 16.4+ (see
+  [Limitations & Scope](../limitations.md#browser-requirements)).
+- The packages declare **Node.js 24 or later** for the tools that install and bundle them; an older
+  Node gets a warning from the package manager.
 - Projects must be authored in **SpriteStudio 7.6 or later**.
 - Playback needs a **`.ssab` (runtime binary)**. See [Preparing assets](../usage/assets.md)
   for how to convert a SpriteStudio `.sspj`.

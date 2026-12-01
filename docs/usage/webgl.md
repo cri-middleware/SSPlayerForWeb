@@ -9,9 +9,10 @@ an external rendering engine such as PixiJS. It suits setups that want to keep
 dependencies and file size low — ad banners, simple web pages — and drops straight into
 frameworkless pages.
 
-▶️ **[Live demo](https://cri-middleware.github.io/SSPlayerForWeb/examples/webgl/)** — the
-`<ss-player>` Web Component in a frameworkless page; drop a `.ssab` onto it to play your
-own.
+▶️ **[Live demo](https://cri-middleware.github.io/SSPlayerForWeb/examples/webgl/)** — `SSSurface`
+and `SSPlayer` in a frameworkless page; drop a converted folder (`Ringo/`), or an embedded `.ssab`,
+onto it to play your own. The `<ss-player>` Web Component has
+[a demo page of its own](https://cri-middleware.github.io/SSPlayerForWeb/examples/webgl/element.html).
 
 ## Install
 
@@ -55,13 +56,16 @@ The Custom Element is the quickest way to get started.
 
 <!-- src = the ssab file, animation = the animation name to play -->
 <ss-player 
-  src="/assets/Ringo.ssab" 
+  src="/Ringo/Ringo.ssab" 
   animation="run" 
   autoplay 
   speed-scale="1.0" 
   style="width: 640px; height: 480px;">
 </ss-player>
 ```
+
+`src` is the path you serve the converted folder at — here `public/Ringo/` of the
+[Quick start](../setup/quickstart.md). The textures stay beside the `.ssab`.
 
 ### Attributes
 
@@ -75,7 +79,7 @@ The Custom Element is the quickest way to get started.
 | `align` | Which point of the animation's canvas lands on the matching point of the box: `center` (default), `top`, `bottom`, `left`, `right`, `top-left`, `top-right`, `bottom-left` or `bottom-right`. |
 | `flip-x`, `flip-y` | Mirror the animation. `align` follows the mirror. |
 | `standalone` | Draw on the element's own canvas and WebGL context. See below. |
-| `max-dpr`, `power-preference`, `antialias`, `background`, `pause-when-hidden` | Configure a `standalone` element's context. Read once, at connect. |
+| `max-dpr`, `power-preference`, `antialias`, `background`, `pause-when-hidden` | Configure a `standalone` element's context. Read once, at connect. `max-dpr` is the highest device pixel ratio to render at (a number), `power-preference` is `default`, `high-performance` or `low-power`, and `background` is an opaque colour written `#RRGGBB`, `0xRRGGBB` or `RRGGBB`. A value in another form, such as a CSS colour name, is ignored. |
 
 `src`, `animation`, `speed-scale`, `fit`, `align`, `flip-x` and `flip-y` react when they change. An
 element with the `hidden` attribute is not displayed. A `standalone` element has `pause-when-hidden` on by default:
@@ -119,9 +123,13 @@ per-part overrides — is reached through `el.player`, the `SSPlayer` underneath
 
 ```js
 const el = document.querySelector('ss-player');
-await el.ready;
-el.player.setPartColorOverride('apple', 0x0033ffbf);
+el.addEventListener('load', () => {
+  el.player.setPartColorOverride('apple', 0x0033ffbf);
+});
 ```
+
+`el.ready` resolves once the player exists, before its `src` has loaded; a part is there to change
+only after the `load` event.
 
 The part-transform read-out is reached the same way. This player has no scene graph, so
 following a part means reading `el.player.getPartTransform()` from `onFrame()` and placing
@@ -146,7 +154,7 @@ async function main() {
   // autoStart runs the surface's draw loop (play() below starts the animation); the other options configure the WebGL context
   const surface = new SSSurface(canvas, { autoStart: true });
   const player = surface.createPlayer();
-  await player.load('/assets/Ringo.ssab');
+  await player.load('/Ringo/Ringo.ssab');
   player.setAnimation('run');
   player.setPlacement({});   // fit the animation's canvas into the surface
   player.play();
@@ -156,7 +164,14 @@ main().catch(console.error);
 ```
 
 `SSSurface` also takes an existing `WebGLRenderingContext` or `WebGL2RenderingContext` in place
-of a canvas, so it can draw in a context your own renderer owns.
+of a canvas, so it can draw in a context your own renderer owns. A surface on a borrowed context has
+no draw loop of its own — `autoStart` does nothing there — so call `surface.update(deltaMs)` and
+`surface.draw()` from your renderer's frame.
+
+**Background.** A surface is transparent unless you give it `backgroundColor` (`0xRRGGBB`; the
+element's `background` attribute). Animations with additive or background-reading blends — glows
+and effects, such as the Particle sample's — need it: on a transparent surface, a glow whose
+texture is drawn on black shows that black as a block, with nothing behind it to add onto.
 
 ### Fitting into a box
 
@@ -198,8 +213,8 @@ page with `data-wasm`, and copy both lines together:
 <script src="https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-webgl@7.0.0-beta.1/dist/browser/ss-player.element.min.js"
         data-wasm="https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-core@7.0.0-beta.1/wasm/ssruntime_bg.wasm"></script>
 
-<ss-player src="chara.ssab" animation="run"  autoplay style="width:640px;height:480px"></ss-player>
-<ss-player src="boss.ssab"  animation="idle" autoplay style="width:640px;height:480px"></ss-player>
+<ss-player src="Ringo/Ringo.ssab" animation="run"   autoplay style="width:640px;height:480px"></ss-player>
+<ss-player src="Ringo/Ringo.ssab" animation="wait1" autoplay style="width:640px;height:480px"></ss-player>
 ```
 
 There are three ways to give the WASM URL. The runtime starts once per page, with the URL the first `<ss-player>` to connect finds: its own `wasm="…"` if it has one, otherwise the page default set by 1 or 2 (a later call replaces an earlier one). Elements that connect afterwards reuse the runtime already started, whatever their `wasm` says.
