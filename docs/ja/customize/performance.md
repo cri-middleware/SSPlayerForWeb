@@ -51,7 +51,7 @@ player.subFrameEnabled = false;  // サブフレーム補間を無効化（既�
 - **`frameSkipEnabled`**: **既定でオン**。描画が間に合わないときはフレームをスキップして再生タイミングを維持します。パフォーマンス目的での設定は不要です。
 
 ::: warning
-上のように `subFrameEnabled` だけを off にする場合、`frameSkipEnabled` は on のままにしてください。`frameSkipEnabled = false` は負荷を減らしません。1 フレーム分の時間がたまったときに 1 update で最大 1 フレームだけ進むので、描画が追いつかないページではスロー再生になります（[基本的な再生](../usage/basic.md)を参照）。
+上のように `subFrameEnabled` だけを off にする場合、`frameSkipEnabled` は on のままにしてください。
 :::
 
 ## バッチが分割される要因 {#what-breaks-batching}

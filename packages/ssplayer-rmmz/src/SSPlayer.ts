@@ -793,8 +793,8 @@ export class SSPlayer extends (ContainerBase as { new (): PixiContainer }) {
   }
 
   /**
-   * On (the default) keeps playback on the wall clock; off advances at most one
-   * frame per tick, once a frame's worth of time has built up.
+   * On (the default) keeps playback on the wall clock; off never skips a frame,
+   * and falls behind the clock instead when ticks cannot keep up.
    */
   public get frameSkipEnabled(): boolean {
     return this.internalPlayer.isFrameSkipEnabled();

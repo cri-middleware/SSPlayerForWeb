@@ -69,9 +69,6 @@ player.subFrameEnabled = false;  // disable sub-frame interpolation (on by defau
 
 ::: warning
 Turn `subFrameEnabled` off on its own, as above, and leave `frameSkipEnabled` on.
-`frameSkipEnabled = false` saves nothing: it advances at most one whole frame per update, once a
-frame's worth of time has built up, so a page that falls behind plays in slow motion
-(see [Basic playback](../usage/basic.md)).
 :::
 
 ## What breaks batching

@@ -579,8 +579,8 @@ export class SSPlayer {
 
   /**
    * Whether the runtime may skip frames to keep up with wall-clock time (on by
-   * default). Off advances at most one whole frame per update, once a frame's
-   * worth of time has built up, so no frame is skipped.
+   * default). Off never skips a frame, and falls behind the clock instead when
+   * updates cannot keep up.
    */
   public get frameSkipEnabled(): boolean { return this.internalPlayer.isFrameSkipEnabled(); }
   public set frameSkipEnabled(v: boolean) { this.internalPlayer.setFrameSkipEnabled(v); }
