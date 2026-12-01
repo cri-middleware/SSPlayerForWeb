@@ -14,6 +14,8 @@ component palette, with no scenario code to write.
 the editor plugin itself can't run in a browser, but this is the same runtime it
 embeds, driven by a TyranoScript sample.
 
+![SpriteStudio: show placed in a TyranoBuilder scene, with the SpriteStudio components under Plugins in the palette and its fields on the right: Ringo.ssab and its wait1 animation (TyranoBuilder in Japanese)](../../docs/assets/tyranobuilder/show-component.webp)
+
 ## Quick start
 
 **Building a game?** Read on — install, add, place, with no scenario code to write.
