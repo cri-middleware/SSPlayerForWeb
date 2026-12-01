@@ -354,9 +354,7 @@ export class SSPlayer extends Container {
     }
     /**
      * Sub-frame interpolation: evaluate the timeline at fractional frames rather
-     * than snapping to integers (on by default). Pairs with
-     * {@link frameSkipEnabled} — turning frame skipping off without turning this
-     * off too leaves the playhead advancing fractionally, so the timing drifts.
+     * than snapping to integers (on by default).
      */
     public get subFrameEnabled(): boolean {
         return this.internalPlayer.subFrameEnabled;

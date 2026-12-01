@@ -67,7 +67,7 @@ import { WebPlaybackDirection, WebPlaybackStyle } from '@spritestudio/ssplayer-w
 
 player.setAnimationSection(startFrame, endFrame);      // 再生区間を限定
 player.setPlaybackDirection(WebPlaybackDirection.Backward, WebPlaybackStyle.PingPong);  // 方向（Forward | Backward）/ スタイル（Normal | PingPong）
-player.frameSkipEnabled = false;                       // フレームスキップを止める（サブフレームも off にしないとタイミングが崩れる）
+player.frameSkipEnabled = false;                       // フレームスキップを止める（1 update で最大 1 フレームずつ進む）
 ```
 
 区間を設定すると `startFrame` / `endFrame` / `totalFrames` はいずれもその区間に追従します。
