@@ -579,9 +579,8 @@ export class SSPlayer {
 
   /**
    * Whether the runtime may skip frames to keep up with wall-clock time (on by
-   * default). Turning it off only gives you every frame if sub-frame
-   * interpolation is off too — otherwise the timeline still advances by
-   * fractional amounts and the timing drifts.
+   * default). Off never skips a frame, and falls behind the clock instead when
+   * updates cannot keep up.
    */
   public get frameSkipEnabled(): boolean { return this.internalPlayer.isFrameSkipEnabled(); }
   public set frameSkipEnabled(v: boolean) { this.internalPlayer.setFrameSkipEnabled(v); }

@@ -68,9 +68,7 @@ player.subFrameEnabled = false;  // disable sub-frame interpolation (on by defau
   rendering can't keep up — no action needed for performance.
 
 ::: warning
-Turn `subFrameEnabled` off on its own, as above, and leave `frameSkipEnabled` on. The reverse is the
-pair: `frameSkipEnabled = false` should come with `subFrameEnabled = false`, or the timing drifts
-(see [Basic playback](../usage/basic.md)).
+Turn `subFrameEnabled` off on its own, as above, and leave `frameSkipEnabled` on.
 :::
 
 ## What breaks batching

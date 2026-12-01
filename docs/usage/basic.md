@@ -77,7 +77,7 @@ import { WebPlaybackDirection, WebPlaybackStyle } from '@spritestudio/ssplayer-w
 
 player.setAnimationSection(startFrame, endFrame);      // limit the playback range
 player.setPlaybackDirection(WebPlaybackDirection.Backward, WebPlaybackStyle.PingPong);  // Forward | Backward, Normal | PingPong
-player.frameSkipEnabled = false;                       // stop skipping frames; also turn sub-frame off, or timing drifts
+player.frameSkipEnabled = false;                       // never skip a frame; falls behind the clock under load
 ```
 
 `startFrame` / `endFrame` / `totalFrames` all follow the section once one is set.
