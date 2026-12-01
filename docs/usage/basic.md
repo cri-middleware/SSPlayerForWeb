@@ -84,7 +84,7 @@ animation (`-1`) is its edge on that side. A section whose end is before its sta
 animation, is refused: `setAnimationSection` returns `false`, says so once in the console, and leaves
 the section and the playhead as they were.
 
-The ends can be labels of the current animation instead, each with an offset in frames:
+The ends can be [labels](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) of the current animation instead, each with an offset in frames:
 
 ```ts
 player.setAnimation('attack');

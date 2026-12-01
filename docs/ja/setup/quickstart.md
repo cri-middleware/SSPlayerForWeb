@@ -7,6 +7,10 @@ description: .sspj をブラウザで変換して .ssab を置き、ssplayer-web
 `.sspj` を変換し、アプリが配信する場所に置いて、数行のコードで再生します。依存の要らない `ssplayer-webgl` と、
 PixiJS v8 アプリ向けの `ssplayer-pixi` の両方を示します。使う環境に合う方を選んでください。
 
+::: info SpriteStudio の用語
+パーツ、セルマップ、アニメーションパック、ラベルといった SpriteStudio の用語は、SpriteStudio Docs ポータルの [用語集](https://cri-middleware.github.io/SpriteStudio-Docs/ja/sdk/glossary/#-制作---spritestudio-側) で説明しています。
+:::
+
 ## `.ssab` に変換して置く
 
 このドキュメントと同じ場所でホストしている [ssconverter-web](https://cri-middleware.github.io/SSPlayerForWeb/ssconverter/) を開き、SpriteStudio のプロジェクトのフォルダをドロップして **⚡ Convert & Download** を押します。ダウンロードした ZIP を、アプリがそのまま配信するディレクトリ（`public/` など）に展開します。

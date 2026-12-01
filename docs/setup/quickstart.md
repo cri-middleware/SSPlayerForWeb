@@ -8,6 +8,11 @@ Convert your `.sspj`, put the result where your app serves files, and play it wi
 Both the dependency-free `ssplayer-webgl` and the PixiJS v8 `ssplayer-pixi` paths are shown —
 pick the one that fits your setup.
 
+::: info SpriteStudio's terms
+SpriteStudio's own terms, such as part, cell map, animation pack and label, are explained in the
+[glossary](https://cri-middleware.github.io/SpriteStudio-Docs/sdk/glossary/#-authoring---spritestudio-side) of the SpriteStudio Docs portal.
+:::
+
 ## Convert and place the `.ssab`
 
 Open [ssconverter-web](https://cri-middleware.github.io/SSPlayerForWeb/ssconverter/), the converter
