@@ -72,7 +72,7 @@ player.frameSkipEnabled = false;                       // フレームスキッ�
 
 両端を含むので、`setAnimationSection(10, 10)` は 10 フレームで止まります。アニメーションの外の端（`-1`）は、その側のアニメーションの端になります。両端がアニメーションの中で、終わりが始まりより前の区間は受け付けません。`setAnimationSection` は `false` を返してコンソールに 1 度だけ知らせ、区間と再生位置はそのままにします。
 
-区間の両端は、今のアニメーションのラベルで指定することもできます。それぞれにフレーム数のオフセットを足せます。
+区間の両端は、今のアニメーションの[ラベル](https://cri-middleware.github.io/SpriteStudio-Docs/ja/sdk/glossary/#-制作---spritestudio-側)で指定することもできます。それぞれにフレーム数のオフセットを足せます。
 
 ```ts
 player.setAnimation('attack');
