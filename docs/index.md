@@ -32,7 +32,7 @@ features:
     link: /usage/pixi-ui
     linkText: UI buttons
   - title: Wired into your app or game
-    details: User data, signals and sound keys the artist placed arrive as callbacks on the frame they fire. Override a part's colour, cell or visibility, swap a cell map's texture for a costume change, or make your own object follow a part.
+    details: User data, signals and sound keys the artist placed arrive as callbacks on the frame they fire. Override a part's colour, cell or visibility, swap a cellmap's texture for a costume change, or make your own object follow a part.
     link: /customize/events
     linkText: Customize
   - title: From one HTML tag to game engines
@@ -69,7 +69,7 @@ converts it inside the editor, and everywhere else you convert it yourself
 | A PixiJS v8 app | `@spritestudio/ssplayer-pixi` | You convert it | [PixiJS](./usage/pixi.md) | [PixiJS](https://cri-middleware.github.io/SSPlayerForWeb/examples/pixi/) |
 | Buttons drawn by animations in a PixiJS v8 app | `@spritestudio/ssplayer-pixi-ui` | You convert it | [UI buttons](./usage/pixi-ui.md) | [Buttons](https://cri-middleware.github.io/SSPlayerForWeb/examples/pixi/ui.html) |
 | A Google Ads HTML5 ad or App campaign playable | `@spritestudio/ssplayer-webgl` | You convert it | [HTML5 ads](./usage/html5-ads.md) | — |
-| RPG Maker MZ | Plugin | The plugin, on test play | [RPG Maker MZ](./usage/rmmz.md) | [RPG Maker MZ](https://cri-middleware.github.io/SSPlayerForWeb/examples/rmmz/) |
+| RPG Maker MZ | Plugin | The plugin, on playtest | [RPG Maker MZ](./usage/rmmz.md) | [RPG Maker MZ](https://cri-middleware.github.io/SSPlayerForWeb/examples/rmmz/) |
 | TyranoScript | Plugin | You convert it | [TyranoScript](./usage/tyrano.md) | [TyranoScript](https://cri-middleware.github.io/SSPlayerForWeb/examples/tyranoscript/) |
 | TyranoBuilder | Plugin | The plugin, when the project opens | [TyranoBuilder](./usage/tyranobuilder.md) | [TyranoScript](https://cri-middleware.github.io/SSPlayerForWeb/examples/tyranoscript/) (the runtime the plugin embeds) |
 | A renderer of your own | `@spritestudio/ssplayer-core` | You convert it | [API reference: where to start](./api-guide.md) | — |
@@ -83,7 +83,7 @@ Migrating from the older **[SS6Player for Web](https://github.com/SpriteStudio/S
 No install — these run entirely in your browser:
 
 - 🛠️ **[ssconverter-web](https://cri-middleware.github.io/SSPlayerForWeb/ssconverter/)** — convert `.sspj` → `.ssab` in the browser
-- 📂 **[Drop a `.sspj` and play it](https://cri-middleware.github.io/SSPlayerForWeb/examples/sspj-preview/)** — convert **your own** project in the tab and scrub it, user-data / signal / sound keys marked on the timeline, in the WebGL or the PixiJS player
+- 📂 **[Drop a SpriteStudio project folder and play it](https://cri-middleware.github.io/SSPlayerForWeb/examples/sspj-preview/)** — convert **your own** project in the tab and scrub it, user-data / signal / sound keys marked on the timeline, in the WebGL or the PixiJS player
 - 🎨 **[Part override example](https://cri-middleware.github.io/SSPlayerForWeb/examples/override/)** — runtime colour / cell / visibility overrides (PixiJS)
 
 ## Related Repositories

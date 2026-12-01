@@ -20,7 +20,7 @@ Note that **both players target PixiJS v8**, so your Pixi-side rendering and sce
 ## 2. Class layout & initialization
 
 - **SS6Player**: used two classes — an asset container **`SS6Project`** (loads `.ssfb` + textures) and a display object **`SS6Player`** (extends `Container`). You constructed it with an **anime-pack name + anime name**: `new SS6Player(project, animePackName, animeName)`.
-- **This version**: collapses to a **single `SSPlayer` class** (extends `Container`). Construct it with **no arguments**, load the `.ssab` via `load()`, and select an animation **by name** with `setAnimation()`. No anime-pack name is required (instance parts are resolved automatically).
+- **This version**: collapses to a **single `SSPlayer` class** (extends `Container`). Construct it with **no arguments**, load the `.ssab` via `load()`, and select an animation **by name** with `setAnimation()`. The anime pack (the animation pack, a `.ssae`) is no longer named in code: each one is its own `.ssab`, so choosing a pack is choosing which `.ssab` to `load()`, and an animation name is looked up in that pack only. Instance parts are resolved automatically.
   - You must **`await SSPlayer.initialize()` once at startup** to boot the WASM runtime.
 
 ```ts
@@ -51,12 +51,12 @@ Method names moved from **PascalCase to camelCase**, and some (like `SetAnimatio
 
 | SS6Player | This version | Notes |
 |---|---|---|
-| `Setup(pack, anime)` / constructor args | `setAnimation(name)` | No pack name; anime name only |
+| `Setup(pack, anime)` / constructor args | `load(url)` + `setAnimation(name)` | The pack is the `.ssab` you load; the name is the animation in it |
 | `Play(frameNo?)` | `play(startFrame = -1)` | `-1` = from the start of the section; `play(player.frameNo)` carries on from where it stands |
 | `Pause()` / `Resume()` / `Stop()` | `pause()` / `resume()` / `stop()` | |
 | `SetFrame(frame)` | `frameNo` (get/set) | Seek; subframe-capable |
 | `NextFrame()` / `PrevFrame()` | `frameNo = frameNo ± 1` | Dedicated methods removed |
-| `loop` (get/set, `-1` = infinite) | `loopCount` (get/set, `-1` = infinite) | Set it after `setAnimation` |
+| `loop` (get/set, `-1` = infinite) | `loopCount` (get/set, `-1` = infinite) | Kept across `setAnimation`, so set it before or after |
 | `SetAnimationSpeed(rate)` (negative = reverse) | `speedScale` (get/set) | Speed multiplier. **A negative rate no longer reverses** — see below |
 | `SetAnimationFramerate(fps)` (deprecated) | `frameRate` (get/set) | Absolute fps |
 | `SetAnimationSection(s, e, loops)` | `setAnimationSection(s, e)` | Loop split out to `loopCount` |
@@ -64,7 +64,7 @@ Method names moved from **PascalCase to camelCase**, and some (like `SetAnimatio
 | `SetAlpha(alpha)` | `player.alpha` (Pixi standard) | Use the standard `Container` property |
 | `GetPartIndexFromName(name)` | `findPartIndex(name)` | `-1` when the part is unknown |
 | `isPlaying` / `isPausing` | `isPlaying` / `isPausing` | Same names |
-| `frameNo` / `totalFrame` / `fps` | `frameNo` / `totalFrames` / `frameRate` | Same name for the playhead |
+| `frameNo` / `totalFrame` / `fps` | `frameNo` / `totalFrames` / `frameRate` | `frameNo` is fractional now (SS6Player rounded it down), so compare with a range rather than `===`. `totalFrames` counts the section being played, not the whole animation |
 
 ### A negative `speedScale` no longer reverses
 
@@ -93,12 +93,12 @@ player.loopCount = -1;               // loop count is separate
 ## 4. Events & callbacks
 
 - **SS6Player**: registered a **single callback** via `SetUserDataCalback(fn)` / `SetPlayEndCallback(fn)` (note the legacy `Calback` spelling).
-- **This version**: `on*` methods register **multiple listeners** and return an **`Unsubscribe` (`() => void`)** you call to detach. More event types are available.
+- **This version**: `on*` methods register **multiple listeners** and return an **`Unsubscribe` (`() => void`)** you call to detach. More event types are available ([Events and user data](./customize/events.md)).
 
 | SS6Player | This version | Payload |
 |---|---|---|
-| `SetUserDataCalback(fn)` | `onUserData(listener)` | `SSUserDataEvent` (int/string/rect/point + partIndex/partName) |
-| `SetPlayEndCallback(fn)` | `onAnimationFinished(listener)` | none (fires once every configured loop has played; never under an infinite loop count) |
+| `SetUserDataCalback(fn)` | `onUserData(listener)` | `SSUserDataEvent`, once per part's key (SS6Player passed one array for the frame): `integer` / `str` / `rect` / `point`, with `partIndex` / `partName`, `frameNo` and `source` |
+| `SetPlayEndCallback(fn)` | `onAnimationFinished(listener)` | none. Fires once, after every configured loop has played, and never under an infinite loop count. SS6Player called its callback at every loop's end: subscribe to `onAnimationLooped` too for that |
 | (new) | `onAnimationLooped(listener)` | none (on each loop boundary) |
 | (new) | `onSignal(listener)` | `SSSignalEvent` (commandId + params) |
 | (new) | `onAudio(listener)` | `SSAudioEvent` (sound cue) |
@@ -131,9 +131,9 @@ the shape differ:
 
 | SS6Player | This version | Notes |
 |---|---|---|
-| `SetPartVisible` / `SetPartVisibleByIndex` | `setPartVisibilityOverride(part, hide, cascade?)` | `hide = false` reverts to the animation; `cascade` hides descendants too |
-| `SetPartCell` / `SetPartCellByIndex` | `setPartCellOverride(part, cellmapName, cellName, priority?)` | Resolved when set, so an unknown cell-map / cell name fails immediately |
-| `SetPartTint` / `SetPartTintByIndex` | `setPartColorOverride(part, rgba, blendOp?, priority?)` | Colour is a packed `0xRRGGBBAA` number; `setPartColorOverrideCorners()` sets a gradient |
+| `SetPartVisible` / `SetPartVisibleByIndex` | `setPartVisibilityOverride(part, hide, cascade?)` | The flag is inverted: `hide`, where SS6Player took `visible`. `hide = false` reverts to the animation; `cascade` hides descendants too |
+| `SetPartCell` / `SetPartCellByIndex` | `setPartCellOverride(part, cellmapName, cellName, priority?)` | Resolved when set, so an unknown cellmap / cell name fails immediately |
+| `SetPartTint` / `SetPartTintByIndex` | `setPartColorOverride(part, rgba, blendOp?, priority?)` | Colour is a packed `0xRRGGBBAA` number, where SS6Player's tint was `0xRRGGBB`: SS6Player's `0xff0000` is `0xff0000ff` with `SSBlendOp.Mul`. `setPartColorOverrideCorners()` sets a gradient |
 | (new) | `clearPartColorOverride` / `clearPartCellOverride` / `clearPartVisibilityOverride` / `clearAllPartOverrides` | Clear one override, or every override on the player |
 | (new) | `getCellmapNames()` / `getCellNames(cellmapName)` | List what a cell override can target |
 
@@ -149,7 +149,7 @@ player.setPartColorOverride('body', 0xff0000ff, SSBlendOp.Mul);
 player.setPartVisibilityOverride('body', true);
 ```
 
-The part-query APIs are unchanged:
+The part queries:
 
 ```ts
 player.getPartNames();        // part names, in part-index order (length = the count)

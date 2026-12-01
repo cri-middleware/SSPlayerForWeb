@@ -12,8 +12,8 @@ before putting many players on one page, or when teardown leaks or blanks someth
 | Thing | Scope | Notes |
 |---|---|---|
 | WASM module & memory | **One per page** | `initialize()` is a module-level singleton, so calling it more than once is harmless. |
-| Textures (PixiJS) | **Shared across every `SSPlayer`** | Registered in Pixi's global `Assets` cache, keyed by URL — not by cell-map hash, which is only unique within one `.ssab` — so two players using the same atlas reuse one GPU texture. |
-| Textures (WebGL) | **Shared across the surface** | A `WebGLTexture` belongs to the context that created it, so the surface owns them. Keyed by URL — not by cell-map hash, which is only unique within one `.ssab` — so two players using the same atlas reuse one upload. |
+| Textures (PixiJS) | **Shared across every `SSPlayer`** | Registered in Pixi's global `Assets` cache, keyed by URL — not by cellmap hash, which is only unique within one `.ssab` — so two players using the same atlas reuse one GPU texture. |
+| Textures (WebGL) | **Shared across the surface** | A `WebGLTexture` belongs to the context that created it, so the surface owns them. Keyed by URL — not by cellmap hash, which is only unique within one `.ssab` — so two players using the same atlas reuse one upload. |
 | Embedded textures (`--embedded`) | **Per player** | Decoded from the `.ssab`'s own bytes, deliberately kept out of any shared cache, and freed in `destroy()`. |
 | Parsed `.ssab` (WASM) | **Shared by URL** | Players that `load()` the same URL and get identical bytes share one parsed pack; each keeps only its own playback state. A pack bound with `loadBuffer()` has no URL and is not shared, nor is a file that changed under the same URL. |
 | Instance packs | **Shared by URL** | A pack an Instance part references is fetched as a sibling `.ssab` and shared the same way; within one player's tree it is also deduped by pack hash. Bytes from an `InstancePackProvider` are not shared. |
@@ -61,7 +61,16 @@ player.destroy();
 ```
 
 It frees the player's WASM allocation (the runtime context, the `.ssab` resource, and any
-instance / effect child slots), the renderer's GPU objects, and the textures that player owns.
+instance / effect child slots) and the textures that player owns. On PixiJS it also frees the
+player's GPU objects.
+
+On WebGL the surface owns the renderer's GPU objects and the context, and they outlive its players,
+so destroying one never blanks the others. When the canvas goes away, destroy the surface: it stops
+its draw loop and frees those, and destroys every player still on it.
+
+```ts
+surface.destroy();
+```
 
 ::: warning PixiJS: shared textures are deliberately not unloaded
 `destroy()` does **not** `Assets.unload()` the URL-loaded textures — another `SSPlayer` may still be
@@ -96,13 +105,13 @@ Textures normally resolve as siblings of the `.ssab`. To serve them from somewhe
 in-memory bundle, an atlas your engine already has on the GPU — implement
 [`IResourceManager`](https://cri-middleware.github.io/SSPlayerForWeb/api/@spritestudio/ssplayer-core/interfaces/IResourceManager) and drive
 the core directly, or bind the pack with `loadBuffer(ssab, textures)`, whose second argument maps each
-cell-map hash to a URL, encoded image bytes or an image source (on WebGL it is registered with
+cellmap hash to a URL, encoded image bytes or an image source (on WebGL it is registered with
 `bindTextureSource()` for you). Binding a pack — `load()` or `loadBuffer()` — resets the player's
 texture manager first, so a texture registered with `bindTextureSource()` before `load()` is dropped.
 
 To swap a texture *after* load — a costume change or dynamic expression — use the name-keyed
 [runtime texture replacement](./texture-replacement.md) API instead; it resolves the
-cell-map name for you and can restore the original.
+cellmap name for you and can restore the original.
 
 The same applies to Instance parts whose packs are not URL-addressable: hand the bytes over with
 `player.internalPlayer.setInstancePackProvider(provider)` — a function of type

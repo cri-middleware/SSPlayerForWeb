@@ -4,7 +4,7 @@ description: Overriding a part's colour, cell or visibility from code, which win
 
 # Part control (visibility / cell / color)
 
-Per-part runtime overrides let a script say "make this part this colour / this cell / hidden **now**". An override wins over both the keyframes and the animation blending, so it never fights the animation.
+Per-part runtime overrides let a script say "make this part this colour / this cell / hidden **now**". An override wins over the animation blending and, for as long as its [priority](#priority-modes-ssoverridepriority) says, over the keyframes, so it never fights the animation.
 
 The same method names are available on `SSPlayer` (both the PixiJS and WebGL backends).
 
@@ -13,12 +13,12 @@ The same method names are available on `SSPlayer` (both the PixiJS and WebGL bac
 ## Basic usage
 
 ```ts
-import { SSBlendOp, SSOverridePriority } from '@spritestudio/ssplayer-pixi';
+import { SSBlendOp } from '@spritestudio/ssplayer-pixi'; // or -webgl
 
 // Tint a part red (multiply). Applies to Normal (image) parts.
 player.setPartColorOverride('body', 0xff0000ff, SSBlendOp.Mul);
 
-// Draw a different cell (the cell-map name carries no ".ssce" extension).
+// Draw a different cell (the cellmap name carries no ".ssce" extension).
 player.setPartCellOverride('body', 'Ringo', 'effect3');
 
 // Force-hide a part, cascading to its descendants.
@@ -40,11 +40,11 @@ player.clearAllPartOverrides();
 | `setPartVisibilityOverride(part, hide, cascade?)` | Force-hide (`hide = false` reverts to the animation) |
 | `clearPartColorOverride` / `clearPartCellOverride` / `clearPartVisibilityOverride` | Clear one override on one part |
 | `clearAllPartOverrides()` | Clear every override on that player |
-| `getCellmapNames()` / `getCellNames(cellmapName)` | List the cell-map / cell names a cell override can target |
+| `getCellmapNames()` / `getCellNames(cellmapName)` | List the cellmap / cell names a cell override can target |
 
 Every `part` argument takes either a **part name** or a **part index** (`number | string`). Each method returns `false` when the part is unknown or the runtime rejected the call.
 
-`priority` defaults to `HoldUntilNextAnimation`, and `cascade` defaults to `false`.
+`priority` — how long the override holds, see [Priority modes](#priority-modes-ssoverridepriority) — defaults to `HoldUntilNextAnimation`, and `cascade` defaults to `false`.
 
 > **On part indices**: an index is stable within one asset (the same `.ssab`), so if you override often, resolve the name once with `findPartIndex()` and reuse the index.
 
@@ -102,7 +102,7 @@ Colour and cell overrides conflict with the animation, so they take a `priority`
 
 - **Colour** applies to Normal parts; **cell** applies to Normal and mask parts. Other part types silently ignore the override (the call still returns `true`).
 - Colours are interpreted in the same 8-bit sRGB space as an authored Parts Color. Pass the authored colour as-is; do not gamma/linear-convert it yourself.
-- A cell override is resolved when it is set, so an unknown cell-map or cell name fails immediately (returns `false`). No per-frame lookup happens.
+- A cell override is resolved when it is set, so an unknown cellmap or cell name fails immediately (returns `false`). No per-frame lookup happens.
 - If the replacement cell lives on a different texture, that part is split into a different `DrawBatch`. It still draws correctly, but watch out if you have written your own optimisation that assumes a fixed batch count.
 - The runtime owns the overrides and their lifecycle: **do not re-apply them every frame**. Whether one outlives an animation change is the priority mode's job — `Permanent` survives it and the other two are cleared by it — so pick the mode that matches your intent instead of re-setting after a switch. A `crossfade` or `setTrackAnimation` on track 0 clears nothing; only a `setAnimation` to a different animation does.
 - Binding a different `.ssab` clears every override, since part identity is lost.
@@ -122,7 +122,7 @@ An override changes the output **without changing the frame number**, so an impl
 
 Hosts whose authors don't write code get an authoring surface in their own idiom.
 
-- **`<ss-player>` Web Component** — the element deliberately carries only the playback verbs, so overrides are reached through `el.player` (the `SSPlayer` underneath). See [WebGL & Web Components](../usage/webgl.md).
+- **`<ss-player>` Web Component** — the element deliberately carries only the playback verbs, so overrides are reached through `el.player` (the `SSPlayer` underneath) once its `load` event has fired. See [WebGL & Web Components](../usage/webgl.md).
 - **RPG Maker MZ** — drive it from an event's **plugin commands** (Set SS Part Color / Visibility / Cell, Clear SS Part Overrides). The settings are stored on the picture, so they **survive save/load**. See [RPG Maker MZ](../usage/rmmz.md).
 - **TyranoScript** — write `[ss_part_color]` / `[ss_part_visible]` / `[ss_part_cell]` / `[ss_part_clear]` in a scenario. The settings are part of the save and are restored on load. See [TyranoScript](../usage/tyrano.md).
 - **TyranoBuilder** — the palette's **SpriteStudio: part colour / hide part / part image** and **SpriteStudio: reset parts** components write the same four tags. See [TyranoBuilder](../usage/tyranobuilder.md).
@@ -133,7 +133,7 @@ These are easy to confuse with overrides, but belong elsewhere.
 
 | What you want | Where it belongs |
 |---|---|
-| Replacing a whole texture / cell map | [Runtime texture replacement](./texture-replacement.md) — swaps the texture a whole cell map binds. Overrides work on **one part** at a time |
+| Replacing a whole texture / cellmap | [Runtime texture replacement](./texture-replacement.md) — swaps the texture a whole cellmap binds. Overrides work on **one part** at a time |
 | Flipping | The player's `flipX` / `flipY` — see [Basic playback](../usage/basic.md#flip-and-offset) |
 | Whole-object colour / opacity / draw order | Properties on the player (`SSPlayer` / its container) — not a per-part concern |
 | Swapping an instance part's animation | Planned, pending the SDK's Instance Lifecycle API — see the [ROADMAP](https://github.com/cri-middleware/SSPlayerForWeb/blob/main/ROADMAP.md) |

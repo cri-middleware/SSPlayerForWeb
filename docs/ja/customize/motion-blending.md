@@ -10,7 +10,7 @@ description: ランタイムのトラックスタックで、1 つのプレイ�
 
 ## モデル：トラックのスタック
 
-トラックは**セットアップポーズ**の上に、番号の小さい順に重なります。各トラックは、アニメーション・**alpha**（下のポーズにどれだけ重ねるか）・**ブレンド**を持ちます。
+トラックは**セットアップポーズ**（アニメを何も当てていないパーツの姿勢。`.ssae` が定める姿勢）の上に、番号の小さい順に重なります。各トラックは、アニメーション・**alpha**（下のポーズにどれだけ重ねるか）・**ブレンド**を持ちます。
 
 ```mermaid
 flowchart BT
@@ -34,6 +34,8 @@ flowchart BT
 
 ## オーバーレイを載せる
 
+下の `walk`・`run`・`wait1` は Ringo のアニメです。オーバーレイの `aim_up`・`hit_react`・`look_lr` は、一部のパーツにだけキーを打った自前のアニメを指しています。オーバーレイはキーを打ったパーツにだけ効き、Ringo にはそうしたアニメがありません。パックに無い名前を渡すと例外になります。
+
 ```ts
 import { SSTrackBlend } from '@spritestudio/ssplayer-pixi'; // または -webgl
 
@@ -50,8 +52,8 @@ player.clearTrack(1);
 
 `clearTrack` はトラック 0 を受け付けません。代わりに alpha 0 へフェードしてください。キャラクターがセットアップポーズへ収まります。
 
-::: warning トラック 0 を設定するとスタックが作り直されます
-`setAnimation` はスタックをトラック 0 だけに戻すので、載せていたオーバーレイも一緒に消えます。ベースのアニメーションを切り替えたら、オーバーレイを載せ直してください。
+::: warning `setAnimation` はスタックを畳みます
+別のアニメーションへの `setAnimation` はスタックをトラック 0 だけに戻すので、載せていたオーバーレイも一緒に消えます。ベースのアニメーションを切り替えたら、オーバーレイを載せ直してください。`setTrackAnimation(0, …)` と `crossfade(0, …)` は、上のトラックをそのまま残します。
 :::
 
 ## カットではなくフェードする
@@ -95,7 +97,7 @@ player.play();
 const walk = player.getTrackMainSource(0)!;
 const run = player.addTrackSource(0, 'run', 0); // 歩きの横に、いまは効かない状態で載せる
 
-// 毎フレーム、キャラクターの速度から
+// 毎フレーム、キャラクターの速度から（t は歩きで 0、走りで 1）
 player.setSourceWeight(walk, 1 - t);
 player.setSourceWeight(run, t);
 ```
@@ -162,7 +164,7 @@ if (player.isTrackFinished(2) && player.getTrackFadeProgress(2) === undefined &&
 player.setTrackAnimation(1, 'look_lr');
 player.setTrackBlend(1, SSTrackBlend.Additive);
 player.setTrackSpeed(1, 0);               // 自動では進まない
-player.setTrackFrame(1, headYawFrame);    // ... あなたが動かす
+player.setTrackFrame(1, headYawFrame);    // ... あなたが動かす（値から求めたフレームへ）
 ```
 
 こうすると、ブレンドを毎フレーム分作ることなく、顔がカメラやマウスに追従します。アーティストは両端を作り、アプリケーションがその間の点を選びます。

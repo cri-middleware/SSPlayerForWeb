@@ -20,22 +20,21 @@ the bundled sample MZ project in your browser.
    *Source code* archives. It holds `ssplayer-rpgmakermz.js`, `ssruntime_bg.wasm` and
    `ssconverter_bg.wasm`.
 2. Unzip it and copy the three files themselves — not a folder around them — into your project's
-   `js/plugins/` (the WASM files must sit next to the `.js`).
-3. Turn **ssplayer-rpgmakermz** ON in **Tools → Plugin Manager**. There are no parameters — the
-   WASM files are auto-loaded from the same folder as the plugin `.js`.
+   `js/plugins/`.
+3. Turn **ssplayer-rpgmakermz** ON in **Tools → Plugin Manager**. There are no parameters to set.
 
 ## 2. Convert your animation (.sspj → .ssab) {#_2-convert-your-animation}
 
 `.sspj` is your editable SpriteStudio project; `.ssab` is the compact runtime file the
-plugin actually plays. Test play does the converting, with the `ssconverter_bg.wasm` in
-`js/plugins/`.
+plugin actually plays. A playtest (**Game → Playtest**) does the converting, with the
+`ssconverter_bg.wasm` in `js/plugins/`.
 
 ### Basic use
 
 1. Create a `SpriteStudio_Source/` folder at your project root (beside `js/` and `img/`) and put your
    SpriteStudio project in it — the `.sspj` **and its folder**, since an animation is several files.
    Subfolders are fine.
-2. Start a test play. Before the title, every project that changed since it was last
+2. Start a playtest. Before the title, every project that changed since it was last
    converted is converted into `spritestudio/<project>/`.
 
 ```
@@ -44,13 +43,13 @@ MyGame/
 ├── js/plugins/
 │   ├── ssplayer-rpgmakermz.js
 │   ├── ssruntime_bg.wasm
-│   └── ssconverter_bg.wasm     ← converts on test play
+│   └── ssconverter_bg.wasm     ← converts on playtest
 ├── SpriteStudio_Source/        ← you put projects here
 │   └── Ringo/
 │       ├── Ringo.sspj
 │       ├── Ringo.png
 │       └── …
-└── spritestudio/               ← test play writes here
+└── spritestudio/               ← the playtest writes here
     └── Ringo/
         ├── Ringo.ssab
         └── Ringo.png
@@ -71,15 +70,15 @@ not after the project (`Ringo.ssae` → `Ringo.ssab`). Show SS's `SSAB File` is 
 
 ### Picking up a change
 
-After saving in SpriteStudio, press **F5** in the test play. It restarts the game, and the change
-is converted on the way back up. Only a test play converts; a deployed game never does.
+After saving in SpriteStudio, press **F5** in the playtest. It restarts the game, and the change
+is converted on the way back up. Only a playtest converts; a deployed game never does.
 
 ### What counts as a change
 
-At the start of a test play, each project's folder is compared — the **newest modification time
+At the start of a playtest, each project's folder is compared — the **newest modification time
 anywhere in it** (`.sspj`, `.ssae`, `.ssce`, textures, all of it) — against what the last
 **successful** conversion covered, and only newer sources are converted again. Updating the
-plugin rebuilds packs whose sources have not changed, and a missing output folder
+plugin rebuilds the `.ssab` files of sources that have not changed, and a missing output folder
 (`spritestudio/Ringo/`, say) is rebuilt too.
 
 A reconversion deletes the files the previous one wrote and this one no longer does, so an
@@ -88,7 +87,7 @@ Anything you put in the folder yourself stays. Sounds are not converted — see
 [5. Sound](#_5-sound).
 
 The record is `SpriteStudio_Source/.ss_import_state.json`. To force everything to be rebuilt,
-delete it (or the output folder) and start a test play.
+delete it (or the output folder) and start a playtest.
 
 ### Where things go
 
@@ -97,7 +96,7 @@ delete it (or the output folder) and start a test play.
 | `SpriteStudio_Source/` | Your `.sspj` projects — the input | No — leave it out ([4. Deployment](#_4-deployment)) |
 | `spritestudio/<project>/` | The converted `.ssab` + textures | **Yes** — this is what the game plays |
 | `SpriteStudio_Source/.ss_import_state.json` | What the last successful conversion covered | No — it sits inside the source folder |
-| `js/plugins/ssconverter_bg.wasm` | The converter; with it there, a test play converts | No — leave it out ([4. Deployment](#_4-deployment)) |
+| `js/plugins/ssconverter_bg.wasm` | The converter; with it there, a playtest converts | No — leave it out ([4. Deployment](#_4-deployment)) |
 
 `spritestudio/` sits beside `img/`, not inside it: deployment's "Exclude unused files"
 deletes unused files from `img/`, so keeping SS assets out of it is what makes them survive
@@ -118,10 +117,17 @@ ssconverter-web, put the project-named folder it gives you in `spritestudio/`
 (`spritestudio/Ringo/Ringo.ssab`). You then need neither `ssconverter_bg.wasm` nor
 `SpriteStudio_Source/`.
 
-## 3. Plugin commands
+## 3. Show the animation
 
-The plugin commands — the name each shows in the MZ editor, its arguments and what it does — are on
-[RPG Maker MZ plugin commands](./rmmz-commands.md).
+1. In an event, add the command **Plugin Command** (on the third page of the event commands),
+   choose the plugin **ssplayer-rpgmakermz** and the command **Show SS**.
+2. Set **SSAB File** to `spritestudio/Ringo/Ringo.ssab`. The rest can stay as it is: picture 1 at
+   X 408, Y 312 (the middle of MZ's default 816 × 624 screen), the first animation in the file,
+   looping forever.
+3. Start a playtest and trigger the event.
+
+Every plugin command — the name each shows in the MZ editor, its arguments and what it does — is
+on [RPG Maker MZ plugin commands](./rmmz-commands.md).
 
 ## 4. Deployment
 
@@ -145,12 +151,12 @@ option's reach — see [5. Sound](#_5-sound).
 Enter `SpriteStudio_Source,ssconverter_bg.wasm` in the deployment's
 **[Exclude files/folders]** option; the game needs neither to play.
 
-**Trade-off — encryption.** MZ's *Encrypt Image Files* option is likewise limited to
-`img/`, so SS textures outside `img/` ship unencrypted. If you want them
+**Trade-off — encryption.** The **Image files** box under **Encryption** in the deployment
+options is likewise limited to `img/`, so SS textures outside `img/` ship unencrypted. If you want them
 encrypted, move the **whole `spritestudio/` folder back under `img/`**
 (`img/spritestudio/`) — don't separate the `.ssab` from its textures. The `.ssab` isn't an
 image so it stays plain, while the textures beside it get encrypted and the plugin decrypts
-them automatically via `ImageManager`. In exchange you must **turn "Exclude unused files"
+them on its own. In exchange you must **turn "Exclude unused files"
 off**, or **copy `img/spritestudio/` into the deployed output** afterward.
 
 If the `.ssab` or a texture does go missing, the game stops on MZ's own "Failed to load"
@@ -159,19 +165,23 @@ press Retry to carry on from there.
 
 ## 5. Sound
 
-Sound keys play as sound effects through MZ's `AudioManager`, at the game's SE volume. A
-key's sound name — its name in SpriteStudio's sound list — is the file
-`audio/se/<name>.ogg`, so convert the source files to Ogg Vorbis as for any MZ SE.
-*Encrypt Audio Files* covers them like the rest.
+Sound keys play as MZ sound effects, at the game's SE volume. A key's sound name — its name in
+SpriteStudio's sound list — is the file `audio/se/<name>.ogg`, so convert the source files to Ogg
+Vorbis as for any MZ SE. The **Audio files** box under **Encryption** covers them like the rest.
 
 A key plays its sound as many times as it sets, one after another; SpriteStudio audio has
 no endless loop. Erasing the picture stops the sounds it started and no others, and the
 event command *Stop SE* stops them along with every other SE.
 
-**Deployment.** MZ can't see into an `.ssab`, so *Exclude unused files* deletes the sound
-files only an animation plays. Register each one in the *Audio File Material List* of the
-official MaterialBase.js plugin, or deploy with the option off. MaterialBase.js ships with
-MZ in `dlc/BasicResources/plugins/official/`, beside the PluginCommonBase.js it needs.
+**Deployment.** MZ can't see into an `.ssab`, so **Exclude unused files** deletes the sound
+files only an animation plays. Either deploy with that option off, or register the sounds with the
+official MaterialBase.js plugin:
+
+1. Copy `MaterialBase.js` and the `PluginCommonBase.js` it needs from MZ's
+   `dlc/BasicResources/plugins/official/` into your project's `js/plugins/`, and turn both ON in
+   **Tools → Plugin Manager**.
+2. Open MaterialBase's **Audio File Material List** and add one entry per sound, picking the file
+   under `se/` as its **File Path**. **Identifier** can stay empty.
 
 ## How it works
 
@@ -192,8 +202,8 @@ MZ in `dlc/BasicResources/plugins/official/`, beside the PluginCommonBase.js it 
 
 - The picture's **tint and blend mode don't affect** the SS animation. *Opacity*, *move* and *scale*
   **do** apply.
-- **Some screen effects behave differently** from a normal picture (a few PIXI filters
-  can shift the animation out of place). MZ's own flash / tint overlays are unaffected.
+- **Some screen effects behave differently** from a normal picture: a few of them can shift
+  the animation out of place. MZ's own flash / tint overlays are unaffected.
 
 
 The technical reasons, and the fixes planned for them, are in the plugin's

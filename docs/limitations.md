@@ -10,7 +10,7 @@ Constraints to be aware of when shipping with the current SpriteStudio Player fo
 This repository is a monorepo, so a constraint applies at one of three levels. Each section below
 says which.
 
-## Not yet implemented — every renderer
+## Not yet implemented — every renderer {#not-yet-implemented}
 
 These apply to `ssplayer-webgl`, `ssplayer-pixi`, and therefore to every framework integration
 built on them.
@@ -50,7 +50,7 @@ draw through `ssplayer-webgl`, so what is said of it applies to them.
 
 ::: warning WebAssembly SIMD is required
 The runtime is built with WebAssembly SIMD instructions and **will not run on browsers without
-SIMD support**. This applies to every package here except the RPG Maker MZ plugin, which bundles a
+SIMD support** — Chrome / Edge 91+, Firefox 89+ and Safari 16.4+ have it. This applies to every package here except the RPG Maker MZ plugin, which bundles a
 no-SIMD build for MZ's NW.js. Treat SIMD support as a browser requirement for your distribution.
 :::
 
@@ -72,7 +72,7 @@ host framework's plugin system, so they are **not installable from npm**.
 | `@spritestudio/ssconverter-core` | npm |
 | `ssplayer-rmmz` | plugin ZIP, or [build from source](https://github.com/cri-middleware/SSPlayerForWeb/blob/main/packages/ssplayer-rmmz/README.md#for-contributors--building-from-source) |
 | `ssplayer-tyranoscript` | plugin ZIP, or [build from source](https://github.com/cri-middleware/SSPlayerForWeb/blob/main/packages/ssplayer-tyranoscript/README.md#for-contributors--building-from-source) |
-| `ssplayer-tyranobuilder` | `ssplayer.tbp`, added in TyranoBuilder's plugin settings, or [build from source](https://github.com/cri-middleware/SSPlayerForWeb/blob/main/packages/ssplayer-tyranobuilder/README.md#for-contributors--building-from-source) |
+| `ssplayer-tyranobuilder` | `ssplayer.tbp`, added with **Project → Plugins → Add New** in TyranoBuilder, or [build from source](https://github.com/cri-middleware/SSPlayerForWeb/blob/main/packages/ssplayer-tyranobuilder/README.md#for-contributors--building-from-source) |
 | `ssconverter-web` | hosted on GitHub Pages at `/ssconverter/`, plus a Node CLI in the repo |
 
 ## RPG Maker MZ {#rpg-maker-mz-beta}
@@ -96,7 +96,10 @@ See [Using RPG Maker MZ](./usage/rmmz.md).
 ## TyranoScript / TyranoBuilder
 
 See [Using TyranoScript](./usage/tyrano.md) and
-[Using TyranoBuilder](./usage/tyranobuilder.md).
+[Using TyranoBuilder](./usage/tyranobuilder.md). What applies to every package also applies to
+these two: text and 9-slice parts are not drawn ([Not yet implemented](#not-yet-implemented)), the
+mask limits ([Masks](#masks)), and the browser has to support WebAssembly SIMD
+([Browser requirements](#browser-requirements)).
 
 ::: warning TyranoBuilder
 - **The Standard edition (without PRO) loads at most two plugins**, and this counts as one.
@@ -118,6 +121,7 @@ every official player too, so the full explanations — and the rest of the shar
 - **No reverse audio.** Sounds are skipped whenever the effective direction is backward (a
   reverse direction, or a ping-pong return leg). A negative speed is not one of those cases: speed is a multiplier, and a negative one stops the playhead rather than turning it around, as does `0`.
 - **The runtime does not play audio.** `onAudio` hands you the sound reference and the timing.
-  The players play it for you through Web Audio unless you set your own `audioManager`
-  ([Sound playback](./customize/events.md#sound-playback)).
+  The WebGL and PixiJS players play it for you through Web Audio unless you set your own
+  `audioManager` ([Sound playback](./customize/events.md#sound-playback)); the RPG Maker MZ and
+  TyranoScript plugins play it through the game's own sound effects.
 :::

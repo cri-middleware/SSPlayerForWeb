@@ -19,12 +19,19 @@ import { SSButton, SSPlayer } from '@spritestudio/ssplayer-pixi-ui';
 
 await SSPlayer.initialize();
 
-const start = new SSButton({ hitParts: ['face'], accessibleTitle: 'Start' });
-await start.player.load('/ui/start/start.ssab');
+const start = new SSButton({
+  hitParts: ['apple'],        // Ringo のりんごの上だけでポインタを受ける
+  accessibleTitle: 'Start',
+  // Ringo には状態の名前のラベルが無いので、状態ごとに Ringo のアニメを流す
+  clips: { normal: { animation: 'wait1' }, hover: { animation: 'walk' }, pressed: { animation: 'attack1' } },
+});
+await start.player.load('/Ringo/Ringo.ssab');
 start.position.set(640, 360);
-start.onPress.connect(() => startGame());
-app.stage.addChild(start);
+start.onPress.connect(() => startGame()); // startGame: 自前の処理
+app.stage.addChild(start);                // app: PixiJS (v8) の Application
 ```
+
+ボタン用に描いたアニメなら、状態の名前のラベルを持たせるので `clips` は要りません。次の節を参照してください。
 
 `SSButton` は `ButtonContainer` で、`enabled` とシグナル（`onPress`・`onDown`・`onUp`・`onUpOut`・`onOut`・`onHover`）は `@pixi/ui` のものです。`player` はボタンが作った `SSPlayer` で、ボタンの子です。自分の player を使うときは `player` に渡します。動かす・拡大する・回すのはボタンで、player ではありません。
 
@@ -57,6 +64,8 @@ new SSButton({
   },
 });
 ```
+
+名前は、自分のパックのアニメーションとラベルに置き換えてください。
 
 clip で指定した区間も、次のラベルの 1 フレーム手前までです。パックに無いアニメーションやラベルを指す clip は、コンソールに 1 度だけ知らせ、その状態は clip が無いものとして再生します。
 
@@ -96,7 +105,7 @@ const start = new SSButton({ accessibleTitle: 'Start', accessiblePointerEvents: 
 ```ts
 import { SSUiStateDriver, uiStateOf } from '@spritestudio/ssplayer-pixi-ui';
 
-const driver = new SSUiStateDriver(player, { clips });
+const driver = new SSUiStateDriver(player, { clips: { normal: { animation: 'wait1' }, hover: { animation: 'walk' } } });
 driver.show(uiStateOf({ hovered: true }));
 driver.show('normal', true); // 動きを減らすとき
 ```

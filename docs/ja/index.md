@@ -74,7 +74,7 @@ features:
 インストール不要、すべてブラウザ上で動作します:
 
 - 🛠️ **[ssconverter-web](https://cri-middleware.github.io/SSPlayerForWeb/ssconverter/)** — `.sspj` → `.ssab` をブラウザ内で変換
-- 📂 **[.sspj を落として再生する](https://cri-middleware.github.io/SSPlayerForWeb/examples/sspj-preview/)** — **手元のプロジェクト**をタブ内で変換して再生・シーク。ユーザーデータ／シグナル／サウンドのキーをタイムライン上に表示。プレイヤーは WebGL と PixiJS を切り替え可能
+- 📂 **[SpriteStudio のプロジェクトフォルダーを落として再生する](https://cri-middleware.github.io/SSPlayerForWeb/examples/sspj-preview/)** — **手元のプロジェクト**をタブ内で変換して再生・シーク。ユーザーデータ／シグナル／サウンドのキーをタイムライン上に表示。プレイヤーは WebGL と PixiJS を切り替え可能
 - 🎨 **[パーツ上書きサンプル](https://cri-middleware.github.io/SSPlayerForWeb/examples/override/)** — 実行時の色 / セル / 表示の上書き（PixiJS）
 
 ## 関連リポジトリ

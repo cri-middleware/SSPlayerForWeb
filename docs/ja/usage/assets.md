@@ -4,7 +4,7 @@ description: .sspj を再生用の .ssab に変換する方法。ブラウザツ
 
 # アセットの準備（.sspj → .ssab）
 
-プレイヤーが再生するのは SpriteStudio の `.sspj` ではなく、パース不要のランタイムバイナリ **`.ssab`** です。変換ツールは `.sspj` と参照ファイル（`.ssae` / `.ssee` / `.ssqe` / `.ssce`）を解析し、`.ssab`（アニメーション）と必要に応じて `.ssqb`（シーケンスパック）を生成します。誰が変換するかは、アニメーションを再生する場所で決まります。
+プレイヤーが再生するのは SpriteStudio の `.sspj` ではなく、パース不要のランタイムバイナリ **`.ssab`** です。変換ツールは `.sspj` と、それが参照するファイル（アニメーションパック `.ssae`・エフェクト `.ssee`・シーケンス `.ssqe`・セルマップ `.ssce`）を解析し、アニメーションパックごとの `.ssab` と、必要に応じて `.ssqb`（シーケンス）を生成します。誰が変換するかは、アニメーションを再生する場所で決まります。
 
 ```mermaid
 ---
@@ -83,7 +83,7 @@ Windows / macOS / Linux 版を
 
 ### Single モード（単一プロジェクト）
 
-出力先を `-o` で指定できます。
+出力先を `-o` で指定できます。このときファイルは、`<name>/` フォルダーを挟まずにそのディレクトリへ直接出力されます。
 
 ```bash
 # 変換（出力先を指定）
@@ -113,10 +113,12 @@ ssconverter-cli ./assets/projects ./extra_assets
 
 ### 出力
 
-| モード | 出力ディレクトリ | 内容 |
+| モード | 出力ディレクトリ（`-o` なし） | 内容 |
 |---|---|---|
-| 通常 | `<name>/` | `.ssab`（アニメーションごと）＋ `.ssqb`（`.ssqe` 参照時）＋ 参照テクスチャのコピー |
+| 通常 | `<name>/` | `.ssab`（アニメーションパック `.ssae` ごと）＋ `.ssqb`（`.ssqe` 参照時）＋ 参照テクスチャのコピー |
 | `--embedded` | `<name>_emb/` | 上記と同じだが、参照アセットを各 `.ssab` に埋め込み（テクスチャの別コピーなし） |
+
+このリポジトリのプレイヤーは `.ssqb` を読みません（シーケンス再生には未対応です）。配信する必要はありません。
 
 詳細は SDK の
 [ssconverter-cli README](https://github.com/cri-middleware/SpriteStudio-SDK/blob/HEAD/cli/README.ja.md)
@@ -131,7 +133,7 @@ TypeScript API を被せたもので、これ単体は npm で公開していま
 
 **バイト入力・バイト出力**で、ファイルシステムにも DOM にも依存しません。そのため同じコアがブラウザ・Node・Web Worker・エッジランタイムのいずれでも動作します（`ssconverter-web` のブラウザ UI と Node CLI もこのコアの上に載っています）。
 
-📂 **[.sspj を落として再生する](https://cri-middleware.github.io/SSPlayerForWeb/examples/sspj-preview/)**
+📂 **[SpriteStudio のプロジェクトフォルダーを落として再生する](https://cri-middleware.github.io/SSPlayerForWeb/examples/sspj-preview/)**
 は、このライブラリとプレイヤー（`ssplayer-webgl`、または WebGPU / WebGL 上の `ssplayer-pixi` をメニューで選択）を 1 ページに載せたものです。ソース（[`examples/sspj-preview`](https://github.com/cri-middleware/SSPlayerForWeb/tree/main/examples/sspj-preview)）は以下の内容が実際に動く形になっています。ブラウザでフォルダを読み、変換し、サーバもビルドも介さずそのままプレイヤーに渡す、という一連の流れです。
 
 ```bash
@@ -147,7 +149,7 @@ import {
   ssabSchemaVersion,
 } from '@spritestudio/ssconverter-core';
 
-// ブラウザ: 同梱 wasm を URL で読み込む
+// ブラウザ（Vite）: 同梱 wasm を URL で読み込む（`?url` は Vite の書き方。ほかのバンドラーには別の方法がある）
 import wasmUrl from '@spritestudio/ssconverter-core/wasm/ssconverter_bg.wasm?url';
 await init(wasmUrl);
 
@@ -160,7 +162,9 @@ await init(wasmUrl);
 
 console.log(`converter ${version()} (ssab v${ssabSchemaVersion()})`);
 
-// files: プロジェクトディレクトリ内の全パス（.sspj を含む）→ バイト列
+// プロジェクトディレクトリ内の全パス（.sspj を含む）→ そのバイト列。
+// たとえばフォルダーを選ぶ <input> の File から読み込む
+const files = new Map<string, Uint8Array>();
 const { stem } = locateProject(files.keys());
 const result = convertProject(files, { embedded: false });
 

@@ -32,16 +32,28 @@ Under **Plugins** in the palette:
 The names follow TyranoBuilder's own language, which it takes from
 `<TyranoBuilder>/lang/lang.txt`, so a Japanese editor shows 「SpriteStudio 表示」and so on.
 
-A few things the fields do that are worth knowing:
+The fields of **SpriteStudio: show**:
 
-- **Player name** is how the other components find the animation. You choose one on *show*;
-  everywhere else it is a dropdown of the names already placed in the scene.
-- **Animation pack** lists every `.ssab` in the project, converted or hand-copied.
-- **Animation** lists what is actually inside the selected pack, read from the `.ssab`.
+| Field | What it sets |
+| --- | --- |
+| **Player name** | The name the other components find the animation by. Everywhere else it is a dropdown of the names already placed in the scene |
+| **Animation pack** | Which `.ssab` to load: every `.ssab` in the project, converted or hand-copied |
+| **Animation** | Which animation in it to play, read from the `.ssab` |
+| **Layer** | The character layer number, or `base` for the background layer |
+| **X** / **Y** | Where the animation's origin — the point it was authored around — lands, in game screen pixels. They start at the middle of the screen |
+| **Scale** | `1` is the original size |
+| **Loop forever** | Off plays the animation once and holds the last frame |
+| **Show immediately** | Off loads it without displaying it, so a later *fade in* is instant |
+
+A few things the other components' fields do that are worth knowing:
+
 - **Then play** hands over to another animation when this one ends — an entrance into an idle
   loop, say. It needs *loop forever* off, because an animation that loops forever never ends.
 - **Part**, **Cell map** and **Cell** list what is in that player's pack, and **Part** offers only
   the parts the change applies to: a colour takes normal parts, an image normal and mask parts.
+- **Keep until** on *part colour* and *part image* is how long the change wins over the
+  animation: *the animation changes* (the default), *the next keyframe* that sets the same thing,
+  or *removed* — the only one that survives an animation change, until *reset parts*.
 
 Each component writes the matching `[ss_*]` tag verbatim, so the
 [tag reference](./tyrano-tags.md) describes exactly what they do. There is no component for

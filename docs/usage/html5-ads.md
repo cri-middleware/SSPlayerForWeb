@@ -15,18 +15,22 @@ builds that ZIP from one `.ssab`, and the result passes Google's
 
 1. Convert the project with its textures embedded: the **Embedded** option of the converters in
    [Preparing assets](./assets.md), `--embedded` on the command line.
-2. From the repository root, install and build, then run the script. Get the runtime with
-   `pnpm run download:wasm` (prebuilt) or `pnpm run build:wasm` (from source; needs Rust and wasm-pack):
+2. The script lives in this repository, not in the npm package, so clone it
+   (`git clone https://github.com/cri-middleware/SSPlayerForWeb.git`). From its root, install and
+   build, then run the script. Get the runtime with `pnpm run download:wasm` (prebuilt) or
+   `pnpm run build:wasm` (from source; needs Rust and wasm-pack):
 
    ```bash
    pnpm install
    pnpm run download:wasm && pnpm run build
-   node examples/html5-ad/build.mjs ssab=path/to/chara.ssab animation=idle size=300x250
+   node examples/html5-ad/build.mjs ssab=path/to/Ringo_emb/Ringo.ssab animation=wait1 size=300x250
    ```
 
 It writes `index.html` and `ad.js` under `examples/html5-ad/out/<name>/`, and
-`examples/html5-ad/out/<name>.zip` to upload. `--help` lists the options, including `player=` and
-`wasm=` for a player bundle and runtime installed from npm.
+`examples/html5-ad/out/<name>.zip` to upload. `--help` lists the options. `player=` and `wasm=` take a player bundle and runtime installed
+from npm instead of the ones the build makes:
+`node_modules/@spritestudio/ssplayer-webgl/dist/browser/ssplayer-webgl.browser.min.js` and
+`node_modules/@spritestudio/ssplayer-core/wasm/ssruntime_bg.wasm`, from the same release.
 
 The bundle is the `SSSurface` setup of [WebGL & Web Components](./webgl.md) with its inputs
 inlined: `SSSurface.initialize` takes the runtime's bytes, `loadBuffer` takes the pack's, and the

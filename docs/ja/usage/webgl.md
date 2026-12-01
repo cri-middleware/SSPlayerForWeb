@@ -7,7 +7,7 @@ description: エンジンに依存しない単体の WebGL レンダラー。ss-
 `@spritestudio/ssplayer-webgl` は、外部のレンダリングエンジン（PixiJS など）に依存しない単体の WebGL 1/2 レンダラーです。依存関係やファイルサイズを抑えたい構成に向いており、広告バナーやシンプルな Web ページにそのまま組み込めます。フレームワークを使わないドロップイン用途を想定しています。
 
 ▶️ **[ライブデモ](https://cri-middleware.github.io/SSPlayerForWeb/examples/webgl/)** —
-フレームワークなしのページで `<ss-player>` を動かす例です。`.ssab` をドロップすれば手元のデータも再生できます。
+フレームワークなしのページで `SSSurface` と `SSPlayer` を動かす例です。変換したフォルダー（`Ringo/`）か、embedded の `.ssab` をドロップすれば手元のデータも再生できます。`<ss-player>` Web Component には[専用のデモページ](https://cri-middleware.github.io/SSPlayerForWeb/examples/webgl/element.html)があります。
 
 ## インストール
 
@@ -48,13 +48,15 @@ pnpm add @spritestudio/ssplayer-webgl
 
 <!-- src に ssab ファイル、animation に再生するアニメーション名を指定 -->
 <ss-player 
-  src="/assets/Ringo.ssab" 
+  src="/Ringo/Ringo.ssab" 
   animation="run" 
   autoplay 
   speed-scale="1.0" 
   style="width: 640px; height: 480px;">
 </ss-player>
 ```
+
+`src` は、変換したフォルダーを配信するパスです。ここでは [クイックスタート](../setup/quickstart.md) の `public/Ringo/` です。テクスチャは `.ssab` の隣に置いたままにします。
 
 ### 属性
 
@@ -68,7 +70,7 @@ pnpm add @spritestudio/ssplayer-webgl
 | `align` | アニメーションのキャンバスのどの点を、箱の対応する点に置くか。`center`(既定)、`top`、`bottom`、`left`、`right`、`top-left`、`top-right`、`bottom-left`、`bottom-right`。 |
 | `flip-x`、`flip-y` | アニメーションを反転します。`align` は反転に追従します。 |
 | `standalone` | 要素自身のキャンバスと WebGL コンテキストに描画します。下記を参照してください。 |
-| `max-dpr`、`power-preference`、`antialias`、`background`、`pause-when-hidden` | `standalone` の要素のコンテキストを設定します。接続時に一度だけ読み取られます。 |
+| `max-dpr`、`power-preference`、`antialias`、`background`、`pause-when-hidden` | `standalone` の要素のコンテキストを設定します。接続時に一度だけ読み取られます。`max-dpr` は描画に使う最大のデバイスピクセル比（数値）、`power-preference` は `default`・`high-performance`・`low-power` のいずれか、`background` は不透明の色で `#RRGGBB`・`0xRRGGBB`・`RRGGBB` のいずれかの形で書きます。CSS の色名など、ほかの形の値は無視されます。 |
 
 `src`、`animation`、`speed-scale`、`fit`、`align`、`flip-x`、`flip-y` は変更に反応します。`hidden` 属性を持つ要素は表示されません。`standalone` の要素では `pause-when-hidden` が既定で有効で、キャンバスが画面外にある間やタブが裏にある間は再生を止め、`pause-when-hidden="false"` で止めずに動かし続けます。オーバーレイの要素は、要素が画面外にある間やタブが裏にある間はつねに止まります。
 
@@ -86,9 +88,12 @@ JavaScript から制御するには、`await el.ready` のあとで、要素の 
 
 ```js
 const el = document.querySelector('ss-player');
-await el.ready;
-el.player.setPartColorOverride('apple', 0x0033ffbf);
+el.addEventListener('load', () => {
+  el.player.setPartColorOverride('apple', 0x0033ffbf);
+});
 ```
+
+`el.ready` はプレイヤーができた時点で解決し、`src` の読み込みはまだ終わっていません。パーツを変えられるのは `load` イベントの後です。
 
 パーツ変換の読み出しも同じ経路です。このプレイヤーはシーングラフを持たないため、パーツへの追従は `onFrame()` から `el.player.getPartTransform()` を読んで自前の要素を配置する形になります。詳しくは [パーツトラッキング](../customize/part-following.md) を参照してください。
 
@@ -110,7 +115,7 @@ async function main() {
   // autoStart はサーフェスの描画ループを回します（アニメーションの再生は下の play()）。ほかのオプションは WebGL コンテキストの設定です
   const surface = new SSSurface(canvas, { autoStart: true });
   const player = surface.createPlayer();
-  await player.load('/assets/Ringo.ssab');
+  await player.load('/Ringo/Ringo.ssab');
   player.setAnimation('run');
   player.setPlacement({});   // アニメーションのキャンバスをサーフェスに収めます
   player.play();
@@ -119,7 +124,9 @@ async function main() {
 main().catch(console.error);
 ```
 
-`SSSurface` には Canvas の代わりに既存の `WebGLRenderingContext` / `WebGL2RenderingContext` も渡せるので、自前のレンダラーが持つコンテキストに描けます。
+`SSSurface` には Canvas の代わりに既存の `WebGLRenderingContext` / `WebGL2RenderingContext` も渡せるので、自前のレンダラーが持つコンテキストに描けます。借りたコンテキストのサーフェスは自分の描画ループを持たない（`autoStart` は効かない）ので、レンダラーのフレームから `surface.update(deltaMs)` と `surface.draw()` を呼んでください。
+
+**背景。** サーフェスは、`backgroundColor`（`0xRRGGBB`。要素では `background` 属性）を指定しない限り透明です。加算や背景を読む合成を使うアニメ（Particle のサンプルのような光やエフェクト）には指定が要ります。透明なサーフェスでは、黒地に描かれた光のテクスチャの黒が、足す相手がないまま四角く見えてしまいます。
 
 ### 箱に合わせる
 
@@ -149,8 +156,8 @@ player.setPlacement(null);                              // オーサリングさ
 <script src="https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-webgl@7.0.0-beta.1/dist/browser/ss-player.element.min.js"
         data-wasm="https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-core@7.0.0-beta.1/wasm/ssruntime_bg.wasm"></script>
 
-<ss-player src="chara.ssab" animation="run"  autoplay style="width:640px;height:480px"></ss-player>
-<ss-player src="boss.ssab"  animation="idle" autoplay style="width:640px;height:480px"></ss-player>
+<ss-player src="Ringo/Ringo.ssab" animation="run"   autoplay style="width:640px;height:480px"></ss-player>
+<ss-player src="Ringo/Ringo.ssab" animation="wait1" autoplay style="width:640px;height:480px"></ss-player>
 ```
 
 WASM の URL の渡し方は 3 通りあります。ランタイムはページごとに 1 回だけ起動し、最初に接続した `<ss-player>` が見つけた URL を使います。その要素自身の `wasm="…"` があればそれ、なければ 1 か 2 で決めたページの既定値です（後から呼んだ方が前のものを置き換えます）。あとから接続する要素は、`wasm` に何と書いてあっても起動済みのランタイムを使います。

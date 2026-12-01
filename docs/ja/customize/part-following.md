@@ -24,10 +24,13 @@ description: 任意の表示オブジェクトを指定パーツへ毎フレー�
 
 ## 基本的な使い方
 
+サンプルの `FrontHand` と `effect_root` は、自分のキャラのパーツを指しています。Ringo なら `body`（通常パーツ）と `apple_base`（NULL パーツ）を追従先にできます。名前は `player.getPartNames()` で一覧できます。
+
 ```ts
 import { Container } from 'pixi.js';
 
 const sword = new Container();  // ターゲットはユーザーが所有する
+const effect = new Container();
 
 // "FrontHand" パーツに追従させる。既定で駆動するのは位置と回転。
 // 剣は絵の一部なのでスケールも駆動する
@@ -55,7 +58,7 @@ player.detachFromPart(sword);
 | `isPartSkinnedMesh(part)` | そのパーツが**スキン（ボーンバインド）メッシュ**かどうか。追従先には不向き（上記の警告を参照）。パーツが不明なら `null` |
 | `getPartQuad(part, out?)` | そのパーツを現在フレームで描いている輪郭。`getPartTransform` と同じ空間の 4 隅 `[ltx, lty, rtx, rty, lbx, lby, rbx, rby]`（[パーツの輪郭](#a-parts-outline) を参照）。パーツが不明か非表示、または自分では何も描かないパーツなら `null` |
 | `hitTestPart(x, y, parts?)` | 点を含む輪郭のうち最も手前のパーツのインデックス。`parts`（名前かインデックス。省略時は全パーツ）の中から探し、無ければ `-1` |
-| `onFrame(cb)` | フレームが進むたびに発火する（ワールド行列が確定した後）。解除用の関数（`Unsubscribe`）を返す |
+| `onFrame(cb)` | フレームが進むたびに発火する（ワールド行列が確定した後）。PixiJS / MZ では一時停止中も発火する（[再生状態ごとの挙動](#再生状態による違い) を参照）。解除用の関数（`Unsubscribe`）を返す |
 | `findPartIndex(partName)` | パーツインデックス。現在のアニメーションに無ければ `-1` |
 
 各メソッドの `part` は**パーツ名**と**パーツインデックス**のどちらでも渡せます（`number | string`）。
@@ -114,7 +117,7 @@ player.detachFromPart(sword);
 
 - `addAsChild: true`（既定）ならターゲットはプレイヤーの子になるため、プレイヤー自身の変換を階層継承し、**パーツと完全に一致**します。
 - `addAsChild: false` の場合、ターゲットは元々いる場所のまま駆動されます。一致するのは、ターゲットがプレイヤーと同じ座標空間を共有している間だけです。
-- WebGL プレイヤーで DOM 要素や別 canvas を追従させる場合は、このアフィンに表示側の変換（`transformMatrix` とプロジェクション）を自前で合成する必要があります。
+- WebGL プレイヤーで DOM 要素や別 canvas を追従させる場合は、このアフィンに、プレイヤーの描かれ方（ボックス内での配置と、ページ上の canvas の位置）を自前で合成する必要があります。その画面上の変換を返す API はありません（[手動で追従する](#手動で追従する-プル-api) を参照）。
 
 ### 再生状態による違い
 
@@ -148,7 +151,7 @@ off();  // 購読解除
 位置・回転・スケールの成分が欲しい場合は、コアが公開している分解ヘルパを使えます。
 
 ```ts
-import { decomposePartAffine } from '@spritestudio/ssplayer-pixi';
+import { decomposePartAffine } from '@spritestudio/ssplayer-webgl'; // または -pixi
 
 const { x, y, rotation, scaleX, scaleY } = decomposePartAffine(m);
 ```
@@ -161,7 +164,7 @@ const { x, y, rotation, scaleX, scaleY } = decomposePartAffine(m);
 
 ```ts
 // プレイヤー自身の空間の点。PixiJS ならポインタイベントの位置を player.toLocal() に通したもの
-const index = player.hitTestPart(local.x, local.y, ['button_face']);
+const index = player.hitTestPart(local.x, local.y, ['apple']);
 if (index >= 0) console.log('hit', player.getPartNames()[index]);
 ```
 
@@ -206,7 +209,7 @@ for (const name of player.getPartNames()) {
 
 ## 各ホストからの使い方
 
-- **`<ss-player>` Web Component** — 要素自体は再生系のメソッドだけを持つ薄い皮なので、`el.player`（下層の `SSPlayer`）経由でプル API を呼び出します。詳しくは [WebGL・Web Components で使う](../usage/webgl.md) を参照してください。
+- **`<ss-player>` Web Component** — 要素自体は再生系のメソッドだけを持つ薄い皮なので、`el.player`（下層の `SSPlayer`）経由で、`load` イベントの後にプル API を呼び出します。詳しくは [WebGL・Web Components で使う](../usage/webgl.md) を参照してください。
 - **RPG ツクール MZ** — パーツトラッキングに対応するプラグインコマンドはありません。スクリプトから `SSPlayer` のインスタンスを取得して `attachToPart()` を呼んでください。詳しくは [RPG ツクール MZ で使う](../usage/rmmz.md) を参照してください。
 - **TyranoScript / TyranoBuilder** — タグは用意していません。
 

@@ -12,12 +12,12 @@ description: RPG ツクール MZ 向けの ssplayer-rmmz プラグイン。イ�
 ## 1. インストール
 
 1. [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-rmmz&expanded=true) から `ssplayer-rmmz-plugin-<version>.zip` をダウンロードします。`ssplayer-rmmz <version>` という名前の Release を開き、**Assets** にあるファイルを取ってください（*Source code* のアーカイブではありません）。中身は `ssplayer-rpgmakermz.js`・`ssruntime_bg.wasm`・`ssconverter_bg.wasm` の 3 つです。
-2. ZIP を展開し、3 つのファイルそのものを（フォルダごとではなく）プロジェクトの `js/plugins/` にコピーします（WASM は `.js` と同じ場所に置く必要があります）。
-3. **ツール → プラグイン管理** で **ssplayer-rpgmakermz** を有効化します。パラメーターはありません。WASM はプラグイン `.js` と同じフォルダーから自動で読み込まれます。
+2. ZIP を展開し、3 つのファイルそのものを（フォルダごとではなく）プロジェクトの `js/plugins/` にコピーします。
+3. **ツール → プラグイン管理** で **ssplayer-rpgmakermz** を有効化します。設定するパラメーターはありません。
 
 ## 2. アニメーションの変換（.sspj → .ssab） {#_2-convert-your-animation}
 
-`.sspj` は編集用の SpriteStudio プロジェクト、`.ssab` はプラグインが実際に再生するコンパクトなランタイムファイルです。変換はテストプレイのときに、`js/plugins/` の `ssconverter_bg.wasm` が行います。
+`.sspj` は編集用の SpriteStudio プロジェクト、`.ssab` はプラグインが実際に再生するコンパクトなランタイムファイルです。変換はテストプレイ（**ゲーム → テストプレイ**）のときに、`js/plugins/` の `ssconverter_bg.wasm` が行います。
 
 ### 基本の使い方 {#basic-use}
 
@@ -54,7 +54,7 @@ SpriteStudio で保存したら、テストプレイ中に **F5** を押しま�
 
 ### 何が「変更」か {#what-counts-as-a-change}
 
-テストプレイの開始時に、プロジェクトのフォルダーごとに**中で一番新しい更新時刻**（`.sspj`・`.ssae`・`.ssce`・テクスチャのすべて）を、前回**成功した**変換の記録と比べ、新しいものだけを変換し直します。プラグインを更新すると、ソースが変わっていないパックも作り直されます。出力フォルダー（たとえば `spritestudio/Ringo/`）が無い場合も作り直されます。
+テストプレイの開始時に、プロジェクトのフォルダーごとに**中で一番新しい更新時刻**（`.sspj`・`.ssae`・`.ssce`・テクスチャのすべて）を、前回**成功した**変換の記録と比べ、新しいものだけを変換し直します。プラグインを更新すると、ソースが変わっていない `.ssab` も作り直されます。出力フォルダー（たとえば `spritestudio/Ringo/`）が無い場合も作り直されます。
 
 変換し直すときは、前回の変換が書き出して今回は書き出さなかったファイルを消します。そのため、SpriteStudio で消したアニメーションは `spritestudio/` からも、デプロイしたゲームからも消えます。フォルダーに自分で置いたファイルには触れません。音声は変換しません（[5. 音声](#_5-sound) を参照）。
 
@@ -79,9 +79,13 @@ SpriteStudio で保存したら、テストプレイ中に **F5** を押しま�
 
 [アセットの準備](./assets.md) のツール（ssconverter-web など）で変換した場合は、出力されたプロジェクト名のフォルダーを `spritestudio/` に置きます（`spritestudio/Ringo/Ringo.ssab`）。この場合 `ssconverter_bg.wasm` と `SpriteStudio_Source/` は要りません。
 
-## 3. プラグインコマンド {#_3-plugin-commands}
+## 3. アニメーションを表示する {#_3-plugin-commands}
 
-プラグインコマンド（MZ のエディタでの表示名・引数・動作）は [RPG ツクール MZ のプラグインコマンド](./rmmz-commands.md) にあります。
+1. イベントにコマンド **プラグインコマンド**（イベントコマンドの 3 ページ目）を追加し、プラグイン **ssplayer-rpgmakermz** とコマンド **SS表示** を選びます。
+2. **SSABファイル** に `spritestudio/Ringo/Ringo.ssab` を入力します。ほかはそのままで構いません。ピクチャ番号 1 で、X 座標 408・Y 座標 312（MZ の既定の画面 816 × 624 の中央）に、ファイルの先頭のアニメーションを無限ループで表示します。
+3. テストプレイを開始し、そのイベントを起動します。
+
+すべてのプラグインコマンド（MZ のエディタでの表示名・引数・動作）は [RPG ツクール MZ のプラグインコマンド](./rmmz-commands.md) にあります。
 
 ## 4. デプロイ {#_4-deployment}
 
@@ -99,18 +103,21 @@ img/   audio/   effects/
 
 **ソースを除外する。** デプロイメントはプロジェクトフォルダーを丸ごと書き出すため、編集用の SpriteStudio プロジェクトが入った `SpriteStudio_Source/` もそのままゲームに含まれます。デプロイメントのオプション **［除外するファイル/フォルダ］** に `SpriteStudio_Source,ssconverter_bg.wasm` を入力してください。どちらもゲームの実行には不要です。
 
-**トレードオフ — 暗号化。** MZ の *画像ファイルの暗号化* も対象は `img/` だけのため、`img/` の外に置いたテクスチャは暗号化されません。テクスチャを暗号化したい場合は、
-`.ssab` とテクスチャを分けるのではなく、**`spritestudio/` フォルダーごと `img/` の下（`img/spritestudio/`）へ戻して**ください。`.ssab` は画像ではないので暗号化されませんが、同じフォルダーにあるテクスチャは暗号化され、プラグインが `ImageManager` 経由で読み込むため復号は自動です。ただしその場合は **「未使用ファイルを除外する」を OFF にする** か、デプロイ後に **`img/spritestudio/` フォルダーを出力先へコピーする** 必要があります。
+**トレードオフ — 暗号化。** デプロイメントのオプションの **暗号化** にある **画像ファイル** も対象は `img/` だけのため、`img/` の外に置いたテクスチャは暗号化されません。テクスチャを暗号化したい場合は、
+`.ssab` とテクスチャを分けるのではなく、**`spritestudio/` フォルダーごと `img/` の下（`img/spritestudio/`）へ戻して**ください。`.ssab` は画像ではないので暗号化されませんが、同じフォルダーにあるテクスチャは暗号化され、プラグインが自動で復号します。ただしその場合は **「未使用ファイルを除外する」を OFF にする** か、デプロイ後に **`img/spritestudio/` フォルダーを出力先へコピーする** 必要があります。
 
 なお `.ssab` やテクスチャが見つからない場合は、ピクチャの画像が見つからないときと同じく、ツクールの「Failed to load」画面にそのファイルのパスを表示してゲームが止まります。ファイルを置き直して Retry を押すと、その場から再開します。
 
 ## 5. 音声 {#_5-sound}
 
-サウンドキーは MZ の `AudioManager` を通じて効果音として、ゲームの SE 音量で再生されます。キーのサウンド名（SpriteStudio のサウンドリストでの名前）が、ファイル `audio/se/<名前>.ogg` を指します。元のファイルは、ほかの SE と同じように Ogg Vorbis に変換して置いてください。*音声ファイルの暗号化* もほかの SE と同じく適用されます。
+サウンドキーは MZ の効果音として、ゲームの SE 音量で再生されます。キーのサウンド名（SpriteStudio のサウンドリストでの名前）が、ファイル `audio/se/<名前>.ogg` を指します。元のファイルは、ほかの SE と同じように Ogg Vorbis に変換して置いてください。**暗号化** の **音声ファイル** もほかの SE と同じく適用されます。
 
 音はキーに指定された回数だけ続けて鳴り、止まります。SpriteStudio の音声に無限ループはありません。ピクチャを消去すると、そのピクチャが鳴らした音だけが止まります。イベントコマンド「SEの停止」は、ほかの SE と一緒にこれらの音も止めます。
 
-**デプロイ。** ツクールは `.ssab` の中身を読めないため、「未使用ファイルを除外する」はアニメーションだけが鳴らす音声ファイルを削除します。公式プラグイン MaterialBase.js の「音声素材のリスト」に 1 つずつ登録するか、このオプションを OFF にしてデプロイしてください。MaterialBase.js は、必要な PluginCommonBase.js と一緒に MZ 本体の `dlc/BasicResources/plugins/official/` にあります。
+**デプロイ。** ツクールは `.ssab` の中身を読めないため、「未使用ファイルを除外する」はアニメーションだけが鳴らす音声ファイルを削除します。このオプションを OFF にしてデプロイするか、公式プラグイン MaterialBase.js で音声を登録してください。
+
+1. MZ 本体の `dlc/BasicResources/plugins/official/` から、`MaterialBase.js` と、それが必要とする `PluginCommonBase.js` をプロジェクトの `js/plugins/` にコピーし、**ツール → プラグイン管理** で両方を有効にします。
+2. MaterialBase の **音声素材のリスト** を開き、音声 1 つにつき 1 項目を追加して、**ファイルパス** に `se/` の下のファイルを選びます。**識別子** は空のままで構いません。
 
 ## しくみ {#how-it-works}
 
@@ -122,6 +129,6 @@ img/   audio/   effects/
 ## 既知の制限 {#known-limitations}
 
 - ピクチャの **色調とブレンドモードは SS アニメーションに適用されません**。*不透明度*・*移動*・*拡大縮小* は適用されます。
-- 一部の画面効果は通常のピクチャと挙動が異なります（一部の PIXI フィルターは位置がずれる、など）。MZ 自身のフラッシュ / 色調オーバーレイには影響しません。
+- 一部の画面効果は通常のピクチャと挙動が異なり、アニメーションの位置がずれることがあります。MZ 自身のフラッシュ / 色調オーバーレイには影響しません。
 
 技術的な理由と今後の対応予定は、プラグインの [README](https://github.com/cri-middleware/SSPlayerForWeb/blob/main/packages/ssplayer-rmmz/README.ja.md#しくみ) と [ROADMAP.md](https://github.com/cri-middleware/SSPlayerForWeb/blob/main/packages/ssplayer-rmmz/ROADMAP.md) にあります。

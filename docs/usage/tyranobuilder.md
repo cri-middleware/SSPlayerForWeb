@@ -35,8 +35,9 @@ Nothing else to set up — no plugin tag to write, no runtime to initialise.
 
 `.sspj` is your editable SpriteStudio project; `.ssab` is the compact runtime file the game
 actually plays. This plugin converts the SpriteStudio projects you put in your game's folder
-into `.ssab`, inside the editor. Each project becomes one *animation pack* — its `.ssab` files and
-their textures — and the component dropdowns list packs.
+into `.ssab`, inside the editor. Each project becomes a folder holding one `.ssab` per animation
+pack — the project's `.ssae` files — with their textures, and the **Animation pack** dropdown of
+the components lists the `.ssab` files: Ringo gives `Ringo.ssab` and `Ringo_tyu.ssab`.
 
 Imported packs and packs you copy in by hand land in the same place, and the component
 dropdowns list both (see [Bringing in a pack you converted yourself](#bringing-in-a-pack-you-converted-yourself)).
@@ -47,9 +48,14 @@ dropdowns list both (see [Bringing in a pack you converted yourself](#bringing-i
    animation is several files — into **`SpriteStudio_Source/`** in your project folder. The
    plugin creates that folder on first run, so it is already there waiting, and **Open the source
    folder** (**Project → Plugins** → **SpriteStudio**) opens it.
-2. Open the project in TyranoBuilder.
-3. A message tells you what was converted. The animation is now in the **SpriteStudio: show**
-   component's dropdowns. A conversion that fails says why in a dialog.
+2. Open the project in TyranoBuilder. If it is already open, press **Import now**
+   (**Project → Plugins** → **SpriteStudio**) instead: the plugin converts on its own only when a
+   project opens.
+3. A message tells you what was converted. A conversion that fails says why in a dialog.
+4. Drag **SpriteStudio: show** from the palette (under **Plugins**) into a scene, choose the
+   **Animation pack** and the **Animation**, and preview the scene. Any other SpriteStudio
+   component goes after this one, since it finds the animation by the **Player name** *show*
+   gave it.
 
 Each `.sspj` becomes a folder named after it, under `data/others/ssdata/`:
 

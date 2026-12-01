@@ -55,10 +55,10 @@ SSPlayer (webgl) / SSPlayer (pixi) ← 呼び出すファサード（再生・�
 **パーツオーバーライド** — [パーツ制御](./customize/part-overrides.md)を参照。
 [`SSBlendOp`](https://cri-middleware.github.io/SSPlayerForWeb/api/@spritestudio/ssplayer-core/enumerations/SSBlendOp)、
 [`SSOverridePriority`](https://cri-middleware.github.io/SSPlayerForWeb/api/@spritestudio/ssplayer-core/enumerations/SSOverridePriority)、
-[`SSPartOverrideTarget`](https://cri-middleware.github.io/SSPlayerForWeb/api/@spritestudio/ssplayer-core/interfaces/SSPartOverrideTarget)。
+上書きを自分で保存・復元するホスト向けの [`SSPartOverrideTarget`](https://cri-middleware.github.io/SSPlayerForWeb/api/@spritestudio/ssplayer-core/interfaces/SSPartOverrideTarget)。
 
 **テクスチャ差し替え** — [テクスチャ差し替え（着せ替え）](./customize/texture-replacement.md)を参照。
-`setCellmapTexture` / `getReplaceableTextureNames` は `SSPlayer` にあり、各エンジンのテクスチャオブジェクトを渡します（インポートすべき専用型はありません）。
+`setCellmapTexture` / `getReplaceableTextureNames` は `SSPlayer` にあります。`setCellmapTexture` には各エンジンのテクスチャオブジェクトを渡します（インポートすべき専用型はありません）。
 
 **パーツトラッキング** — [パーツトラッキング](./customize/part-following.md)を参照。
 [`SSPartFollowOptions`](https://cri-middleware.github.io/SSPlayerForWeb/api/@spritestudio/ssplayer-core/interfaces/SSPartFollowOptions)、
@@ -83,7 +83,7 @@ PixiJS ではさらに
 
 | インターフェース | 実装するのはどんなとき |
 |---|---|
-| [`IAudioManager`](https://cri-middleware.github.io/SSPlayerForWeb/api/@spritestudio/ssplayer-core/interfaces/IAudioManager) | アニメーションのサウンドを自前のオーディオエンジンで鳴らしたいとき。`@spritestudio/ssplayer-core` に既製の `SSWebAudioManager`（`/audio` サブパス）が用意されているので、そのまま使うこともできます。 |
+| [`IAudioManager`](https://cri-middleware.github.io/SSPlayerForWeb/api/@spritestudio/ssplayer-core/interfaces/IAudioManager) | アニメーションのサウンドを自前のオーディオエンジンで鳴らしたいとき。これが受け持つのは音の先読みと停止で、音は `onAudio` から自分で鳴らします（[サウンドの再生](./customize/events.md#サウンドの再生)）。設定しなければ、プレイヤーが既製の `SSWebAudioManager` で鳴らします。`ssplayer-webgl` はこれも export しています。 |
 | [`IResourceManager`](https://cri-middleware.github.io/SSPlayerForWeb/api/@spritestudio/ssplayer-core/interfaces/IResourceManager) | レンダラーを自作するとき、またはテクスチャを兄弟ファイル以外から供給したいとき。[リソースとライフサイクル](./customize/resources.md)を参照。 |
 | [`InstancePackProvider`](https://cri-middleware.github.io/SSPlayerForWeb/api/@spritestudio/ssplayer-core/type-aliases/InstancePackProvider) | インスタンスパーツの参照先パックが URL で辿れないとき（インメモリのバンドル、ドラッグ＆ドロップなど）。 |
 

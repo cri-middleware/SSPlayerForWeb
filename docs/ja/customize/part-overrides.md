@@ -4,7 +4,7 @@ description: コードからパーツの色・セル・表示を上書きする�
 
 # パーツ制御（表示 / セル / 色）
 
-パーツ単位のランタイムオーバーライドは、「このパーツを**今**この色に / このセルに / 非表示に」とスクリプトから指示する機能です。オーバーライドはキーフレームやアニメーションのブレンドよりも優先されるので、アニメーションと取り合いになりません。
+パーツ単位のランタイムオーバーライドは、「このパーツを**今**この色に / このセルに / 非表示に」とスクリプトから指示する機能です。オーバーライドはアニメーションのブレンドよりも優先され、[優先モード](#優先モード-ssoverridepriority) が示す間はキーフレームよりも優先されるので、アニメーションと取り合いになりません。
 
 `SSPlayer`（PixiJS・WebGL の両バックエンド）の両方で、同じメソッド名で使えます。
 
@@ -13,7 +13,7 @@ description: コードからパーツの色・セル・表示を上書きする�
 ## 基本的な使い方
 
 ```ts
-import { SSBlendOp, SSOverridePriority } from '@spritestudio/ssplayer-pixi';
+import { SSBlendOp } from '@spritestudio/ssplayer-pixi'; // または -webgl
 
 // パーツを赤く着色（乗算）。通常（画像）パーツに適用されます。
 player.setPartColorOverride('body', 0xff0000ff, SSBlendOp.Mul);
@@ -44,7 +44,7 @@ player.clearAllPartOverrides();
 
 各メソッドの `part` は**パーツ名**と**パーツインデックス**のどちらでも渡せます（`number | string`）。パーツが不明な場合やランタイムが受け付けなかった場合は `false` を返します。
 
-`priority` の既定は `HoldUntilNextAnimation`、`cascade` の既定は `false` です。
+`priority`（上書きを保つ期間。[優先モード](#優先モード-ssoverridepriority) を参照）の既定は `HoldUntilNextAnimation`、`cascade` の既定は `false` です。
 
 > **パーツインデックスの使い方について**: パーツインデックスは同一アセット（同じ `.ssab`）内では安定しているので、頻繁にオーバーライドするなら `findPartIndex()` で一度パーツ名をパーツインデックスに解決して、そのインデックスを使い回すことを推奨します。
 
@@ -122,7 +122,7 @@ player.setPartColorOverrideCorners('body', [
 
 コードを書かないホスト向けには、それぞれの流儀のオーサリング面を用意しています。
 
-- **`<ss-player>` Web Component** — 要素自体は再生系のメソッドだけを持つ薄い皮なので、オーバーライドは `el.player`（下層の `SSPlayer`）経由で呼び出します。詳しくは [WebGL・Web Components で使う](../usage/webgl.md) を参照してください。
+- **`<ss-player>` Web Component** — 要素自体は再生系のメソッドだけを持つ薄い皮なので、オーバーライドは `el.player`（下層の `SSPlayer`）経由で、`load` イベントの後に呼び出します。詳しくは [WebGL・Web Components で使う](../usage/webgl.md) を参照してください。
 - **RPG ツクール MZ** — イベントの**プラグインコマンド**（SSパーツ色変更 / SSパーツ表示切替 / SSパーツセル差替 / SSパーツ上書き解除）から操作できます。設定内容はピクチャに保存され、**セーブ・ロードをまたいでも復元されます**。詳しくは [RPG ツクール MZ で使う](../usage/rmmz.md) を参照してください。
 - **TyranoScript** — シナリオに `[ss_part_color]` / `[ss_part_visible]` / `[ss_part_cell]` / `[ss_part_clear]` タグを書いて操作できます。設定内容はセーブに含まれ、ロード時に自動で復元されます。詳しくは [TyranoScript で使う](../usage/tyrano.md) を参照してください。
 - **ティラノビルダー** — パレットの「SpriteStudio パーツの色 / パーツの表示 / パーツの画像」と「SpriteStudio パーツの変更を解除」コンポーネントが、同じ 4 つのタグを書き込みます。詳しくは [ティラノビルダーで使う](../usage/tyranobuilder.md) を参照してください。
