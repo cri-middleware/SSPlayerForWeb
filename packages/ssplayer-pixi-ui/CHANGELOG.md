@@ -6,6 +6,10 @@ All notable changes to `@spritestudio/ssplayer-pixi-ui` are documented here. The
 
 ## [Unreleased]
 
+### Changed
+- **The npm page links the documentation first and says what SpriteStudio is.** `homepage` points to
+  the PixiJS UI page of the documentation site, and the description and the README introduce SpriteStudio.
+
 ## [7.0.0-beta.1] - 2026-11-18
 
 ### Added

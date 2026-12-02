@@ -6,6 +6,18 @@ All notable changes to `@spritestudio/ssplayer-webgl` are documented here. The f
 
 ## [Unreleased]
 
+### Changed
+- **The npm page links the documentation first and says what SpriteStudio is.** `homepage` points to
+  the documentation site, and the description and the README introduce SpriteStudio. The README's
+  quick start shows `<ss-player>` without a bundler.
+
+### Fixed
+- **Two `<ss-player>` elements on one page no longer warn about a missing backdrop.** The page is
+  their backdrop, as it already was for a single element; an `SSSurface` of your own still warns.
+- **The API docs say what turning frame skip off does**: off never skips a frame, and falls behind
+  the clock instead when updates cannot keep up. They no longer say sub-frame interpolation has to
+  be turned off with it.
+
 ## [7.0.0-beta.1] - 2026-11-18
 
 ### Added
