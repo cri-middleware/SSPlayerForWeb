@@ -13,18 +13,18 @@
     "api": "pnpm --filter=@spritestudio/ssplayer-core --filter=@spritestudio/ssplayer-pixi run build && typedoc"
   },
   "devDependencies": {
-    "vitepress": "^2.0.0-alpha.21",
-    "vitepress-plugin-mermaid": "^2.0.17",
-    "vitepress-plugin-llms": "^1.15.0",
-    "mermaid": "^12.3.0",
+    "@braintree/sanitize-url": "^7.1.2",
+    "cytoscape": "^3.35.0",
+    "cytoscape-cose-bilkent": "^4.1.0",
+    "dayjs": "^1.11.23",
+    "debug": "^4.4.3",
+    "mermaid": "^12.4.0",
     "typedoc": "^0.28.20",
     "typedoc-plugin-markdown": "^4.14.1",
     "typedoc-vitepress-theme": "^1.1.4",
-    "dayjs": "^1.11.23",
-    "cytoscape": "^3.35.0",
-    "cytoscape-cose-bilkent": "^4.1.0",
-    "@braintree/sanitize-url": "^7.1.2",
-    "debug": "^4.4.3",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "vitepress": "^2.0.0-alpha.21",
+    "vitepress-plugin-llms": "^1.15.0",
+    "vitepress-plugin-mermaid": "^2.0.17"
   }
 }
