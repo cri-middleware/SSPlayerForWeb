@@ -6,6 +6,13 @@ All notable changes to `@spritestudio/ssplayer-pixi` are documented here. The fo
 
 ## [Unreleased]
 
+### Changed
+- **The npm page links the documentation first and says what SpriteStudio is.** `homepage` points to
+  the documentation site, and the description and the README introduce SpriteStudio.
+
+### Fixed
+- **The API docs no longer say that turning frame skip off needs sub-frame interpolation off too.**
+
 ## [7.0.0-beta.1] - 2026-11-18
 
 ### Added
