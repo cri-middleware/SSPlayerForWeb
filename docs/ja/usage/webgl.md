@@ -153,8 +153,8 @@ player.setPlacement(null);                              // オーサリングさ
 自己登録するバンドルを読み込むと `<ss-player>` がその場で定義され、マークアップだけでアニメーションが再生されます。クラシックな `<script>` はランタイムの場所を自分で見つけられないので、WASM の URL をページに 1 回だけ `data-wasm` で渡します。2 行まとめてコピーしてください。
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-webgl@7.0.0-beta.1/dist/browser/ss-player.element.min.js"
-        data-wasm="https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-core@7.0.0-beta.1/wasm/ssruntime_bg.wasm"></script>
+<script src="https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-webgl@7.0.0-beta.2/dist/browser/ss-player.element.min.js"
+        data-wasm="https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-core@7.0.0-beta.2/wasm/ssruntime_bg.wasm"></script>
 
 <ss-player src="Ringo/Ringo.ssab" animation="run"   autoplay style="width:640px;height:480px"></ss-player>
 <ss-player src="Ringo/Ringo.ssab" animation="wait1" autoplay style="width:640px;height:480px"></ss-player>
@@ -174,10 +174,10 @@ WASM の URL の渡し方は 3 通りあります。ランタイムはページ�
 
 ```html
 <canvas id="stage" width="1280" height="960"></canvas>
-<script src="https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-webgl@7.0.0-beta.1/dist/browser/ssplayer-webgl.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-webgl@7.0.0-beta.2/dist/browser/ssplayer-webgl.browser.min.js"></script>
 <script>
   const { SSSurface } = SSWebGLPlayer;
-  const WASM_URL = 'https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-core@7.0.0-beta.1/wasm/ssruntime_bg.wasm';
+  const WASM_URL = 'https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-core@7.0.0-beta.2/wasm/ssruntime_bg.wasm';
 
   (async () => {
     // WASM の URL を明示的に渡す（バンドラーが無いので自動解決されない）
@@ -203,9 +203,9 @@ WASM の URL の渡し方は 3 通りあります。ランタイムはページ�
 ```html
 <canvas id="stage" width="1280" height="960"></canvas>
 <script type="module">
-  import { SSSurface } from 'https://esm.sh/@spritestudio/ssplayer-webgl@7.0.0-beta.1?deps=@spritestudio/ssplayer-core@7.0.0-beta.1';
+  import { SSSurface } from 'https://esm.sh/@spritestudio/ssplayer-webgl@7.0.0-beta.2?deps=@spritestudio/ssplayer-core@7.0.0-beta.2';
 
-  await SSSurface.initialize('https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-core@7.0.0-beta.1/wasm/ssruntime_bg.wasm');
+  await SSSurface.initialize('https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-core@7.0.0-beta.2/wasm/ssruntime_bg.wasm');
 
   const surface = new SSSurface(document.getElementById('stage'), { autoStart: true, backgroundColor: 0x1a1a2e });
   const player = surface.createPlayer();

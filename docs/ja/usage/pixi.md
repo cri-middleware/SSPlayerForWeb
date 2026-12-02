@@ -61,10 +61,10 @@ SpriteStudio の「背景を読み取る」ブレンドモード（Screen / Excl
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/pixi.js@8/dist/pixi.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-pixi@7.0.0-beta.1/dist/browser/ssplayer-pixi.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-pixi@7.0.0-beta.2/dist/browser/ssplayer-pixi.browser.min.js"></script>
 <script>
   const { SSPlayer } = SSPixiPlayer;
-  const WASM_URL = 'https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-core@7.0.0-beta.1/wasm/ssruntime_bg.wasm';
+  const WASM_URL = 'https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-core@7.0.0-beta.2/wasm/ssruntime_bg.wasm';
 
   (async () => {
     // WASM の URL を明示的に渡す（バンドラが無いので自動解決されない）。
@@ -91,9 +91,9 @@ SpriteStudio の「背景を読み取る」ブレンドモード（Screen / Excl
 ```html
 <script type="module">
   import { Application } from 'https://esm.sh/pixi.js@8';
-  import { SSPlayer } from 'https://esm.sh/@spritestudio/ssplayer-pixi@7.0.0-beta.1?deps=@spritestudio/ssplayer-core@7.0.0-beta.1';
+  import { SSPlayer } from 'https://esm.sh/@spritestudio/ssplayer-pixi@7.0.0-beta.2?deps=@spritestudio/ssplayer-core@7.0.0-beta.2';
 
-  await SSPlayer.initialize('https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-core@7.0.0-beta.1/wasm/ssruntime_bg.wasm');
+  await SSPlayer.initialize('https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-core@7.0.0-beta.2/wasm/ssruntime_bg.wasm');
 
   const app = new Application();
   await app.init({ width: 1280, height: 960, backgroundColor: 0x1a1a2e });

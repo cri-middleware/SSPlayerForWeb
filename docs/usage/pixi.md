@@ -82,10 +82,10 @@ as printed always works together.
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/pixi.js@8/dist/pixi.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-pixi@7.0.0-beta.1/dist/browser/ssplayer-pixi.browser.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-pixi@7.0.0-beta.2/dist/browser/ssplayer-pixi.browser.min.js"></script>
 <script>
   const { SSPlayer } = SSPixiPlayer;
-  const WASM_URL = 'https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-core@7.0.0-beta.1/wasm/ssruntime_bg.wasm';
+  const WASM_URL = 'https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-core@7.0.0-beta.2/wasm/ssruntime_bg.wasm';
 
   (async () => {
     // Pass the explicit WASM URL — no bundler means no automatic resolution.
@@ -114,9 +114,9 @@ newest `ssplayer-core` in the range the player declares, which can be a later on
 ```html
 <script type="module">
   import { Application } from 'https://esm.sh/pixi.js@8';
-  import { SSPlayer } from 'https://esm.sh/@spritestudio/ssplayer-pixi@7.0.0-beta.1?deps=@spritestudio/ssplayer-core@7.0.0-beta.1';
+  import { SSPlayer } from 'https://esm.sh/@spritestudio/ssplayer-pixi@7.0.0-beta.2?deps=@spritestudio/ssplayer-core@7.0.0-beta.2';
 
-  await SSPlayer.initialize('https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-core@7.0.0-beta.1/wasm/ssruntime_bg.wasm');
+  await SSPlayer.initialize('https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-core@7.0.0-beta.2/wasm/ssruntime_bg.wasm');
 
   const app = new Application();
   await app.init({ width: 1280, height: 960, backgroundColor: 0x1a1a2e });

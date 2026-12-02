@@ -28,12 +28,12 @@
   -->
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@8/dist/pixi.min.js"></script>
   <!-- 2) The player IIFE bundle (bundles ssplayer-core + flatbuffers; reads window.PIXI). -->
-  <script src="https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-pixi@7.0.0-beta.1/dist/browser/ssplayer-pixi.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-pixi@7.0.0-beta.2/dist/browser/ssplayer-pixi.browser.min.js"></script>
   <script>
     // ---- Config ------------------------------------------------------------
     // The runtime that pairs with the bundle above; keep the pair as printed. The
     // core version is not always the player's own.
-    const WASM_URL = 'https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-core@7.0.0-beta.1/wasm/ssruntime_bg.wasm';
+    const WASM_URL = 'https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-core@7.0.0-beta.2/wasm/ssruntime_bg.wasm';
     // The .ssab to play. Override with ?ssab=<url>. Use an *embedded* ssab so it is
     // fully self-contained (textures inlined — no sibling PNG fetches needed).
     const SSAB_URL = new URLSearchParams(location.search).get('ssab') || './Ringo_embedded.ssab';

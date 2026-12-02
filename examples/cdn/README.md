@@ -15,8 +15,8 @@ registers itself, then plays straight from markup. A classic `<script>` has no
 **once for the whole page** (not per element), via `data-wasm` on the script tag:
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-webgl@7.0.0-beta.1/dist/browser/ss-player.element.min.js"
-        data-wasm="https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-core@7.0.0-beta.1/wasm/ssruntime_bg.wasm"></script>
+<script src="https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-webgl@7.0.0-beta.2/dist/browser/ss-player.element.min.js"
+        data-wasm="https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-core@7.0.0-beta.2/wasm/ssruntime_bg.wasm"></script>
 
 <ss-player src="chara.ssab" animation="run" autoplay></ss-player>
 <ss-player src="boss.ssab"  animation="idle" autoplay></ss-player>
@@ -36,7 +36,7 @@ resolution isn't available — `import.meta.url` doesn't exist — so you **must
 WASM URL explicitly**:
 
 ```js
-await SSPlayer.initialize('https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-core@7.0.0-beta.1/wasm/ssruntime_bg.wasm');
+await SSPlayer.initialize('https://cdn.jsdelivr.net/npm/@spritestudio/ssplayer-core@7.0.0-beta.2/wasm/ssruntime_bg.wasm');
 ```
 
 > **Copy the URL pair as printed.** The `.wasm` and its JS glue share an ABI, so both

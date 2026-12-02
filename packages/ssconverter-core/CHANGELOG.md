@@ -6,6 +6,8 @@ All notable changes to `@spritestudio/ssconverter-core` are documented here. The
 
 ## [Unreleased]
 
+## [7.0.0-beta.2] - 2026-12-02
+
 ### Changed
 - **The npm page links the documentation first.** `homepage` points to the converter's section of the documentation site, and the README
   puts the docs link on its first screen.
