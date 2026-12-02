@@ -6,6 +6,10 @@ All notable changes to `ssplayer-tyranobuilder` are documented here. The format 
 
 ## [Unreleased]
 
+### Fixed
+- **Two or more characters on one layer no longer log a missing-backdrop warning.** The layer's
+  canvas sits over the game, which is their backdrop, as it already was for a single character.
+
 ## [7.0.0-beta.1] - 2026-11-18
 
 ### Added
