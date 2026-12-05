@@ -120,6 +120,10 @@ export default withMermaid({
   cleanUrls: true,
   lang: 'en',
 
+  // Page paths resolve against hostname, so without the trailing slash they replace the
+  // repository segment instead of following it.
+  sitemap: { hostname: `${SITE_URL}/` },
+
   // A GitHub Pages project site is served under a subpath (e.g. /SSPlayerForWeb/).
   // CI passes DOCS_BASE to match; local dev/build stays at '/'. Env-driven because
   // VitePress build has no --base CLI flag.
