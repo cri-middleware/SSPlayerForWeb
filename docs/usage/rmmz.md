@@ -115,7 +115,15 @@ log file.
 If you convert with one of the tools in [Preparing assets](./assets.md), such as
 ssconverter-web, put the project-named folder it gives you in `spritestudio/`
 (`spritestudio/Ringo/Ringo.ssab`). You then need neither `ssconverter_bg.wasm` nor
-`SpriteStudio_Source/`.
+`SpriteStudio_Source/`. With `ssconverter-cli`, write it there directly:
+
+```bash
+ssconverter-cli path/to/Ringo/Ringo.sspj -o MyGame/spritestudio/Ringo
+```
+
+The run exits with a non-zero status when the project fails to convert, and says why on stderr.
+A project you convert this way stays out of `SpriteStudio_Source/`: a playtest converts every
+project there whose record does not cover it into `spritestudio/<project>/`, over what you wrote.
 
 ## 3. Show the animation
 
