@@ -111,6 +111,14 @@ SpriteStudio_Source/Ringo/Ringo.sspj   →   data/others/ssdata/Ringo/Ringo.ssab
 
 自動で同期されるのは `SpriteStudio_Source/` に置いたものだけです。ただし `data/others/ssdata/` から**コピーした**データなら **今すぐ再変換** が使え、生成元のフォルダではなく今ある場所へ書き直します。まったく別の場所で変換したデータには変換元のプロジェクトがないため、その旨を表示します。
 
+`ssconverter-cli` なら、`data/` の下のフォルダーへ直接書き出せます:
+
+```bash
+ssconverter-cli path/to/Ringo/Ringo.sspj -o mygame/data/others/ringo
+```
+
+変換に失敗すると 0 以外の終了ステータスで終わり、理由を標準エラーに出します。こうして変換するプロジェクトは、`SpriteStudio_Source/` には置きません。インポーターはそこにあるプロジェクトをすべて `data/others/ssdata/<名前>/` へ変換するので、プルダウンに両方が並びます。
+
 ### 現在の制限
 
 - **フォルダは固定です。** `SpriteStudio_Source/` と `data/others/ssdata/` は変更できません。

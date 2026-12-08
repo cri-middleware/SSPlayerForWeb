@@ -77,7 +77,13 @@ SpriteStudio で保存したら、テストプレイ中に **F5** を押しま�
 
 ### 自分で変換する場合 {#converting-it-yourself}
 
-[アセットの準備](./assets.md) のツール（ssconverter-web など）で変換した場合は、出力されたプロジェクト名のフォルダーを `spritestudio/` に置きます（`spritestudio/Ringo/Ringo.ssab`）。この場合 `ssconverter_bg.wasm` と `SpriteStudio_Source/` は要りません。
+[アセットの準備](./assets.md) のツール（ssconverter-web など）で変換した場合は、出力されたプロジェクト名のフォルダーを `spritestudio/` に置きます（`spritestudio/Ringo/Ringo.ssab`）。この場合 `ssconverter_bg.wasm` と `SpriteStudio_Source/` は要りません。`ssconverter-cli` なら、そこへ直接書き出せます:
+
+```bash
+ssconverter-cli path/to/Ringo/Ringo.sspj -o MyGame/spritestudio/Ringo
+```
+
+変換に失敗すると 0 以外の終了ステータスで終わり、理由を標準エラーに出します。こうして変換するプロジェクトは、`SpriteStudio_Source/` には置きません。プレイテストは、そこにあるプロジェクトのうち記録に当てはまらないものを `spritestudio/<プロジェクト名>/` へ変換し、書いたものを上書きします。
 
 ## 3. アニメーションを表示する {#_3-plugin-commands}
 

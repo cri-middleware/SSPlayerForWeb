@@ -167,6 +167,16 @@ still works on a pack you copied *out of* `data/others/ssdata/`, and rebuilds it
 lies rather than back where it was generated; a pack converted somewhere else entirely has no
 project here to rebuild it from, and the plugin says so.
 
+With `ssconverter-cli`, write the pack straight into a folder under `data/`:
+
+```bash
+ssconverter-cli path/to/Ringo/Ringo.sspj -o mygame/data/others/ringo
+```
+
+The run exits with a non-zero status when the project fails to convert, and says why on stderr.
+A project you convert this way does not go in `SpriteStudio_Source/` as well: the importer
+converts every project there into `data/others/ssdata/<name>/`, and the dropdown would list both.
+
 ### Current limits
 
 - **The folders are fixed.** `SpriteStudio_Source/` and `data/others/ssdata/` are not
