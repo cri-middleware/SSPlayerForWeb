@@ -11,7 +11,7 @@ description: RPG ツクール MZ 向けの ssplayer-rmmz プラグイン。イ�
 
 ## 1. インストール
 
-1. [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-rmmz&expanded=true) から `ssplayer-rmmz-plugin-<version>.zip` をダウンロードします。`ssplayer-rmmz <version>` という名前の Release を開き、**Assets** にあるファイルを取ってください（*Source code* のアーカイブではありません）。中身は `ssplayer-rpgmakermz.js`・`ssruntime_bg.wasm`・`ssconverter_bg.wasm` の 3 つです。
+1. [`ssplayer-rmmz-plugin-7.0.0-beta.1.zip`](https://github.com/cri-middleware/SSPlayerForWeb/releases/download/ssplayer-rmmz-v7.0.0-beta.1/ssplayer-rmmz-plugin-7.0.0-beta.1.zip) をダウンロードします（ほかの版は [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-rmmz&expanded=true) にあります）。中身は `ssplayer-rpgmakermz.js`・`ssruntime_bg.wasm`・`ssconverter_bg.wasm` の 3 つです。
 2. ZIP を展開し、3 つのファイルそのものを（フォルダごとではなく）プロジェクトの `js/plugins/` にコピーします。
 3. **ツール → プラグイン管理** で **ssplayer-rpgmakermz** を有効化します。設定するパラメーターはありません。
 
