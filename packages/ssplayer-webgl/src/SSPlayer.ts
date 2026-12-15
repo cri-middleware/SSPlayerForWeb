@@ -882,16 +882,16 @@ export class SSPlayer {
 
   /** @internal Advance the timeline and drain its events. Driven by the Surface. */
   public update(deltaMs: number): void {
-    // A held player is still live — the core advances `independent` effect /
-    // instance slots on the real delta while the timeline is frozen — so this
-    // gates on `isTicking` (true across a pause) and not on "advancing". It is
+    // A held player still updates: nothing in it advances, but the children a
+    // play() has just started over are put on their first frame by the update. So
+    // this gates on `isTicking` (true across a pause) and not on "advancing". It is
     // also true after track 0 runs out while another track or a fade still has
     // to run. A stopped one advances nothing at all, so it can be skipped outright.
     if (!this.internalPlayer.isTicking) return;
     // internalPlayer.update() moves the timeline only while playing and not held;
-    // otherwise it still advances `independent` slots, but passes no events and
-    // reaches no frame — so skip polling and the per-frame listeners then. Read
-    // the condition before the update, since the update can change it.
+    // otherwise it passes no events and reaches no frame — so skip polling and the
+    // per-frame listeners then. Read the condition before the update, since the
+    // update can change it.
     const advancing = !this.internalPlayer.isHeld;
     this.internalPlayer.update(deltaMs);
     if (!advancing) return;

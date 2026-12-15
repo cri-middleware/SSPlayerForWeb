@@ -35,11 +35,13 @@ $OutDir = Join-Path $RootDir "packages\ssplayer-core\wasm"
 
 Write-Host "Building WASM runtime (Windows) in $Mode mode..."
 
-# Build using PowerShell
+# Build using PowerShell. Called directly, not through `Start-Process -Wait`: that
+# waits for every descendant too, and the MSVC linker can leave its telemetry
+# process (vctip.exe) running, which hangs this script after a finished build.
 Push-Location $SdkDir
 try {
-    $process = Start-Process powershell -ArgumentList "-ExecutionPolicy", "Bypass", "-File", "scripts/release-web.ps1", $Mode -Wait -NoNewWindow -PassThru
-    if ($process.ExitCode -ne 0) {
+    & powershell -ExecutionPolicy Bypass -File scripts/release-web.ps1 $Mode
+    if ($LASTEXITCODE -ne 0) {
         throw "release-web.ps1 failed."
     }
 }

@@ -46,6 +46,11 @@ player.resume();            // resume
 player.stop();              // stop — the playhead stays where it stands (play() rewinds)
 ```
 
+Independently played Instance and Effect parts move only while the animation plays. A pause, a stop
+or the end of the last loop holds them where they are; `resume()` carries them on, and `play()`
+starts them over. With [motion blending](../customize/motion-blending.md) that is track 0's end, even
+while another track plays on.
+
 ## Frame and speed
 
 ```ts

@@ -23,7 +23,10 @@ function tickingPlayer() {
       get childrenMoved() { return state.childrenMoved; },
       update: () => { if (state.stackStopsOnUpdate) state.stackInMotion = false; },
       getFrameNo: () => state.frame,
-      getDrawFrame: () => state.frame,
+      getDrawFrame: () => Math.floor(state.frame),
+      setFrameNo: (f: number) => { state.frame = f; },
+      play: () => {},
+      subFrameEnabled: false,
       currentAnimation: 'walk',
       getRootAffine: () => null,
       setPartColorOverride: () => true,
@@ -32,6 +35,7 @@ function tickingPlayer() {
     pollEvents: vi.fn(),
     debugText: { visible: false },
     _frameListeners: { size: 0 },
+    _animStartedListeners: { emit: () => {} },
     renderer: null,
     maskEnabled: true,
     _drawnFrame: NaN,
@@ -87,12 +91,40 @@ describe('a ticking player', () => {
     expect(getFrameData).toHaveBeenCalledTimes(1);
   });
 
-  it('redraws while a child moves, paused or not', () => {
+  it('redraws while a child moves, though the drawn frame stays', () => {
     const { state, getFrameData, tick } = tickingPlayer();
     tick();
-    state.held = true;
     state.childrenMoved = true;
     tick();
+    tick();
+    expect(getFrameData).toHaveBeenCalledTimes(3);
+  });
+
+  it('draws the children a play() started over, though a pause keeps the frame', () => {
+    const { player, state, getFrameData, tick } = tickingPlayer();
+    tick();
+    player.play();
+    state.held = true;
+    tick();
+    tick();
+    expect(getFrameData).toHaveBeenCalledTimes(2);
+  });
+
+  it('draws a paused seek and a sub-frame switch that stay on the drawn frame, once each', () => {
+    const { player, state, getFrameData, tick } = tickingPlayer();
+    state.held = true;
+    tick();
+    player.frameNo = 3.5;
+    tick();
+    tick();
+    expect(getFrameData).toHaveBeenCalledTimes(2);
+    player.subFrameEnabled = true;
+    tick();
+    tick();
+    expect(getFrameData).toHaveBeenCalledTimes(3);
+    // Writing back what already holds changes nothing to draw.
+    player.frameNo = 3.5;
+    player.subFrameEnabled = true;
     tick();
     expect(getFrameData).toHaveBeenCalledTimes(3);
   });
