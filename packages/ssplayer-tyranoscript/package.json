@@ -31,8 +31,8 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "fflate": "^0.8.3",
-    "jsdom": "^31.0.1",
+    "fflate": "^0.8.4",
+    "jsdom": "^31.3.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   },
