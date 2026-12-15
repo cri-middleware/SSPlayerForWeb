@@ -101,6 +101,14 @@ describe('the time an instance child hands its own effects and instances', () =>
         expect(childPlayer.stepEffectSlots).toHaveBeenCalledWith(1.5 / 60, false);
         expect(childPlayer.stepInstanceSlots).toHaveBeenCalledWith(1.5 / 60, false);
     });
+
+    it('is 0 when the child itself is handed 0, so a held parent holds every depth', () => {
+        const { parent, childPlayer, slot } = makeParent({ transitioned: false, independent: true, childFrameNo: 0, speed: 1.5 });
+        (parent as unknown as { stepInstanceSlots(dt: number, looped: boolean): void }).stepInstanceSlots(0, false);
+        expect(slot.raw.step).toHaveBeenCalledTimes(1);
+        expect(childPlayer.stepEffectSlots).toHaveBeenCalledWith(0, false);
+        expect(childPlayer.stepInstanceSlots).toHaveBeenCalledWith(0, false);
+    });
 });
 
 describe('resetting a player\'s slots', () => {

@@ -361,7 +361,10 @@ export class SSPlayer extends Container {
     }
 
     public set subFrameEnabled(value: boolean) {
+        if (value === this.internalPlayer.subFrameEnabled) return;
         this.internalPlayer.subFrameEnabled = value;
+        // A child can stand between two frames while this player stands on one.
+        this._redrawPending = true;
     }
     
     public get speedScale(): number {
@@ -749,6 +752,10 @@ export class SSPlayer extends Container {
 
     public play(startFrame: number = -1) {
         this.internalPlayer.play(startFrame);
+        // The children start over, which changes the drawing even when the
+        // playhead lands on the frame already drawn and a pause or a stop keeps
+        // it there.
+        this._redrawPending = true;
         this._animStartedListeners.emit();
     }
 
@@ -774,7 +781,10 @@ export class SSPlayer extends Container {
     }
 
     public set frameNo(value: number) {
+        const before = this.internalPlayer.getFrameNo();
         this.internalPlayer.setFrameNo(value);
+        // The children follow the playhead, which can move within the drawn frame.
+        if (this.internalPlayer.getFrameNo() !== before) this._redrawPending = true;
     }
 
 
@@ -1535,10 +1545,9 @@ export class SSPlayer extends Container {
         // the pose, and the stack reads still afterwards.
         const stackInMotion = this.internalPlayer.isStackInMotion;
 
-        // Advance every tick. While playing this steps the timeline; while paused
-        // internalPlayer.update() still advances `independent` effect / instance
-        // slots on their own clock (see InternalPlayerBase.update), so paused
-        // particles / sub-animations keep running and are redrawn below.
+        // Update every tick, paused or not. A pause holds the timeline and the
+        // children with it, but the children a play() has just started over are
+        // put on their first frame by this update.
         const pausing = this.internalPlayer.isHeld;
         this.internalPlayer.update(deltaMs);
         if (!pausing) {

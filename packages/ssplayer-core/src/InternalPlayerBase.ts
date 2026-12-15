@@ -483,6 +483,9 @@ export abstract class InternalPlayerBase<T extends InternalPlayerBase<T>> {
 
         this.setupInstanceChildren();
         this.setupEffectChildren();
+        // A slot shows nothing until it steps, and nothing ticks the animation
+        // before play(): put the children on the frame it stands on.
+        this.stepSlots(0, false);
 
         if (!this._resourcesReady) this.catchUpResources();
         // A no-op once done; only ever does real work for a manager attached
@@ -532,7 +535,11 @@ export abstract class InternalPlayerBase<T extends InternalPlayerBase<T>> {
                 // Only the instances: the effects play the pack's own effect
                 // data, which was there from the bind, and rebuilding them would
                 // restart every effect already running.
-                if (generation === this._bindGeneration && this._animationName) this.setupInstanceChildren();
+                if (generation === this._bindGeneration && this._animationName) {
+                    this.setupInstanceChildren();
+                    // As in setAnimation: a stopped player has no tick to show them.
+                    this.stepInstanceSlots(0, false);
+                }
             })
             .catch(e => {
                 // Only for the pack still bound. A load the player has left
@@ -704,7 +711,12 @@ export abstract class InternalPlayerBase<T extends InternalPlayerBase<T>> {
         // (setupInstanceChildren) would destroy every child player, invalidating
         // any player the host took from getInstanceChild().
         this.resetSlots();
+        this._slotsUnstepped = true;
     }
+
+    // Whether play() has reset the slots and nothing has stepped them since. A
+    // reset slot shows nothing until its next step.
+    private _slotsUnstepped = false;
 
     /**
      * Put every effect and instance slot of this player, and of its instance
@@ -763,6 +775,9 @@ export abstract class InternalPlayerBase<T extends InternalPlayerBase<T>> {
     public stop() {
         this.runtimeManager.context.stop();
         this._ran = false;
+        // Nothing ticks a stopped player, so a stop straight after play() would
+        // leave every instance and effect hidden. Put them on the frame it stands on.
+        if (this._slotsUnstepped && !this._destroyed) this.stepSlots(0, false);
     }
 
     // Whether the last update() moved the runtime's clock. The runtime keeps its
@@ -818,13 +833,13 @@ export abstract class InternalPlayerBase<T extends InternalPlayerBase<T>> {
     /**
      * Updates the animation frame by the given delta time.
      *
-     * When paused, the main timeline is NOT advanced, but the effect / instance
-     * slots are still stepped with the real delta so that `independent` parts keep
-     * running on their own clock (SpriteStudio independent semantics). The
-     * runtime's `step()` ignores the delta for
-     * non-independent slots — they stay synced to the (frozen) parent frame — so
-     * passing the real delta unconditionally is safe. When nothing ticks
-     * ({@link isTicking}), nothing advances.
+     * An `independent` effect or instance advances only while this animation
+     * plays: paused, stopped or finished, its slot is handed an elapsed time of
+     * 0, which holds it where it stands. The tick the animation finishes on still
+     * reaches it. With several tracks that is track 0's end, even while another
+     * track keeps the player ticking. The slots are stepped on every tick all the
+     * same, since a synced child follows the playhead whatever moved it. When
+     * nothing ticks ({@link isTicking}), nothing advances.
      * @param deltaMs The elapsed time since the last frame in milliseconds.
      */
     public update(deltaMs: number) {
@@ -832,13 +847,15 @@ export abstract class InternalPlayerBase<T extends InternalPlayerBase<T>> {
         this._childrenMoved = false;
         this._seekLanding = -1;
         if (!this.isTicking) return;
-        const deltaSeconds = deltaMs / 1000.0;
+        // A slot advances an independent child by whatever time it is handed, so
+        // holding the child with its parent is done here. Read before the update:
+        // the tick the animation finishes on still moves the children. Asked of
+        // this player alone, never of a child, whose grandchildren would otherwise
+        // stop when it ends before its parent does.
+        const slotSeconds = this.isPlaying && !this.isPausing ? deltaMs / 1000.0 : 0;
 
         if (this.isHeld) {
-            // Paused: keep independent slots advancing; do not touch the timeline.
-            const effects = this.stepEffectSlots(deltaSeconds, false);
-            const instances = this.stepInstanceSlots(deltaSeconds, false);
-            this._childrenMoved = effects || instances;
+            this._childrenMoved = this.stepSlots(slotSeconds, false);
             return;
         }
 
@@ -849,12 +866,18 @@ export abstract class InternalPlayerBase<T extends InternalPlayerBase<T>> {
         this._ran = true;
         this._seekLanding = this._seekPending;
         this._seekPending = -1;
-        const effects = this.stepEffectSlots(deltaSeconds, ctx.just_looped());
-        const instances = this.stepInstanceSlots(deltaSeconds, ctx.just_looped());
         // A synced slot follows the playhead, which moves between the frames a
         // renderer draws whenever subFrameEnabled is off.
-        this._childrenMoved = effects || instances
+        this._childrenMoved = this.stepSlots(slotSeconds, ctx.just_looped())
             || ((this._effectChildren.size > 0 || this._instanceChildren.size > 0) && ctx.get_frame_no() !== before);
+    }
+
+    /** Step every effect and instance slot; returns whether one playing on its own clock moved. */
+    private stepSlots(deltaSeconds: number, parentLooped: boolean): boolean {
+        this._slotsUnstepped = false;
+        const effects = this.stepEffectSlots(deltaSeconds, parentLooped);
+        const instances = this.stepInstanceSlots(deltaSeconds, parentLooped);
+        return effects || instances;
     }
 
     private _childrenMoved = false;
@@ -872,7 +895,7 @@ export abstract class InternalPlayerBase<T extends InternalPlayerBase<T>> {
      * Whether the last {@link update} moved an effect or instance child — one
      * playing on its own clock, or one synced to a playhead that moved — so a
      * renderer that skips a frame it has already drawn knows that frame changed.
-     * Held players move only their independent children.
+     * A held player moves none of them.
      */
     public get childrenMoved(): boolean {
         return this._childrenMoved;
@@ -1034,8 +1057,7 @@ export abstract class InternalPlayerBase<T extends InternalPlayerBase<T>> {
     public setFrameNo(frameNo: number) {
         this.runtimeManager.context.set_frame_no(frameNo);
         this._seekPending = Math.floor(this.runtimeManager.context.get_frame_no());
-        this.stepEffectSlots(0, false);
-        this.stepInstanceSlots(0, false);
+        this.stepSlots(0, false);
     }
 
     public get subFrameEnabled(): boolean {

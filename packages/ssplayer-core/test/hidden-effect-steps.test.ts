@@ -65,7 +65,7 @@ describe.skipIf(!existsSync(RUNTIME_WASM) || !existsSync(CONVERTER_WASM) || !exi
             for (let tick = 0; tick < 150; tick++) {
                 if (hide && tick === 10) player.setPartVisibilityOverride(0, true, true);
                 if (hide && tick === 50) player.clearPartVisibilityOverride(0);
-                if (tick === 70) player.pause(); // independent effects keep their own clock
+                if (tick === 70) player.pause(); // holds the independent effects too
                 if (tick === 85) player.resume();
                 if (tick === 100) {
                     player.setFrameNo(5);
@@ -74,7 +74,7 @@ describe.skipIf(!existsSync(RUNTIME_WASM) || !existsSync(CONVERTER_WASM) || !exi
                 step.mockClear();
                 const pausing = player.isPausing;
                 player.update(deltaMs);
-                stepReference(deltaMs / 1000, pausing ? false : ctx.just_looped());
+                stepReference(pausing ? 0 : deltaMs / 1000, pausing ? false : ctx.just_looped());
 
                 // Every slot steps every tick, drawn or not.
                 const own = step.mock.contexts.filter(s => !references.has(s as SSRuntimeEffectSlot));
