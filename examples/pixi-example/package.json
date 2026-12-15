@@ -23,10 +23,10 @@
     "pixi.js": "^8.23.0"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "terser": "^5.51.4",
     "typescript": "^7.0.2",
-    "vite": "^8.4.1",
+    "vite": "^8.4.3",
     "vite-plugin-compression": "^0.5.1"
   }
 }

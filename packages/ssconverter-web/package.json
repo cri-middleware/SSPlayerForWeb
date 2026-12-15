@@ -14,10 +14,10 @@
   },
   "devDependencies": {
     "typescript": "^7.0.2",
-    "vite": "^8.4.1"
+    "vite": "^8.4.3"
   },
   "dependencies": {
     "@spritestudio/ssconverter-core": "workspace:*",
-    "fflate": "^0.8.3"
+    "fflate": "^0.8.4"
   }
 }
