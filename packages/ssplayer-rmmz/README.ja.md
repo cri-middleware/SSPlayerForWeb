@@ -15,7 +15,7 @@
 
 RPG ツクール MZ と、**SpriteStudio 7.6 以上**で作成したプロジェクトを用意してください。
 
-1. **導入**: [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-rmmz&expanded=true) から `ssplayer-rmmz-plugin-<version>.zip` をダウンロードします。`ssplayer-rmmz <version>` という名前の Release を開き、**Assets** にあるファイルを取ってください（*Source code* のアーカイブではありません）。中の 3 ファイル（`ssplayer-rpgmakermz.js`・`ssruntime_bg.wasm`・`ssconverter_bg.wasm`）をゲームの `js/plugins/` にフラットに展開し、**ツール → プラグイン管理**で **ssplayer-rpgmakermz** を ON にします。
+1. **導入**: [`ssplayer-rmmz-plugin-7.0.0-beta.1.zip`](https://github.com/cri-middleware/SSPlayerForWeb/releases/download/ssplayer-rmmz-v7.0.0-beta.1/ssplayer-rmmz-plugin-7.0.0-beta.1.zip) をダウンロードします（ほかの版は [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-rmmz&expanded=true) にあります）。中の 3 ファイル（`ssplayer-rpgmakermz.js`・`ssruntime_bg.wasm`・`ssconverter_bg.wasm`）をゲームの `js/plugins/` にフラットに展開し、**ツール → プラグイン管理**で **ssplayer-rpgmakermz** を ON にします。
 2. **変換**: ゲームの直下に `SpriteStudio_Source/` フォルダを作り、SpriteStudio のプロジェクトを `.sspj` だけでなくフォルダごとコピーして、テストプレイを開始します。タイトルが出る前にプロジェクトが `spritestudio/<プロジェクト名>/` へ変換されます。`.ssab` はアニメーションファイル（`.ssae`）1 つにつき 1 つです。
 
    ```

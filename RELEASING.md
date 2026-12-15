@@ -91,7 +91,7 @@ RUN=$(gh workflow run release.yml --ref main -f versions="${VERSIONS:?}" -f publ
 gh run watch "${RUN:?}" --exit-status
 ```
 
-The run writes the versions, dates their changelog sections, repoints every exact-version `@spritestudio/<package>@<version>` in the READMEs, the docs site and the samples to that package's version after this run (`scripts/sync-doc-versions.mjs`; nothing to edit by hand), and commits; then it builds and checks everything with `scripts/build-release.sh`, and only after that pushes the commit, gives every package it releases a `<package>-v<version>` tag, drafts its Release, and stages each public package on npm, where it waits for step 6. A failure before the push leaves `main` untouched, and so does a `main` that moved during the run, which rejects the push. Then see what it made:
+The run writes the versions, dates their changelog sections, repoints every exact-version `@spritestudio/<package>@<version>` and every link to a plugin's file on its Release, in the READMEs, the docs site and the samples, to that package's version after this run (`scripts/sync-doc-versions.mjs`; nothing to edit by hand), and commits; then it builds and checks everything with `scripts/build-release.sh`, and only after that pushes the commit, gives every package it releases a `<package>-v<version>` tag, drafts its Release, and stages each public package on npm, where it waits for step 6. A failure before the push leaves `main` untouched, and so does a `main` that moved during the run, which rejects the push. Then see what it made:
 
 ```bash
 git fetch origin --tags
@@ -341,7 +341,7 @@ RUN=$(gh workflow run release.yml --ref main -f versions="${VERSIONS:?}" -f publ
 gh run watch "${RUN:?}" --exit-status
 ```
 
-run はバージョンを書き込み、changelog の節に日付を入れ、パッケージの README と `examples/cdn` にあるバージョン固定のスニペットを追従させてコミットします。続けて `scripts/build-release.sh` ですべてをビルドして検査し、そのあとで初めてコミットを push し、リリースする各パッケージに `<package>-v<version>` のタグを打ち、Release の下書きを作り、公開パッケージを npm に stage します。stage したものは手順 6 を待ちます。push より前に失敗すれば `main` は変わりません。run の途中で `main` が進んでいた場合も、push が拒否されるので同じです。終わったら、できたものを確かめます。
+run はバージョンを書き込み、changelog の節に日付を入れ、README・docs サイト・サンプルにあるバージョン固定の `@spritestudio/<package>@<version>` と、Release にあるプラグインのファイルへの直リンクを、この run の後のバージョンに書き換えてコミットします（`scripts/sync-doc-versions.mjs`。手で直すものはありません）。続けて `scripts/build-release.sh` ですべてをビルドして検査し、そのあとで初めてコミットを push し、リリースする各パッケージに `<package>-v<version>` のタグを打ち、Release の下書きを作り、公開パッケージを npm に stage します。stage したものは手順 6 を待ちます。push より前に失敗すれば `main` は変わりません。run の途中で `main` が進んでいた場合も、push が拒否されるので同じです。終わったら、できたものを確かめます。
 
 ```bash
 git fetch origin --tags

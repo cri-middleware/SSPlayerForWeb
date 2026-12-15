@@ -19,10 +19,9 @@ the [RPG Maker MZ guide](https://cri-middleware.github.io/SSPlayerForWeb/usage/r
 
 You need RPG Maker MZ, and a project made in **SpriteStudio 7.6 or later**.
 
-1. **Install**: Download `ssplayer-rmmz-plugin-<version>.zip` from
-   [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-rmmz&expanded=true):
-   open the Release named `ssplayer-rmmz <version>` and take the file under
-   **Assets**, not the *Source code* archives. Extract its three files —
+1. **Install**: Download
+   [`ssplayer-rmmz-plugin-7.0.0-beta.1.zip`](https://github.com/cri-middleware/SSPlayerForWeb/releases/download/ssplayer-rmmz-v7.0.0-beta.1/ssplayer-rmmz-plugin-7.0.0-beta.1.zip);
+   other versions are on [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-rmmz&expanded=true). Extract its three files —
    `ssplayer-rpgmakermz.js`, `ssruntime_bg.wasm` and `ssconverter_bg.wasm` — themselves, not a
    folder around them, into your game's `js/plugins/`, and turn **ssplayer-rpgmakermz** ON in **Tools → Plugin Manager**.
 2. **Convert**: Make a `SpriteStudio_Source/` folder at your game's root, copy your

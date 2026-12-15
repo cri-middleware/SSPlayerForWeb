@@ -12,9 +12,13 @@
 // covers .mjs too, so a sample pin in these comments would rewrite itself every
 // release and show up as spurious churn in the release commit.)
 //
-// This rewrites every `@spritestudio/<workspace-package>@<semver>` to that
-// package's current version. Run it right after scripts/set-versions.mjs, before
-// the release commit, so the docs ship correct in the same commit as the bump.
+// This rewrites two things to the package's current version: every
+// `@spritestudio/<workspace-package>@<semver>`, and every link to a file on one
+// of this repository's Releases, which is how the READMEs and the docs hand out
+// the plugins. Such a link names the version in its tag, and may name it in the
+// file and in the link's text as well; all of them move together. Run it right
+// after scripts/set-versions.mjs, before the release commit, so the docs ship
+// correct in the same commit as the bump.
 //
 //   node scripts/sync-doc-versions.mjs            rewrite in place
 //   node scripts/sync-doc-versions.mjs --check    report only, exit 1 if stale
@@ -31,13 +35,16 @@ const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const checkOnly = process.argv.includes('--check');
 
 // --- 1. name -> current version, from the workspace packages ----------------
+// A Release's tag starts with the directory under packages/, not the npm name.
 const versions = new Map();
+const versionsByDir = new Map();
 const pkgsDir = join(repoRoot, 'packages');
 for (const entry of readdirSync(pkgsDir, { withFileTypes: true })) {
   if (!entry.isDirectory()) continue;
   const manifest = join(pkgsDir, entry.name, 'package.json');
   if (!existsSync(manifest)) continue;
   const pkg = JSON.parse(readFileSync(manifest, 'utf8'));
+  versionsByDir.set(entry.name, pkg.version);
   if (pkg.name?.startsWith('@spritestudio/')) versions.set(pkg.name, pkg.version);
 }
 
@@ -63,6 +70,13 @@ const tracked = execFileSync('git', ['ls-files'], { cwd: repoRoot, encoding: 'ut
 // `@scope/name@1.2.3-beta.4` — a literal semver only, so `@beta` is left alone.
 const PIN = /(@spritestudio\/[a-z0-9-]+)@(\d+\.\d+\.\d+(?:-[0-9a-z.-]+)?)/gi;
 
+// `[text](https://github.com/…/releases/download/<dir>-v<version>/<file>)`, or
+// the bare URL. The prerelease part is spelled narrowly so that it stops before
+// the file's extension.
+const VERSION = /\d+\.\d+\.\d+(?:-[a-z]+\.\d+)?/g;
+const DOWNLOAD =
+  /(?:\[[^\]]*\]\()?https:\/\/github\.com\/cri-middleware\/SSPlayerForWeb\/releases\/download\/([a-z0-9-]+)-v\d[^\s/]*\/[^\s)"'<>]+/g;
+
 // --- 3. rewrite -------------------------------------------------------------
 const stale = [];
 const unknown = new Set();
@@ -71,10 +85,9 @@ let filesChanged = 0;
 for (const file of tracked) {
   const abs = join(repoRoot, file);
   const before = readFileSync(abs, 'utf8');
-  if (!before.includes('@spritestudio/')) continue;
 
   let hits = 0;
-  const after = before.replace(PIN, (match, name, found) => {
+  const pinned = before.replace(PIN, (match, name, found) => {
     const current = versions.get(name);
     if (!current) {
       unknown.add(name);
@@ -84,6 +97,18 @@ for (const file of tracked) {
     hits++;
     stale.push({ file, name, found, current });
     return `${name}@${current}`;
+  });
+  const after = pinned.replace(DOWNLOAD, (link, dir) => {
+    const current = versionsByDir.get(dir);
+    if (!current) {
+      unknown.add(dir);
+      return link;
+    }
+    const found = link.match(VERSION)?.find((v) => v !== current);
+    if (!found) return link;
+    hits++;
+    stale.push({ file, name: dir, found, current });
+    return link.replace(VERSION, current);
   });
 
   if (hits > 0) {
