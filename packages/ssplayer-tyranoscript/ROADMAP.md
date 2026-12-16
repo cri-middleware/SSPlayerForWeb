@@ -9,6 +9,7 @@ This file lists unfinished work that is specific to the TyranoScript plugin; wor
 ## Backlog
 
 - [ ] **Signal parameters and user data in the scenario** — `[ss_wait_signal var=]` stores the command ID only, while `SSSignalEvent.params` and `onUserData` already deliver the rest from `ssplayer-webgl`; what is missing is the tags. Waits for a request (`ssplayer-rmmz` passes less).
+- [ ] **Keep TyranoScript characters through `[backlay]` + `[trans layer=]`** — The engine replaces the layer element, which releases the players on it. Carry them over to the new layer. Until then, `[ss_new]` after the transition builds them again. Waits for a request.
 
 ## Deliberate non-goals
 

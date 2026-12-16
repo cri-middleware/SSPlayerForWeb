@@ -68,8 +68,8 @@ No bundler? Both load straight from a CDN — see
   back to WebGL where the browser has no WebGPU.
 - The browser must support **WebAssembly SIMD**: Chrome / Edge 91+, Firefox 89+, Safari 16.4+ (see
   [Limitations & Scope](../limitations.md#browser-requirements)).
-- The packages declare **Node.js 24 or later** for the tools that install and bundle them; an older
-  Node gets a warning from the package manager.
+- The packages declare **Node.js 24 or later** for the tools that install and bundle them; on an older
+  Node, npm warns and Yarn 1 refuses the install.
 - Projects must be authored in **SpriteStudio 7.6 or later**.
 - Playback needs a **`.ssab` (runtime binary)**. See [Preparing assets](../usage/assets.md)
   for how to convert a SpriteStudio `.sspj`.
