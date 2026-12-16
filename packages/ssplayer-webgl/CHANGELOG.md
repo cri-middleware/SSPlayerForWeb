@@ -6,6 +6,21 @@ All notable changes to `@spritestudio/ssplayer-webgl` are documented here. The f
 
 ## [Unreleased]
 
+### Changed
+- **Independently played instances and effects stop when the animation does.** They hold while the
+  player is paused or stopped, and once track 0 has finished, even if another track plays on.
+  `resume()` carries them on, and `play()` starts them over. Before, they ran on through a pause.
+
+### Fixed
+- **Adding and removing animations no longer blanks one that stays.** A `standalone` `<ss-player>`
+  taken out of the page, or a destroyed `SSOverlay`, kept its WebGL context. After enough of them
+  the browser dropped the oldest context, which could still be on screen. Both now release it.
+- **Instances and effects show before playback starts.** They were missing from a `<ss-player>`
+  without `autoplay`, after `setAnimation()` without `play()`, and after a `stop()` straight after
+  `play()`.
+- **A pack plays its own sounds.** After another pack was loaded, a sound name both packs use went on
+  playing the first pack's file.
+
 ## [7.0.0-beta.2] - 2026-12-02
 
 ### Changed
