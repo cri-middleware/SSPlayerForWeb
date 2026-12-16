@@ -17,6 +17,7 @@ export default defineConfig({
   entry: ['src/index.ts', 'src/audio.ts'],
   format: 'esm',
   dts: true,
+  copy: 'wasm/*.wasm',
   alias: {
     flatbuffers: 'flatbuffers/mjs/flatbuffers.js',
   },
