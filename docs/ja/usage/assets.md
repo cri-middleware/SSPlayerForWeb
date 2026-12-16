@@ -31,7 +31,7 @@ RPG ツクール MZ とティラノビルダーでは、このページの作業
 |---|---|---|
 | [`ssconverter-web`](#ssconverter-web-browser-tool) | 手元で数個を手軽に変換 | ブラウザで開く（[/ssconverter/](https://cri-middleware.github.io/SSPlayerForWeb/ssconverter/)） |
 | [SSConverter GUI](#ssconvertergui-desktop-gui-tool) | GUI で手軽に変換したい | [Releases](https://github.com/cri-middleware/SSConverterGUI/releases) からバイナリ取得 |
-| [`ssconverter-cli`](#ssconverter-cli-cli-ci-for-developers) | CI / バッチ / 再現性 | [SDK Releases](https://github.com/cri-middleware/SpriteStudio-SDK/releases) からバイナリ取得 |
+| [`ssconverter-cli`](#ssconverter-cli-cli-ci-for-developers) | CI / バッチ / 再現性 | [CLI の README の表](https://github.com/cri-middleware/SpriteStudio-SDK/blob/HEAD/cli/README.ja.md#ビルド済みバイナリ推奨)からバイナリ取得 |
 | [`@spritestudio/ssconverter-core`](#ssconverter-core-library-embedding-in-your-own-app) | 変換を自作アプリ/サービスに組み込む | `npm i @spritestudio/ssconverter-core` |
 
 
@@ -78,7 +78,7 @@ SpriteStudio-SDK が配布する**ネイティブのビルド時 CLI**です（`
 ### 入手
 
 Windows / macOS / Linux 版を
-**[SpriteStudio-SDK の Releases](https://github.com/cri-middleware/SpriteStudio-SDK/releases)**
+**[`ssconverter-cli` の README にある表](https://github.com/cri-middleware/SpriteStudio-SDK/blob/HEAD/cli/README.ja.md#ビルド済みバイナリ推奨)**
 からダウンロードします。ビルド環境は不要です。
 
 ### Single モード（単一プロジェクト）
