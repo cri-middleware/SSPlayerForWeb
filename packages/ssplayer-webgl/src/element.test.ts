@@ -33,10 +33,14 @@ class FakePlayer {
 }
 
 let player: FakePlayer;
+let surfaces: Array<{ canvas: HTMLCanvasElement; loseContext: ReturnType<typeof vi.fn> }>;
 
 vi.mock('./SSSurface.js', () => ({
   SSSurface: class {
     static initialize = (wasm?: string) => initialize(wasm);
+    loseContext = vi.fn();
+    gl = { isContextLost: () => false, getExtension: () => ({ loseContext: this.loseContext }) };
+    constructor(public canvas: HTMLCanvasElement) { surfaces.push(this); }
     resize = vi.fn();
     destroy = vi.fn();
     createPlayer = () => player;
@@ -81,6 +85,7 @@ describe('<ss-player>', () => {
 
   beforeEach(() => {
     player = new FakePlayer();
+    surfaces = [];
     initialize.mockReset().mockResolvedValue(undefined);
     consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
     fetchSpy = vi.fn();
@@ -249,6 +254,34 @@ describe('<ss-player>', () => {
     expect(el.player).toBe(player);
     expect(player.load).toHaveBeenCalledTimes(2);
     expect(el.shadowRoot!.querySelectorAll('style')).toHaveLength(1);
+    expect(errors).toEqual([]);
+  });
+
+  it('gives its context back when a standalone element leaves the page, and comes back on a fresh canvas', async () => {
+    const { el } = await mount({ src: 'chara.ssab', standalone: '' });
+    const canvases = () => [...el.shadowRoot!.querySelectorAll('canvas')];
+    expect(canvases()).toEqual([surfaces[0].canvas]);
+
+    el.remove();
+    expect(surfaces[0].loseContext).toHaveBeenCalledTimes(1);
+    expect(canvases()).toEqual([]);
+
+    document.body.append(el);
+    await settle();
+    expect(surfaces).toHaveLength(2);
+    expect(surfaces[1].canvas).not.toBe(surfaces[0].canvas);
+    expect(canvases()).toEqual([surfaces[1].canvas]);
+    expect(surfaces[1].loseContext).not.toHaveBeenCalled();
+  });
+
+  it('takes `standalone` as it stands when it is put back', async () => {
+    const { el, errors } = await mount({ src: 'chara.ssab' });
+    el.remove();
+    el.setAttribute('standalone', '');
+    document.body.append(el);
+    await settle();
+    expect(surfaces).toHaveLength(1);
+    expect(el.shadowRoot!.querySelector('canvas')).toBe(surfaces[0].canvas);
     expect(errors).toEqual([]);
   });
 

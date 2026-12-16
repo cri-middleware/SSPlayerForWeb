@@ -1,5 +1,6 @@
 import { SSSurface, type SSSurfaceOptions } from './SSSurface.js';
 import type { SSPlayer, SSPlayerOptions } from './SSPlayer.js';
+import { loseContext } from './loseContext.js';
 
 export interface SSOverlayOptions extends Omit<SSSurfaceOptions, 'autoStart' | 'flipY'> {
   /** Stacking order of the overlay canvas. Default 0 — behind positioned UI. */
@@ -261,6 +262,7 @@ export class SSOverlay {
     this.io?.disconnect();
     this.entries.clear();
     this.surface.destroy();
+    loseContext(this.surface.gl);
     this.canvas.remove();
     SSOverlay.instances.delete(this.id);
   }
