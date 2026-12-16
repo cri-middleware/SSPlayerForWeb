@@ -65,11 +65,15 @@ instance / effect child slots) and the textures that player owns. On PixiJS it a
 player's GPU objects.
 
 On WebGL the surface owns the renderer's GPU objects and the context, and they outlive its players,
-so destroying one never blanks the others. When the canvas goes away, destroy the surface: it stops
-its draw loop and frees those, and destroys every player still on it.
+so destroying one never blanks the others. When you are done with the surface, destroy it: it stops
+its draw loop, frees the GPU objects, and destroys every player still on it. The context stays with
+your canvas, so you can build a new surface on the same one. If you are throwing the canvas away,
+release the context as well; otherwise a page that keeps making canvases reaches the browser's limit
+and blanks the oldest. `<ss-player>` and `SSOverlay` do this for the canvas they make.
 
 ```ts
 surface.destroy();
+surface.gl.getExtension('WEBGL_lose_context')?.loseContext(); // only if the canvas goes too
 ```
 
 ::: warning PixiJS: shared textures are deliberately not unloaded

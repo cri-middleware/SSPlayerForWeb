@@ -2,11 +2,6 @@
 
 This file lists unfinished work only. Technical constraints live in [Limitations & Scope](https://cri-middleware.github.io/SSPlayerForWeb/limitations); work in the underlying Rust / WebAssembly engine lives in the [SDK ROADMAP](https://github.com/cri-middleware/SpriteStudio-SDK/blob/HEAD/ROADMAP.md).
 
-## Before 7.0.0
-
-- [ ] **Release the GL context with a `standalone` element or an overlay** — `SSSurface.destroy()` keeps the context, so a page that keeps mounting and unmounting `standalone` elements or `SSOverlay`s runs into the browser's context limit and loses the oldest one, which may still be on screen. Lose it in `<ss-player>` and `SSOverlay`, which own their canvas, and give a reconnect a fresh one. Not in `SSSurface.destroy()`: building a new surface on the same canvas works today.
-- [ ] **Forget a pack's sounds with the pack** — `SSWebAudioManager` keeps decoded sounds by name, so a player that loads another pack plays the last pack's file for any sound of the same name. Decode again when `preload` brings a name with another path or other embedded bytes. Not by releasing on a bind: players can share one manager.
-
 ## Playback & rendering
 
 - [ ] **Confirm the five approximated blend modes** — `Mulalpha` and `Mul2` draw as Mul, `Screen2` as Screen, and `Div2` and `Overlay2` as Mix, in `ssplayer-webgl` and `ssplayer-pixi` alike (one table, `ssBlendMode` in `ssplayer-core`) and as in SpriteStudio Player for wgpu. The approximation is listed in [Shaders and blend modes](https://cri-middleware.github.io/SSPlayerForWeb/customize/shaders); none of the five has been checked against a reference render.

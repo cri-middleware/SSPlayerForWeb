@@ -1,5 +1,6 @@
 import { SSSurface, type SSSurfaceOptions } from './SSSurface.js';
 import { SSOverlay } from './SSOverlay.js';
+import { loseContext } from './loseContext.js';
 import type { SSPlayer } from './SSPlayer.js';
 import type { SSAlign, SSFit, SSPlacementBox } from '@spritestudio/ssplayer-core';
 
@@ -175,17 +176,20 @@ export class SSPlayerElement extends HTMLElement {
     for (const off of this._unsubscribe) off();
     this._unsubscribe = [];
     // destroy() stops the ticker and frees GL resources + wasm handles (including
-    // every player on the surface, which here is just ours). The canvas (and its GL
-    // context) is kept so a re-connect can reuse it; a fresh surface is built on
-    // reconnect. Playback state is not preserved across a disconnect.
+    // every player on the surface, which here is just ours). The canvas goes too, so
+    // its GL context is given back at once; a re-connect builds a fresh canvas and
+    // surface. Playback state is not preserved across a disconnect.
     // Overlay mode: drop just our player. The overlay is shared with every other
     // element on the page, so destroying it here would blank all of them.
     if (this._overlay && this._player) {
       this._overlay.detach(this._player);
       this._player.destroy();
-    } else {
-      this._surface?.destroy();
+    } else if (this._surface) {
+      this._surface.destroy();
+      loseContext(this._surface.gl);
     }
+    this._canvas?.remove();
+    this._canvas = null;
     this._overlay = null;
     this._surface = null;
     this._player = null;
@@ -287,12 +291,6 @@ export class SSPlayerElement extends HTMLElement {
     this._sizer = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     this._sizer.setAttribute('aria-hidden', 'true');
     root.append(this._sizer);
-    // In overlay mode the element owns no canvas at all — it is just a box whose
-    // rect the overlay reads. That is the whole reason the context count stops
-    // scaling with the number of elements.
-    if (this.isOverlay) return;
-    this._canvas = document.createElement('canvas');
-    root.append(this._canvas);
   }
 
   private createPlayer(): void {
@@ -308,13 +306,18 @@ export class SSPlayerElement extends HTMLElement {
       backgroundColor: this.colorAttr('background'),
     };
     if (this.isOverlay) {
+      // In overlay mode the element owns no canvas at all — it is just a box whose
+      // rect the overlay reads. That is the whole reason the context count stops
+      // scaling with the number of elements.
       // Every element lands on the same overlay unless it names another with
       // `overlay`. Each extra overlay is another GL context, so that attribute
       // exists for scroll containers, not for taste.
       this._overlay = SSOverlay.getOrCreate(this.getAttribute('overlay') ?? undefined);
       this._player = this._overlay.createPlayer(this);
     } else {
-      this._surface = new SSSurface(this._canvas!, options);
+      this._canvas = document.createElement('canvas');
+      this.shadowRoot!.append(this._canvas);
+      this._surface = new SSSurface(this._canvas, options);
       this._player = this._surface.createPlayer();
     }
     const speed = this.numAttr('speed-scale');

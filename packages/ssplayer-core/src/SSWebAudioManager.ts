@@ -36,6 +36,13 @@ export interface AudioBindablePlayer {
     isSeekLanding?(frameNo: number): boolean;
 }
 
+/** Tells one embedded sound from another without keeping its bytes (FNV-1a). */
+function digest(bytes: Uint8Array): string {
+    let hash = 0x811c9dc5;
+    for (let i = 0; i < bytes.length; i++) hash = Math.imul(hash ^ bytes[i], 0x01000193);
+    return `embedded:${bytes.length}:${hash}`;
+}
+
 /**
  * Optional Web Audio API adapter implementing {@link IAudioManager}.
  *
@@ -64,6 +71,9 @@ export class SSWebAudioManager implements IAudioManager {
     private buffers: Map<string, AudioBuffer> = new Map();
     private activeSources: Set<AudioBufferSourceNode> = new Set();
     private soundPaths: Map<string, string> = new Map();
+    // What each name was last preloaded from, so another pack's sound of the same
+    // name is not taken for the one in memory.
+    private soundSources: Map<string, string> = new Map();
     // Encoded sounds an embedded `.ssab` carried, until they are decoded.
     private soundBytes: Map<string, Uint8Array> = new Map();
 
@@ -106,6 +116,12 @@ export class SSWebAudioManager implements IAudioManager {
     public async preload(sounds: SoundAsset[]): Promise<void> {
         // Build the lookup map
         for (const asset of sounds) {
+            const source = asset.bytes ? digest(asset.bytes) : asset.path;
+            if (this.soundSources.get(asset.name) !== source) {
+                this.soundSources.set(asset.name, source);
+                this.buffers.delete(asset.name);
+                this.soundBytes.delete(asset.name);
+            }
             this.soundPaths.set(asset.name, asset.path);
             if (asset.bytes && !this.buffers.has(asset.name)) this.soundBytes.set(asset.name, asset.bytes);
         }
@@ -119,6 +135,9 @@ export class SSWebAudioManager implements IAudioManager {
     private async loadSound(soundName: string): Promise<void> {
         if (this.buffers.has(soundName)) return;
 
+        // Another pack can bring the same name while this one loads; its sound stands.
+        const source = this.soundSources.get(soundName);
+        const isCurrent = (): boolean => this.soundSources.get(soundName) === source;
         try {
             const bytes = this.soundBytes.get(soundName);
             let arrayBuffer: ArrayBuffer;
@@ -132,12 +151,12 @@ export class SSWebAudioManager implements IAudioManager {
                 arrayBuffer = await response.arrayBuffer();
             }
             const audioBuffer = await this.ctx.decodeAudioData(arrayBuffer);
-            this.buffers.set(soundName, audioBuffer);
+            if (isCurrent()) this.buffers.set(soundName, audioBuffer);
         } catch (e) {
             console.error(`[SSWebAudioManager] Failed to load sound: ${soundName}`, e);
         } finally {
             // After the decode: a key the playhead crosses during it asks for the sound again.
-            this.soundBytes.delete(soundName);
+            if (isCurrent()) this.soundBytes.delete(soundName);
         }
     }
 

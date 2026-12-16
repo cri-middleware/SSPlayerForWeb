@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+const lost = vi.hoisted(() => vi.fn());
+
 vi.mock('./SSSurface.js', () => ({
   SSSurface: class {
+    gl = { isContextLost: () => false, getExtension: () => ({ loseContext: lost }) };
     resize = vi.fn();
     draw = vi.fn();
     destroy = vi.fn();
@@ -44,5 +47,15 @@ describe('SSOverlay', () => {
     const overlay = SSOverlay.getOrCreate('shared-overlay');
     expect(overlay.surface.sharedOverlay).toBe(true);
     overlay.destroy();
+  });
+
+  it('gives its context back when destroyed', () => {
+    vi.stubGlobal('requestAnimationFrame', () => 1);
+    vi.stubGlobal('cancelAnimationFrame', () => {});
+    const overlay = SSOverlay.getOrCreate('context');
+    lost.mockClear();
+    overlay.destroy();
+    expect(lost).toHaveBeenCalledTimes(1);
+    expect(overlay.canvas.isConnected).toBe(false);
   });
 });

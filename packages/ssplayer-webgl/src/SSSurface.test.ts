@@ -146,6 +146,14 @@ describe('SSSurface', () => {
     expect(canvas.height).toBe(1);
   });
 
+  it('leaves the context of the canvas it was given alive, for a new surface on the same canvas', () => {
+    const canvas = makeCanvas();
+    const gl = canvas.getContext('webgl') as WebGLRenderingContext;
+    gl.getExtension = vi.fn();
+    new SSSurface(canvas).destroy();
+    expect(gl.getExtension).not.toHaveBeenCalledWith('WEBGL_lose_context');
+  });
+
   describe('players', () => {
     it('registers a player on construction and drops it on destroy', () => {
       const surface = new SSSurface(makeCanvas());
