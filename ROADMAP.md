@@ -19,6 +19,10 @@ This file lists unfinished work only. Technical constraints live in [Limitations
 - [ ] **`Text` parts** — The Brain emits a geometry-less `Text` batch per text part and leaves glyphs to the Player, so a UI label authored in SpriteStudio draws nothing here. Draw it, and allow substituting the string at runtime — a UI label that cannot be localized is not a UI label.
 - [ ] **Draw `Nines` parts** — The runtime builds the 9-slice grid into its `get_nines_*` buffers, but no renderer reads them, so a Nines part draws as nothing (see [Limitations & Scope](https://cri-middleware.github.io/SSPlayerForWeb/limitations)).
 
+## Renderer packages
+
+- [ ] **Phaser (`ssplayer-phaser`)** — A renderer package for the HTML5 2D game-framework audience, published on npm beside `ssplayer-pixi`. The likely route is the one `ssplayer-rmmz` takes: `SSWebGLRenderer` from `ssplayer-webgl` draws in the host's GL context, wrapped in the engine's own display object. Settle first, with a prototype, whether one package can serve both Phaser 3 and Phaser 4.
+
 ## Distribution & verification
 
 - [ ] **A Google Ads HTML5 bundle through review** — `examples/html5-ad` builds a ZIP that passes Google's HTML5 Validator, but none has been submitted, so ad review, and whether the serving frame's Content-Security-Policy lets WebAssembly compile, are unconfirmed. Blocked on: a Google Ads account allowed to upload HTML5.
@@ -35,7 +39,6 @@ This file lists unfinished work only. Technical constraints live in [Limitations
 Candidate renderer packages that consume the engine-agnostic `@spritestudio/ssplayer-core` and adapt its `DrawBatch` output to a target scene graph, with no change to the core or the `<ss-player>` element. They are demand-driven: none is scheduled, and each is picked up when a concrete project calls for it. Every ecosystem below already has an established skeletal-animation solution, so the leverage is in keeping the `DrawBatch` adapter path documented and stable, not in shipping backends ahead of demand.
 
 - [ ] **Three.js (`ssplayer-three`)** — Render `DrawBatch` output as textured meshes within a Three.js scene. Unlocks 3D / WebXR contexts (billboards, in-scene UI) and reaches the largest WebGL/WebGPU library audience.
-- [ ] **Phaser (`ssplayer-phaser`)** — Adapt `DrawBatch` output to Phaser GameObjects for the HTML5 2D game-framework audience. Low likelihood, since Phaser already has a first-class skeletal-animation integration and this would mainly serve existing SpriteStudio users, though the Mesh2D / Stencil rendering APIs Phaser 4.2 added lower the cost.
 - [ ] **Cocos Creator (`ssplayer-cocos`)** — Adapt `DrawBatch` output to a Cocos Creator component for the Asian mobile / mini-game market (WeChat, Douyin). Low likelihood: Cocos Creator already ships built-in skeletal-animation components, so this would mainly serve existing SpriteStudio users.
 
 ## Deliberate non-goals
