@@ -42,7 +42,7 @@ if you want effects. The downloaded project feeds any of the tools below as-is.
 |---|---|---|
 | [`ssconverter-web`](#ssconverter-web-browser-tool) | Converting a few projects by hand | Open it in your browser at [/ssconverter/](https://cri-middleware.github.io/SSPlayerForWeb/ssconverter/) |
 | [SSConverter GUI](#ssconvertergui-desktop-gui-tool) | A simple desktop GUI | Download a binary from [Releases](https://github.com/cri-middleware/SSConverterGUI/releases) |
-| [`ssconverter-cli`](#ssconverter-cli-cli-ci-for-developers) | CI / batch / reproducibility | Download a binary from [SDK Releases](https://github.com/cri-middleware/SpriteStudio-SDK/releases) |
+| [`ssconverter-cli`](#ssconverter-cli-cli-ci-for-developers) | CI / batch / reproducibility | Download a binary from the [table in its README](https://github.com/cri-middleware/SpriteStudio-SDK/blob/HEAD/cli/README.md#prebuilt-binaries-recommended) |
 | [`@spritestudio/ssconverter-core`](#ssconverter-core-library-embedding-in-your-own-app) | Embedding conversion in your own app/service | `npm i @spritestudio/ssconverter-core` |
 
 
@@ -97,7 +97,7 @@ It fits CI, batch conversion, and cases that need reproducibility.
 ### Getting it
 
 Download the Windows / macOS / Linux build from the
-**[SpriteStudio-SDK Releases](https://github.com/cri-middleware/SpriteStudio-SDK/releases)**.
+**[table in the `ssconverter-cli` README](https://github.com/cri-middleware/SpriteStudio-SDK/blob/HEAD/cli/README.md#prebuilt-binaries-recommended)**.
 No build environment required.
 
 ### Single mode (one project)
