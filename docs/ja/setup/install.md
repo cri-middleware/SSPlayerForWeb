@@ -59,7 +59,7 @@ npm install @spritestudio/ssplayer-pixi-ui @pixi/ui pixi.js
 
 - ブラウザが **WebGL** に対応していること（`ssplayer-webgl` は WebGL 1 / 2、`ssplayer-pixi` は WebGL 2 が必要）。`ssplayer-pixi` は WebGPU でも動きます。PixiJS v8 は既定で WebGL を使うので、WebGPU を使うには `app.init()` に `preference: 'webgpu'` を渡します。WebGPU が無いブラウザでは WebGL にフォールバックします。
 - ブラウザが **WebAssembly SIMD** に対応していること。Chrome / Edge 91 以降、Firefox 89 以降、Safari 16.4 以降が対応しています（[制約と適用範囲](../limitations.md#ブラウザ要件) を参照）。
-- パッケージは、インストールやバンドルに使うツールの動作環境として **Node.js 24 以降** を宣言しています。古い Node ではパッケージマネージャーが警告を出します。
+- パッケージは、インストールやバンドルに使うツールの動作環境として **Node.js 24 以降** を宣言しています。古い Node では、npm は警告を出し、Yarn 1 はインストールを中止します。
 - プロジェクトは **SpriteStudio 7.6 以上**で作成されていること。
 - 再生には **`.ssab`（ランタイムバイナリ）** が必要です。SpriteStudio の `.sspj`
   からの変換方法は [アセットの準備](../usage/assets.md) を参照してください。
