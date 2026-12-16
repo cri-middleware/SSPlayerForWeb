@@ -4,14 +4,8 @@ This file lists unfinished work only. Technical constraints live in [Limitations
 
 ## Before 7.0.0
 
-- [ ] **Release the GL context with a `standalone` surface** — `SSSurface.destroy()` keeps the context, because `<ss-player>` reuses its canvas on reconnect, so a page that mounts and unmounts standalone elements runs into the browser's context limit and loses the oldest one. Lose the context on destroy and give a reconnect a fresh canvas.
-- [ ] **Drop `engines` from the published packages** — `"node": ">=24"` is the requirement for working on this repository, but it ships in the five npm packages, so an app built on an older Node gets an `EBADENGINE` warning and yarn classic refuses the install.
-- [ ] **Forget a pack's sounds with the pack** — `SSWebAudioManager` keeps decoded sounds by name and never drops them on a bind, so a player that loads another pack plays the last pack's file for any sound of the same name. Key them by what they were loaded from, or release them on a bind.
-- [ ] **Say when `setCellmapTexture` matches nothing** — An unknown name is a silent no-op, so a typo reads as a texture that did not change. Warn when the pack has no such cell map.
-- [ ] **Tighten the Node CLI's arguments** — In `packages/ssconverter-web/scripts/cli.js`, `--help` reads as a file name, an unknown option such as `--embeded` is ignored with a successful exit, `-o` and `--suffix` silently go without a value, and of several paths the last wins. Refuse all of them, and add `--help`.
-- [ ] **Keep the Node CLI's output off its input** — With no `-o` it copies each texture onto itself (`EACCES` when read-only), `-e` overwrites the normal conversion under the same name, and an output folder inside the project is read back as input next time. Skip the copy onto itself, and give `-e` the `_emb` the converter page and the native CLI use.
-- [ ] **Treat a conversion with no output as a failure** — A `.sspj` with no animation packs reports success in the converter page (with an empty ZIP) and in the Node CLI (exit 0). `examples/sspj-preview` already treats it as an error.
-- [ ] **Keep TyranoScript characters through `[backlay]` + `[trans layer=]`** — The engine replaces the layer element, which releases the players on it. Carry them over to the new layer.
+- [ ] **Release the GL context with a `standalone` element or an overlay** — `SSSurface.destroy()` keeps the context, so a page that keeps mounting and unmounting `standalone` elements or `SSOverlay`s runs into the browser's context limit and loses the oldest one, which may still be on screen. Lose it in `<ss-player>` and `SSOverlay`, which own their canvas, and give a reconnect a fresh one. Not in `SSSurface.destroy()`: building a new surface on the same canvas works today.
+- [ ] **Forget a pack's sounds with the pack** — `SSWebAudioManager` keeps decoded sounds by name, so a player that loads another pack plays the last pack's file for any sound of the same name. Decode again when `preload` brings a name with another path or other embedded bytes. Not by releasing on a bind: players can share one manager.
 
 ## Playback & rendering
 
@@ -35,6 +29,10 @@ This file lists unfinished work only. Technical constraints live in [Limitations
 ## Backlog
 
 - [ ] **Share event extraction in core** — The FlatBuffer walk over the current animation's events table (`pollEvents` with `dispatchUserData` / `dispatchSignals` / `dispatchAudios`) is written out in `ssplayer-webgl`, `ssplayer-pixi` and `ssplayer-rmmz`, differing only in how `partName` is typed, and core could own it as `SSPartFollower` does for part following. Keeping events out of core was a deliberate call when there were two copies, so revisit that before writing code.
+- [ ] **Say when `setCellmapTexture` matches nothing** — An unknown name is a silent no-op, so a typo reads as a texture that did not change. Warn when neither the pack nor one its instances use can replace that name; a name only an instance's pack has is a valid one.
+- [ ] **Tighten the Node CLI's arguments** — In `packages/ssconverter-web/scripts/cli.js`, `--help` reads as a file name, an unknown option such as `--embeded` is ignored with a successful exit, `-o` and `--suffix` silently go without a value, and of several paths the last wins. Refuse all of them, and add `--help`.
+- [ ] **Keep the Node CLI's output off its input** — With no `-o` it copies each texture onto itself (`EACCES` when read-only) and `-e` overwrites the normal conversion under the same name, and an output folder inside the project is read back as input next time. Skip the copy onto itself, and with no `-o` write `-e` into `<name>_emb/` as the native CLI does.
+- [ ] **Treat a conversion with no output as a failure** — A `.sspj` with no animation packs reports success in the converter page, with an empty ZIP. `examples/sspj-preview` already treats it as an error. The Node CLI and the native one both exit 0 as well; a rule for those belongs in the SDK.
 
 Candidate renderer packages that consume the engine-agnostic `@spritestudio/ssplayer-core` and adapt its `DrawBatch` output to a target scene graph, with no change to the core or the `<ss-player>` element. They are demand-driven: none is scheduled, and each is picked up when a concrete project calls for it. Every ecosystem below already has an established skeletal-animation solution, so the leverage is in keeping the `DrawBatch` adapter path documented and stable, not in shipping backends ahead of demand.
 
