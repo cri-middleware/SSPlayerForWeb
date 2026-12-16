@@ -6,6 +6,17 @@ All notable changes to `ssplayer-tyranoscript` are documented here. The format i
 
 ## [Unreleased]
 
+### Changed
+- **Independently played instances and effects stop when the animation does.** `[ss_pause]` and
+  `[ss_pause_all]` hold them with the rest of the character. Before, they ran on through a pause.
+
+### Fixed
+- **A character no longer disappears while another layer changes.** Each time the characters on a
+  layer were cleared and new ones shown, a WebGL context was left behind. After enough of them the
+  browser dropped the oldest context, which could belong to a character still on screen.
+- **A character stopped as soon as it is shown keeps its instances and effects.** They were missing
+  when `[ss_stop]` came straight after `[ss_new]`.
+
 ## [7.0.0-beta.2] - 2026-12-02
 
 ### Fixed

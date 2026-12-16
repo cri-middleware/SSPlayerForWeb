@@ -6,6 +6,18 @@ All notable changes to `@spritestudio/ssplayer-pixi` are documented here. The fo
 
 ## [Unreleased]
 
+### Changed
+- **Independently played instances and effects stop when the animation does.** They hold while the
+  player is paused or stopped, and once track 0 has finished, even if another track plays on.
+  `resume()` carries them on, and `play()` starts them over. Before, they ran on through a pause, and
+  the paused player redrew on every tick for them.
+
+### Fixed
+- **Instances and effects show before playback starts.** They were missing after `setAnimation()`
+  without `play()`, and after a `stop()` straight after `play()`.
+- **A pack plays its own sounds.** After another pack was loaded, a sound name both packs use went on
+  playing the first pack's file.
+
 ## [7.0.0-beta.2] - 2026-12-02
 
 ### Changed
