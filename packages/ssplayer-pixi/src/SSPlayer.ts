@@ -781,10 +781,16 @@ export class SSPlayer extends Container {
     }
 
     public set frameNo(value: number) {
+        this.movePlayhead(() => this.internalPlayer.setFrameNo(value));
+    }
+
+    /** Run a call that may move the playhead, and repaint if it did. */
+    private movePlayhead<R>(move: () => R): R {
         const before = this.internalPlayer.getFrameNo();
-        this.internalPlayer.setFrameNo(value);
+        const result = move();
         // The children follow the playhead, which can move within the drawn frame.
         if (this.internalPlayer.getFrameNo() !== before) this._redrawPending = true;
+        return result;
     }
 
 
@@ -866,7 +872,7 @@ export class SSPlayer extends Container {
      * the end is before the start; the section is then left as it was.
      */
     public setAnimationSection(startFrame: number, endFrame: number): boolean {
-        return this.internalPlayer.setAnimationSection(startFrame, endFrame);
+        return this.movePlayhead(() => this.internalPlayer.setAnimationSection(startFrame, endFrame));
     }
 
     /**
@@ -878,7 +884,7 @@ export class SSPlayer extends Container {
      * left as it was.
      */
     public setAnimationSectionByLabel(startLabel: string, endLabel: string, startOffset: number = 0, endOffset: number = 0): boolean {
-        return this.internalPlayer.setAnimationSectionByLabel(startLabel, endLabel, startOffset, endOffset);
+        return this.movePlayhead(() => this.internalPlayer.setAnimationSectionByLabel(startLabel, endLabel, startOffset, endOffset));
     }
 
     public setPlaybackDirection(direction: WebPlaybackDirection, style: WebPlaybackStyle) {

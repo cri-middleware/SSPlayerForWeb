@@ -51,6 +51,9 @@ or the end of the last loop holds them where they are; `resume()` carries them o
 starts them over. With [motion blending](../customize/motion-blending.md) that is track 0's end, even
 while another track plays on.
 
+To show an animation and start it later, call `pause()` right after `play()`: the start frame is
+drawn, and its [events](../customize/events.md) and sounds wait for `resume()`.
+
 ## Frame and speed
 
 ```ts
@@ -85,7 +88,9 @@ player.setPlaybackDirection(WebPlaybackDirection.Backward, WebPlaybackStyle.Ping
 player.frameSkipEnabled = false;                       // never skip a frame; falls behind the clock under load
 ```
 
-`startFrame` / `endFrame` / `totalFrames` all follow the section once one is set.
+`startFrame` / `endFrame` / `totalFrames` all follow the section once one is set. Setting one moves the
+playhead to its start, or to its end when playing backward, and a paused, stopped or finished player
+is drawn there too. It does not play.
 
 Both ends are included, so `setAnimationSection(10, 10)` holds frame 10, and an end outside the
 animation (`-1`) is its edge on that side. A section whose end is before its start, both inside the
