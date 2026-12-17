@@ -714,8 +714,10 @@ export abstract class InternalPlayerBase<T extends InternalPlayerBase<T>> {
         this._slotsUnstepped = true;
     }
 
-    // Whether play() has reset the slots and nothing has stepped them since. A
-    // reset slot shows nothing until its next step.
+    // Whether the slots still wait for the next tick to step them: play() has
+    // reset them, and a reset slot shows nothing until its next step, or a call
+    // has moved the playhead while playing (playheadMoved). stop() steps them
+    // itself, since no tick follows it.
     private _slotsUnstepped = false;
 
     /**
@@ -751,6 +753,9 @@ export abstract class InternalPlayerBase<T extends InternalPlayerBase<T>> {
      * Idempotent, and ignored while nothing is playing. `isPlaying` stays true
      * while held — a pause is a hold, not a stop — so `isPausing` is what tells
      * the two apart.
+     *
+     * Right after {@link play} it shows the start frame and waits on it: that
+     * frame's events come once, with the first update after {@link resume}.
      */
     public pause() {
         this.runtimeManager.context.pause();
@@ -771,12 +776,16 @@ export abstract class InternalPlayerBase<T extends InternalPlayerBase<T>> {
      * Ends playback. The playhead **stays where it stands** — nothing rewinds, so
      * the renderer keeps drawing the frame it stopped on. `play()` is what returns
      * to the head; `setFrameNo()` seeks anywhere else.
+     *
+     * Right after {@link play} it shows the start frame, whose events do not
+     * come; the next `play()` brings those of its own.
      */
     public stop() {
         this.runtimeManager.context.stop();
         this._ran = false;
         // Nothing ticks a stopped player, so a stop straight after play() would
-        // leave every instance and effect hidden. Put them on the frame it stands on.
+        // leave every instance and effect hidden, and one straight after the
+        // playhead was moved, on the frame it left. Put them on the frame it stands on.
         if (this._slotsUnstepped && !this._destroyed) this.stepSlots(0, false);
     }
 
@@ -1060,6 +1069,21 @@ export abstract class InternalPlayerBase<T extends InternalPlayerBase<T>> {
         this.stepSlots(0, false);
     }
 
+    /**
+     * Put the synced children on the frame a call has just moved the playhead
+     * to. Nothing ticks a stopped or finished player, so they would otherwise
+     * stay on the frame it left. No time passes, so the independent ones stay
+     * where they are.
+     *
+     * While playing it is left to the next tick: an independent child started
+     * here would be moved by that tick as well, and so run one tick ahead. A
+     * stop() before that tick does it instead.
+     */
+    private playheadMoved(): void {
+        if (this.isPlaying && !this.isPausing) this._slotsUnstepped = true;
+        else this.stepSlots(0, false);
+    }
+
     public get subFrameEnabled(): boolean {
         return this._subFrameEnabled;
     }
@@ -1114,7 +1138,9 @@ export abstract class InternalPlayerBase<T extends InternalPlayerBase<T>> {
      * Limits playback to `[startFrame, endFrame]` of the current animation,
      * both ends included, so a section whose ends are one frame holds it. An
      * end outside the animation (`-1`, say) is the animation's edge on that
-     * side. Moves the playhead to the start of the section.
+     * side. Moves the playhead to the start of the section (its end when the
+     * direction is backward), along with the children synced to it, whether or
+     * not anything is playing.
      *
      * Returns false, and says so once in the console, when both ends are inside
      * the animation and the end is before the start; the section and the
@@ -1127,9 +1153,6 @@ export abstract class InternalPlayerBase<T extends InternalPlayerBase<T>> {
     private applySection(startFrame: number, endFrame: number, given: string): boolean {
         try {
             this.runtimeManager.context.set_animation_section(startFrame, endFrame);
-            // The section moves the playhead to its own start, which is not a seek.
-            this._seekPending = -1;
-            return true;
         } catch (cause) {
             const animation = this._animationName;
             this.reportOnce(
@@ -1139,6 +1162,10 @@ export abstract class InternalPlayerBase<T extends InternalPlayerBase<T>> {
             );
             return false;
         }
+        // The section moves the playhead to its own start, which is not a seek.
+        this._seekPending = -1;
+        this.playheadMoved();
+        return true;
     }
 
     public getAnimationSectionStart(): number {
@@ -1288,12 +1315,16 @@ export abstract class InternalPlayerBase<T extends InternalPlayerBase<T>> {
      * Put `animationName` on `track`, replacing what it was playing, with no
      * fade. Tracks are made as needed. On track 0 it becomes the
      * {@link currentAnimation} from the call on; unlike {@link setAnimation} it
-     * leaves the stack above and the instance children as they are.
+     * leaves the stack above as it is and does not rebuild the instance
+     * children, which follow the new animation from where they are.
      */
     public setTrackAnimation(track: number, animationName: string): void {
         this.trackCommand(`setTrackAnimation(${track}, "${animationName}")`,
             () => this.runtimeManager.setTrackAnimation(track, animationName), animationName);
-        if (track === 0) this.trackZeroSwitched(animationName);
+        if (track === 0) {
+            this.trackZeroSwitched(animationName);
+            this.playheadMoved();
+        }
     }
 
     /** Silence a track. Track 0 cannot be emptied: fade it to alpha 0 with {@link fadeTrack} instead. */
@@ -1341,7 +1372,10 @@ export abstract class InternalPlayerBase<T extends InternalPlayerBase<T>> {
     public setTrackFrame(track: number, frame: number): void {
         this.trackCommand(`setTrackFrame(${track}, ${frame})`, ctx => ctx.set_track_frame(track, frame));
         // Track 0's playhead is the character's, so moving it is a seek.
-        if (track === 0) this._seekPending = Math.floor(this.runtimeManager.context.get_frame_no());
+        if (track === 0) {
+            this._seekPending = Math.floor(this.runtimeManager.context.get_frame_no());
+            this.playheadMoved();
+        }
     }
 
     public getTrackFrame(track: number): number | undefined {
@@ -1470,7 +1504,10 @@ export abstract class InternalPlayerBase<T extends InternalPlayerBase<T>> {
     public crossfade(track: number, animationName: string, durationMs: number): void {
         this.trackCommand(`crossfade(${track}, "${animationName}", ${durationMs})`,
             () => this.runtimeManager.crossfade(track, animationName, durationMs), animationName);
-        if (track === 0) this.trackZeroSwitched(animationName);
+        if (track === 0) {
+            this.trackZeroSwitched(animationName);
+            this.playheadMoved();
+        }
     }
 
     /**
@@ -1526,6 +1563,8 @@ export abstract class InternalPlayerBase<T extends InternalPlayerBase<T>> {
     /** Seek one source — how a host keeps sources of different lengths in step. */
     public setSourceFrame(source: number, frame: number): void {
         this.trackCommand(`setSourceFrame(${source}, ${frame})`, ctx => ctx.set_source_frame(source, frame));
+        // Track 0's main source carries the character's playhead.
+        if (source === this.getTrackMainSource(0)) this.playheadMoved();
     }
 
     public getSourceFrame(source: number): number | undefined {

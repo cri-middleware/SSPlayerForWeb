@@ -42,6 +42,8 @@ player.stop();              // 停止 — 再生ヘッドはその場に留ま�
 
 独立再生のインスタンスパーツとエフェクトパーツが動くのは、アニメーションの再生中だけです。一時停止・停止のほか、最後のループを終えたときも、その場で止まります。`resume()` で続きから動き、`play()` で最初からやり直します。[モーションブレンド](../customize/motion-blending.md)では、他のトラックが動き続けていても、トラック 0 が終われば止まります。
 
+アニメーションを表示しておき、後から動かすには、`play()` の直後に `pause()` を呼びます。開始フレームは描かれますが、その[イベント](../customize/events.md)と音は `resume()` まで待ちます。
+
 ## フレーム・速度
 
 ```ts
@@ -72,7 +74,7 @@ player.setPlaybackDirection(WebPlaybackDirection.Backward, WebPlaybackStyle.Ping
 player.frameSkipEnabled = false;                       // フレームスキップを止める（負荷が高いと実時間より遅れる）
 ```
 
-区間を設定すると `startFrame` / `endFrame` / `totalFrames` はいずれもその区間に追従します。
+区間を設定すると `startFrame` / `endFrame` / `totalFrames` はいずれもその区間に追従します。再生ヘッドは区間の先頭（逆再生なら末尾）へ移り、一時停止中・停止中・終了後のプレイヤーもその位置で描き直されます。再生は始めません。
 
 両端を含むので、`setAnimationSection(10, 10)` は 10 フレームで止まります。アニメーションの外の端（`-1`）は、その側のアニメーションの端になります。両端がアニメーションの中で、終わりが始まりより前の区間は受け付けません。`setAnimationSection` は `false` を返してコンソールに 1 度だけ知らせ、区間と再生位置はそのままにします。
 

@@ -25,6 +25,12 @@ function tickingPlayer() {
       getFrameNo: () => state.frame,
       getDrawFrame: () => Math.floor(state.frame),
       setFrameNo: (f: number) => { state.frame = f; },
+      setAnimationSection: (start: number, end: number) => {
+        if (end < start) return false;
+        state.frame = start;
+        return true;
+      },
+      setAnimationSectionByLabel: () => { state.frame = 5; return true; },
       play: () => {},
       subFrameEnabled: false,
       currentAnimation: 'walk',
@@ -127,6 +133,26 @@ describe('a ticking player', () => {
     player.subFrameEnabled = true;
     tick();
     expect(getFrameData).toHaveBeenCalledTimes(3);
+  });
+
+  it('draws a section set under a pause that stays on the drawn frame, once, and not a refused one', () => {
+    const { player, state, getFrameData, tick } = tickingPlayer();
+    state.held = true;
+    state.frame = 3.5;
+    tick();
+    expect(player.setAnimationSection(3, 10)).toBe(true);
+    tick();
+    tick();
+    expect(getFrameData).toHaveBeenCalledTimes(2);
+    expect(player.setAnimationSection(10, 3)).toBe(false);
+    tick();
+    expect(getFrameData).toHaveBeenCalledTimes(2);
+    state.frame = 5.5;
+    tick();
+    expect(player.setAnimationSectionByLabel('a', 'b')).toBe(true);
+    tick();
+    tick();
+    expect(getFrameData).toHaveBeenCalledTimes(4);
   });
 
   it('draws an override taken mid-tick on the next tick, once', () => {

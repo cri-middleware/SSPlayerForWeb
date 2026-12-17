@@ -65,6 +65,14 @@ There is one more hook, `onFrame`, which fires on every advanced frame rather th
 on an authored event (the PixiJS player fires it while paused too) — it is the point at which a part's transform is final for
 that frame. See [Part tracking](./part-following.md).
 
+## The start frame's events wait until playback moves
+
+`pause()` right after `play()` shows the start frame and waits on it. That frame's user data, signals
+and audio keys do not come meanwhile: they come once, on the first update after `resume()`. After a
+`stop()` right after `play()` they do not come at all, and the next `play()` brings its own start
+frame's. So a character can be shown and kept waiting without a sound or a signal. To wait on a frame
+of your choice, pass it to `play()`. `onAnimationStarted` does not wait: it fires with the `play()`.
+
 ## With several animations playing
 
 With [motion blending](./motion-blending.md) one player can run more than one
