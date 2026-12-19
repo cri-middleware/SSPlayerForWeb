@@ -17,8 +17,8 @@
   },
   "devDependencies": {
     "terser": "^5.51.4",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
     "vite-plugin-compression": "^0.5.1",
     "vitest": "^5.1.2"
   }
