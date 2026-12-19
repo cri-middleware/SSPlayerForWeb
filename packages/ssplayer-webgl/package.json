@@ -86,7 +86,7 @@
   "license": "BSD-3-Clause",
   "devDependencies": {
     "jsdom": "^31.3.0",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }
 }

@@ -15,13 +15,13 @@
   "type": "module",
   "dependencies": {
     "@spritestudio/ssplayer-pixi": "workspace:*",
-    "pixi.js": "^8.23.0"
+    "pixi.js": "^8.24.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "terser": "^5.51.4",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
     "vite-plugin-compression": "^0.5.1"
   }
 }
