@@ -33,18 +33,26 @@ From the repository root:
 
 ```bash
 pnpm install                               # fflate, which writes the ZIP
-pnpm run download:wasm && pnpm run build   # the player bundle and the runtime the template ships
-node examples/onecomme/build.mjs ssab=path/to/effects.ssab
+pnpm run download:wasm && pnpm run build   # the converter, and the player and runtime the template ships
+node examples/onecomme/build.mjs sspj=path/to/effects.sspj version=1.0.0
 ```
 
-The `.ssab` needs its textures embedded: the **Embedded** option of the converters in
-[Preparing assets](https://cri-middleware.github.io/SSPlayerForWeb/usage/assets), `--embedded` on the
-command line. It writes `examples/onecomme/out/<name>/` and `examples/onecomme/out/<name>.zip`.
-`rename=<role>:<animation>,...` plays other animations for the roles above, for a pack named otherwise:
+It converts the project with its textures embedded, and writes `examples/onecomme/out/<name>/` and
+`examples/onecomme/out/<name>-1.0.0.zip`, `<name>` being the pack's.
+
+- **A project with several animation packs** (`.ssae`) converts to one `.ssab` each; `pack=<name>`
+  picks the one to play, and without it the script lists them.
+- **`version=`** goes into the ZIP's name, `template.json` and the `?debug` log. The folder inside the
+  ZIP has none, so the folder OBS points at keeps its name from version to version.
+- **An `.ssab` you converted yourself** goes in with `ssab=` instead of `sspj=`. It needs its textures
+  embedded: the **Embedded** option of the converters in
+  [Preparing assets](https://cri-middleware.github.io/SSPlayerForWeb/usage/assets), `--embedded` on
+  the command line.
+- **`rename=<role>:<animation>,...`** plays other animations for the roles above, for a pack named
+  otherwise. The sample project Ringo, its character acting events out:
 
 ```bash
-pnpm run deploy-examples   # converts the sample assets, Ringo_embedded.ssab among them
-node examples/onecomme/build.mjs ssab=examples/pixi-example/public/Ringo/Ringo_embedded.ssab rename=idle:wait1,idle_first:run,idle_gift:attack1,idle_member:attack1
+node examples/onecomme/build.mjs sspj=SpriteStudio-SDK/tests/Ringo/Ringo.sspj pack=Ringo rename=idle:wait1,idle_first:run,idle_gift:attack1,idle_member:attack1
 ```
 
 `node examples/onecomme/build.mjs --help` lists the options.

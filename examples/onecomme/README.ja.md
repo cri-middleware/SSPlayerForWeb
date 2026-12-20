@@ -29,18 +29,24 @@ repo のルートで:
 
 ```bash
 pnpm install                               # ZIP を書く fflate
-pnpm run download:wasm && pnpm run build   # テンプレートに入れる Player とランタイム
-node examples/onecomme/build.mjs ssab=path/to/effects.ssab
+pnpm run download:wasm && pnpm run build   # コンバーターと、テンプレートに入れる Player とランタイム
+node examples/onecomme/build.mjs sspj=path/to/effects.sspj version=1.0.0
 ```
 
-`.ssab` はテクスチャを埋め込んで変換します（[アセットの準備](https://cri-middleware.github.io/SSPlayerForWeb/ja/usage/assets)
-のコンバーターの **Embedded**、コマンドラインなら `--embedded`）。`examples/onecomme/out/<name>/` と
-`examples/onecomme/out/<name>.zip` ができます。名前の違うパックは、`rename=<役>:<アニメーション>,...`
-で上の役に別のアニメーションを当てられます:
+プロジェクトをテクスチャを埋め込んで変換し、`examples/onecomme/out/<name>/` と `examples/onecomme/out/<name>-1.0.0.zip`
+を書き出します。`<name>` はパックの名前です。
+
+- **アニメーションのパック（`.ssae`）が複数あるプロジェクト**は、パックごとに `.ssab` ができます。流すものを `pack=<名前>`
+  で選びます。指定が無ければ、候補を並べて止まります。
+- **`version=`** は ZIP の名前、`template.json`、`?debug` のログに入ります。ZIP の中のフォルダには入れないので、OBS
+  が指すフォルダの名前は版が変わっても同じです。
+- **自分で変換した `.ssab`** は、`sspj=` の代わりに `ssab=` で渡します。テクスチャを埋め込んで変換したものが要ります（[アセットの準備](https://cri-middleware.github.io/SSPlayerForWeb/ja/usage/assets)
+  のコンバーターの **Embedded**、コマンドラインなら `--embedded`）。
+- **`rename=<役>:<アニメーション>,...`** で、名前の違うパックの上の役に別のアニメーションを当てられます。サンプルのプロジェクト Ringo
+  を、キャラクター自身が演じる形にする例:
 
 ```bash
-pnpm run deploy-examples   # サンプルのアセットを変換する（Ringo_embedded.ssab もできる）
-node examples/onecomme/build.mjs ssab=examples/pixi-example/public/Ringo/Ringo_embedded.ssab rename=idle:wait1,idle_first:run,idle_gift:attack1,idle_member:attack1
+node examples/onecomme/build.mjs sspj=SpriteStudio-SDK/tests/Ringo/Ringo.sspj pack=Ringo rename=idle:wait1,idle_first:run,idle_gift:attack1,idle_member:attack1
 ```
 
 オプションの一覧は `node examples/onecomme/build.mjs --help` にあります。

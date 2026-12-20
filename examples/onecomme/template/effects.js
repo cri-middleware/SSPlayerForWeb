@@ -17,6 +17,7 @@
   var query = new URLSearchParams(location.search);
   var debug = query.has('debug');
   var log = function () { if (debug) console.log.apply(console, ['[ss-effects]'].concat([].slice.call(arguments))); };
+  log('version', config.version || '-', 'player', config.player || '-');
 
   // Candidate roles for an event, most specific first; the first one the pack has plays.
   function candidates(ev) {
@@ -182,5 +183,5 @@
     setInterval(function () { play(demo[i++ % demo.length]); }, Number(query.get('demo')) || 2500);
   }
 
-  window.SSEffects = { play: play };
+  window.SSEffects = { play: play, version: config.version };
 })();

@@ -239,6 +239,9 @@ importers:
 
   examples/onecomme:
     devDependencies:
+      '@spritestudio/ssconverter-core':
+        specifier: workspace:*
+        version: link:../../packages/ssconverter-core
       fflate:
         specifier: ^0.8.4
         version: 0.8.4
