@@ -1,0 +1,11 @@
+{
+  "name": "onecomme-example",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Builds a OneComme template that plays an animation pack as stream effects",
+  "type": "module",
+  "devDependencies": {
+    "@spritestudio/ssconverter-core": "workspace:*",
+    "fflate": "^0.8.4"
+  }
+}
