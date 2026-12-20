@@ -44,6 +44,10 @@ It converts the project with its textures embedded, and writes `examples/onecomm
   picks the one to play, and without it the script lists them.
 - **`version=`** goes into the ZIP's name, `template.json` and the `?debug` log. The folder inside the
   ZIP has none, so the folder OBS points at keeps its name from version to version.
+- **`thumb=`** sets the picture OneComme shows for the template in its list: a `.png`, `.jpg`,
+  `.jpeg` or `.gif`, which goes in as `thumb.<ext>`. Without it the template gets
+  `template/thumb.jpg`, which carries the SpriteStudio mark. That picture is for trying a template out:
+  a template you distribute takes your own, or it can pass for an official one.
 - **An `.ssab` you converted yourself** goes in with `ssab=` instead of `sspj=`. It needs its textures
   embedded: the **Embedded** option of the converters in
   [Preparing assets](https://cri-middleware.github.io/SSPlayerForWeb/usage/assets), `--embedded` on

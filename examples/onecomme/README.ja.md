@@ -40,6 +40,8 @@ node examples/onecomme/build.mjs sspj=path/to/effects.sspj version=1.0.0
   で選びます。指定が無ければ、候補を並べて止まります。
 - **`version=`** は ZIP の名前、`template.json`、`?debug` のログに入ります。ZIP の中のフォルダには入れないので、OBS
   が指すフォルダの名前は版が変わっても同じです。
+- **`thumb=`** で、わんコメのテンプレート一覧に出る画像を指定します。`.png`・`.jpg`・`.jpeg`・`.gif` のどれかで、`thumb.<拡張子>`
+  として入ります。指定しなければ、SpriteStudio のマークの入った `template/thumb.jpg` が入ります。これは試すための画像です。配るテンプレートには自分の画像を指定してください。そのままだと公式の品と見間違えられます。
 - **自分で変換した `.ssab`** は、`sspj=` の代わりに `ssab=` で渡します。テクスチャを埋め込んで変換したものが要ります（[アセットの準備](https://cri-middleware.github.io/SSPlayerForWeb/ja/usage/assets)
   のコンバーターの **Embedded**、コマンドラインなら `--embedded`）。
 - **`rename=<役>:<アニメーション>,...`** で、名前の違うパックの上の役に別のアニメーションを当てられます。サンプルのプロジェクト Ringo

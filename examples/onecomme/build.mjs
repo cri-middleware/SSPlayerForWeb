@@ -26,6 +26,8 @@ Options:
            for the idle character acting an event out, idle_gift_7 for instance)
   name     the template's name and folder in OneComme (default: the pack's name)
   author   the author OneComme shows for the template
+  thumb    the picture OneComme shows for the template in its list: .png, .jpg, .jpeg or .gif
+           (default: examples/onecomme/template/thumb.jpg, the SpriteStudio mark, for trying out only)
   out      where the template goes (default: examples/onecomme/out)
   player   the element bundle of @spritestudio/ssplayer-webgl
            (default: packages/ssplayer-webgl/dist/browser/ss-player.element.min.js)
@@ -47,6 +49,7 @@ const opts = {
   pack: '',
   ssab: '',
   version: '',
+  thumb: '',
   rename: '',
   name: '',
   author: '',
@@ -69,6 +72,12 @@ if (!opts.sspj === !opts.ssab) fail('give one of sspj=<project.sspj> and ssab=<f
 if (opts.pack && !opts.sspj) fail('pack= picks a pack of sspj=; an .ssab is one pack already', 2);
 if (opts.version && !/^[0-9A-Za-z][0-9A-Za-z.+-]*$/.test(opts.version)) {
   fail(`version takes letters, digits, ".", "+" and "-", got "${opts.version}"`, 2);
+}
+
+const thumb = opts.thumb || path.join(HERE, 'template/thumb.jpg');
+const thumbExt = path.extname(thumb).toLowerCase();
+if (!['.png', '.jpg', '.jpeg', '.gif'].includes(thumbExt)) {
+  fail(`thumb takes a .png, .jpg, .jpeg or .gif, which OneComme looks for as thumb.<ext>; got "${opts.thumb}"`, 2);
 }
 
 const animations = {};
@@ -159,6 +168,7 @@ const files = [
   ['LICENSE.ssplayer.md', read(path.join(ROOT, 'packages/ssplayer-webgl/LICENSE.md'))],
   ['THIRD-PARTY-LICENSES.ssruntime.md', read(path.join(ROOT, 'packages/ssplayer-core/wasm/THIRD-PARTY-LICENSES.ssruntime.md'))],
 ];
+files.push([`thumb${thumbExt}`, read(thumb)]);
 
 const dir = path.join(opts.out, name);
 fs.rmSync(dir, { recursive: true, force: true });
@@ -171,3 +181,6 @@ fs.writeFileSync(zipPath, archive);
 const kb = (n) => `${(n / 1000).toFixed(1)} KB`;
 process.stdout.write(`${path.relative(process.cwd(), dir)}/  ${files.length} files\n`);
 process.stdout.write(`${path.relative(process.cwd(), zipPath)}  ${kb(archive.length)}\n`);
+if (!opts.thumb) {
+  process.stdout.write('thumb: the SpriteStudio mark, for trying out only; give thumb=<your picture> to what you distribute\n');
+}
