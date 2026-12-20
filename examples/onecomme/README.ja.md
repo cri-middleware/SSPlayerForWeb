@@ -28,6 +28,7 @@
 repo のルートで:
 
 ```bash
+pnpm install                               # ZIP を書く fflate
 pnpm run download:wasm && pnpm run build   # テンプレートに入れる Player とランタイム
 node examples/onecomme/build.mjs ssab=path/to/effects.ssab
 ```

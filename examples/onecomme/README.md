@@ -32,6 +32,7 @@ animation is fitted to the whole browser source, so make them the size of the st
 From the repository root:
 
 ```bash
+pnpm install                               # fflate, which writes the ZIP
 pnpm run download:wasm && pnpm run build   # the player bundle and the runtime the template ships
 node examples/onecomme/build.mjs ssab=path/to/effects.ssab
 ```
