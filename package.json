@@ -16,7 +16,7 @@
     "clean": "pnpm -r run clean"
   },
   "devDependencies": {
-    "rimraf": "^6.1.5",
+    "rimraf": "^6.1.6",
     "tsdown": "0.23.11",
     "typescript": "^7.1.2"
   },
