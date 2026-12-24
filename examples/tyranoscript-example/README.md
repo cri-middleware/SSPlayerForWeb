@@ -153,7 +153,7 @@ project on the same domain (`localhost`), and the leftovers get in.
 | Tag | Role |
 | --- | --- |
 | `[plugin name="ssplayer"]` | Loads the plugin and starts the runtime (the only line a scenario needs) |
-| `[ss_init audio= sounddir= soundext= sevolume=]` | Sound settings (`[plugin]` has already started the runtime) |
+| `[ss_init audio= soundsource= sounddir= soundext= sevolume=]` | Sound settings (`[plugin]` has already started the runtime) |
 | `[ss_new name= storage= layer= page= x= y= scale= loop= anime=]` | Create a player → load the ssab → add an element (`<div>`) to the layer → play |
 | `[ss_play name= anime= loop= start=]` | Play / switch the animation |
 | `[ss_stop]` / `[ss_pause]` / `[ss_resume]` `name=` | Stop / pause / resume one player |
@@ -187,9 +187,10 @@ See the package README for details.
 
 ### Sound
 
-SpriteStudio's sound events play through the howler bundled with TyranoScript. Put the sound files
-in `data/sound/`; a SpriteStudio sound name resolves to `data/sound/<name>.ogg` (adjust with
-`[ss_init sounddir= soundext= sevolume=]`, turn it off with `audio="false"`). The sample's Ringo has
-no sound, so nothing plays.
+SpriteStudio's sound events play through the howler bundled with TyranoScript. With
+`[ss_init soundsource="ssab"]` the sounds the conversion wrote beside the `.ssab`, or embedded in it,
+play as they are. Without it, a sound is the file of its SpriteStudio name in `data/sound/`, as mp3,
+ogg, m4a or wav (adjust with `sounddir=` and `soundext=`). `sevolume=` sets the volume, and `audio="false"` turns sound off.
+The sample's Ringo has no sound, so nothing plays.
 
 TyranoBuilder's `.tbp` is covered by [ssplayer-tyranobuilder](../../packages/ssplayer-tyranobuilder/README.md).

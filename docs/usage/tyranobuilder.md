@@ -120,7 +120,7 @@ delete it (or the output folder) and reopen the project.
 | Path | What it is | In an exported game? |
 | --- | --- | --- |
 | `SpriteStudio_Source/` | Your `.sspj` projects — the input | No |
-| `data/others/ssdata/<name>/` | The converted `.ssab` + textures | **Yes** — this is what the game plays |
+| `data/others/ssdata/<name>/` | The converted `.ssab` + textures + sounds | **Yes** — this is what the game plays |
 | `.ss_import_state.json` | What the last successful conversion covered, and which `.sspj` each folder came from | No |
 | `ss_import_log.txt` | Every conversion, and why anything failed | No |
 | `.ss_tools/ssconverter_bg.wasm` | The converter itself, moved out of the plugin folder | No |
@@ -182,6 +182,9 @@ converts every project there into `data/others/ssdata/<name>/`, and the dropdown
   configurable.
 - **Textures are copied, not embedded.** Each pack ships its images as sibling files next to
   the `.ssab`. Keep them together if you move a pack by hand.
+- **Sounds play from the same folder as the `.ssab`.** Converting copies the project's sounds along
+  with it, so nothing has to go in `data/sound/`. **mp3** is the format to prefer, as every major
+  browser plays it.
 - **Only `.sspj` files are picked up.** Anything else in `SpriteStudio_Source/` is ignored
   (it is still read as part of a project's folder when deciding whether that project changed).
 

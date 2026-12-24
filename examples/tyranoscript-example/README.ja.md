@@ -138,7 +138,7 @@ TyranoScript 本体の `init_game` が、localStorage の `<projectID>_sf`（シ
 | タグ | 役割 |
 | --- | --- |
 | `[plugin name="ssplayer"]` | プラグイン読み込み + ランタイム起動（シナリオに書くのはこの 1 行だけ） |
-| `[ss_init audio= sounddir= soundext= sevolume=]` | 音声設定（ランタイムは `[plugin]` が起動済み） |
+| `[ss_init audio= soundsource= sounddir= soundext= sevolume=]` | 音声設定（ランタイムは `[plugin]` が起動済み） |
 | `[ss_new name= storage= layer= page= x= y= scale= loop= anime=]` | プレイヤー生成 → ssab ロード → レイヤーへ要素（`<div>`）追加 → 再生 |
 | `[ss_play name= anime= loop= start=]` | 再生 / アニメ切替 |
 | `[ss_stop]` / `[ss_pause]` / `[ss_resume]` `name=` | 個別の停止 / 一時停止 / 再開 |
@@ -167,7 +167,9 @@ TyranoScript 標準の `[anim]` / `[kanim]` がそのまま使えます**（本�
 
 ### 音声
 
-SS の音声イベントは TyranoScript 同梱の howler で再生されます。音声ファイルは
-`data/sound/` に置き、SS のサウンド名 → `data/sound/<name>.ogg` に解決されます（`[ss_init sounddir= soundext= sevolume=]` で調整、`audio="false"` で無効化）。本サンプルの Ringo には音声が無いため鳴りません。
+SS の音声イベントは TyranoScript 同梱の howler で再生されます。`[ss_init soundsource="ssab"]` を書くと、
+変換で `.ssab` の隣に出力された音声や、`.ssab` に埋め込んだ音声がそのまま鳴ります。書かないときは、`data/sound/` の
+SS のサウンド名と同じ名前のファイル（mp3・ogg・m4a・wav）が鳴ります（`sounddir=`・`soundext=` で変更）。音量は `sevolume=`、無効化は `audio="false"` です。
+本サンプルの Ringo には音声が無いため鳴りません。
 
 ティラノビルダー `.tbp` には [ssplayer-tyranobuilder](../../packages/ssplayer-tyranobuilder/README.ja.md) で対応しています。

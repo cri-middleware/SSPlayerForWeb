@@ -77,10 +77,10 @@ in the log pane (which also reports the converter version and ssab schema versio
 
 | Mode | ZIP name | Root folder | Contents |
 |---|---|---|---|
-| Normal | `<name>_<timestamp>.zip` | `<name>/` | `.ssab` (+ `.ssqb`) + referenced textures |
+| Normal | `<name>_<timestamp>.zip` | `<name>/` | `.ssab` (+ `.ssqb`) + referenced textures and sounds |
 | Embedded | `<name>_emb_<timestamp>.zip` | `<name>_emb/` | textures and sounds embedded in the `.ssab` (no separate files) |
 
-Extract the downloaded ZIP and place the `.ssab` (and, in Normal mode, its textures)
+Extract the downloaded ZIP and place the `.ssab` (and, in Normal mode, its textures and sounds)
 where you serve them ([Placement and texture resolution](#placement-and-texture-resolution)).
 
 ## SSConverter GUI (desktop GUI tool) {#ssconvertergui-desktop-gui-tool}
