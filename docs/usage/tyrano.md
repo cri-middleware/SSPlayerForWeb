@@ -193,10 +193,25 @@ and about its own origin.
 ## 7. Audio
 
 SpriteStudio sound events play through TyranoScript's own sound playback, at the game's SE
-volume: the config screen's slider (`[seopt]`) applies, to a sound already playing as well. A
-sound name — its name in SpriteStudio's sound list — is the file `data/sound/<name>.ogg`, so
-convert the sounds to Ogg Vorbis. To use another folder or format, set
-`[ss_init sounddir= soundext=]` (`sevolume=` sets the volume, and `audio="false"` turns sound off).
+volume: the config screen's slider (`[seopt]`) applies, to a sound already playing as well.
+
+**Set `soundsource="ssab"` right after `[plugin]`, and the converted sounds play as they are** — the
+files written beside the `.ssab`, or the ones an Embedded `.ssab` contains:
+
+```
+[plugin name="ssplayer"]
+[ss_init soundsource="ssab"]
+```
+
+**mp3** is the format to prefer for the sounds in your SpriteStudio project, as every major browser
+plays it.
+
+Without `soundsource=`, a sound is the file `data/sound/<name>.ogg`, where `<name>` is its name in
+SpriteStudio's sound list. Put the files there under those names to keep them with the game's other
+sound effects. For mp3, set `[ss_init soundext="mp3"]`; for another folder, `sounddir=`.
+
+`sevolume=` sets the volume, from 0 to 1, and `audio="false"` turns sound off. `[ss_init]` settings apply to
+players created after it.
 
 A sound plays as many times as its key says, and then stops: SpriteStudio audio has no endless
 loop. Stopping, pausing or switching the animation leaves a sound that is already playing alone.

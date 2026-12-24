@@ -494,13 +494,15 @@ export class plugin_setting {
    * Contributed to `data/scenario/system/plugin_third.ks`, which the builder
    * regenerates on every load. `[plugin name="ssplayer"]` makes TyranoScript
    * run `data/others/plugin/ssplayer/init.ks` at game boot — that is the
-   * runtime half (`ssplayer-tyranoscript`). Emit nothing when it is not
+   * runtime half (`ssplayer-tyranoscript`). `[ss_init]` then has it play the
+   * sounds the importer copied beside each `.ssab`, so an author has nothing to
+   * place in `data/sound/`. Emit nothing when the runtime is not
    * installed, or the game would fail on a missing `init.ks`.
    */
   getPluginTag(): string {
     const host = this.host;
     if (host && host.fs.exists(host.fs.path.join(host.pluginDir, 'init.ks'))) {
-      return '[plugin name="ssplayer"]\n';
+      return '[plugin name="ssplayer"]\n[ss_init soundsource="ssab"]\n';
     }
     return '';
   }

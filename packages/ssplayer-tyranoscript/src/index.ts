@@ -27,7 +27,7 @@ export {
   type SavedPlayer,
   type SSGlobalState,
 } from './SaveLoadBridge.js';
-export { TyranoAudioManager, type TyranoAudioOptions } from './TyranoAudioManager.js';
+export { TyranoAudioManager, type TyranoAudioOptions, type TyranoSoundSource } from './TyranoAudioManager.js';
 export {
   boxOrigin,
   cancelElementFade,

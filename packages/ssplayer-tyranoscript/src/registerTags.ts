@@ -41,7 +41,7 @@ import {
   readSavedPlayers,
 } from './SaveLoadBridge.js';
 import { attachTalkHooks, speakerMatches } from './CharaTalkBridge.js';
-import { TyranoAudioManager } from './TyranoAudioManager.js';
+import { TyranoAudioManager, type TyranoSoundSource } from './TyranoAudioManager.js';
 import { resolveDataPath } from './storagePath.js';
 import type { TyranoGlobal, TyranoKag } from './tyranoTypes.js';
 
@@ -98,6 +98,7 @@ const state: AdapterState = {
 /** Audio routing config (set by `[ss_init]`; see TyranoAudioManager). */
 interface AudioState {
   enabled: boolean;
+  source?: TyranoSoundSource;
   dir?: string;
   ext?: string;
   volume?: number;
@@ -111,7 +112,7 @@ const audio: AudioState = { enabled: true };
  */
 function newAudioManager(): TyranoAudioManager | null {
   if (!audio.enabled) return null;
-  return new TyranoAudioManager({ dir: audio.dir, ext: audio.ext, volume: audio.volume });
+  return new TyranoAudioManager({ source: audio.source, dir: audio.dir, ext: audio.ext, volume: audio.volume });
 }
 
 // ---------------------------------------------------------------------------
@@ -448,6 +449,7 @@ async function createPlayer(kag: TyranoKag, opts: CreateOpts): Promise<SSPlayerE
     // keep its WASM allocation on the overlay.
     overlay.detach(player);
     player.destroy();
+    audioManager?.releaseAll();
     element.remove();
     throw err;
   }
@@ -857,11 +859,13 @@ export function registerSSTags(tyrano?: TyranoGlobal): boolean {
   // [ss_init wasm=] — initialize the WASM runtime once. Async: advances only
   // after WASM is ready.
   ftag.master_tag['ss_init'] = {
-    pm: { wasm: '', audio: 'true', sounddir: '', soundext: '', sevolume: '' },
+    pm: { wasm: '', audio: 'true', soundsource: '', sounddir: '', soundext: '', sevolume: '' },
     start(pm) {
       // Audio routing config (TyranoAudioManager via howler), taken by every
       // player created from here on.
       audio.enabled = String(pm.audio) !== 'false';
+      if (pm.soundsource === 'ssab' || pm.soundsource === 'folder') audio.source = pm.soundsource;
+      else if (pm.soundsource) console.warn(`[ss_init] unknown soundsource="${pm.soundsource}"; use "folder" or "ssab".`);
       if (pm.sounddir) audio.dir = String(pm.sounddir);
       if (pm.soundext) audio.ext = String(pm.soundext);
       if (pm.sevolume !== undefined && pm.sevolume !== '') audio.volume = num(pm.sevolume, 1);

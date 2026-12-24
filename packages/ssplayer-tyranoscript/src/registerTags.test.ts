@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // --- Mock the WebGL renderer so no GL context / WASM is needed. ------------
 // The fakes are defined INSIDE the factory (vi.mock is hoisted above module
@@ -1039,6 +1039,65 @@ describe('registerSSTags', () => {
     unload() { this.unloaded = true; }
     play() { this.played++; return 1; }
   }
+
+  describe('[ss_init soundsource="ssab"]', () => {
+    type Manager = { preload(s: Array<{ name: string; path: string; bytes?: Uint8Array }>): Promise<void> };
+    const made: Array<{ src: string[]; format?: string[] }> = [];
+    let revoked: string[] = [];
+
+    async function managerWith(source: string) {
+      made.length = 0;
+      revoked = [];
+      class SourceHowl extends RecordingHowl {
+        constructor(opts: { src: string[]; format?: string[] }) { super(opts); made.push(opts); }
+      }
+      vi.stubGlobal('Howl', SourceHowl);
+      vi.stubGlobal('URL', Object.assign(class extends URL {}, {
+        createObjectURL: () => 'blob:sound',
+        revokeObjectURL: (url: string) => { revoked.push(url); },
+      }));
+      const h = await withPlayer();
+      await runTag(h.tags.ss_init, { soundsource: source }, h.nextOrder);
+      await runTag(h.tags.ss_new, { name: 'se', storage: 'others/ssdata/a.ssab' }, h.nextOrder);
+      const player = FakeSSPlayer.instances[1];
+      return { h, player, manager: player.audioManager as Manager };
+    }
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it('plays the file beside the .ssab, whatever its name and extension', async () => {
+      const { player, manager } = await managerWith('ssab');
+      await manager.preload([{ name: 'attack', path: 'data/others/ssdata/sound/a01.mp3' }]);
+      player._fireAudio({ soundName: 'attack', loopNum: 1 });
+      expect(made.map((o) => o.src)).toEqual([['data/others/ssdata/sound/a01.mp3']]);
+    });
+
+    it('plays embedded bytes, and releases them with the player', async () => {
+      const { h, manager } = await managerWith('ssab');
+      await manager.preload([{ name: 'attack', path: 'sound/a01.MP3', bytes: new Uint8Array([1]) }]);
+      expect(made).toMatchObject([{ src: ['blob:sound'], format: ['mp3'] }]);
+      await runTag(h.tags.ss_free, { name: 'se' }, h.nextOrder);
+      expect(revoked).toEqual(['blob:sound']);
+    });
+
+    it('"folder" goes back to data/sound/', async () => {
+      const { manager } = await managerWith('folder');
+      await manager.preload([{ name: 'attack', path: 'data/others/ssdata/sound/a01.mp3' }]);
+      expect(made.map((o) => o.src)).toEqual([['data/sound/attack.ogg']]);
+    });
+  });
+
+  it('audio: sevolume above 1 plays at full volume, not amplified', async () => {
+    RecordingHowl.all = [];
+    vi.stubGlobal('Howl', RecordingHowl);
+    const h = await withPlayer();
+    await runTag(h.tags.ss_init, { sevolume: '100' }, h.nextOrder);
+    await runTag(h.tags.ss_new, { name: 'loud', storage: 'others/ssdata/a.ssab' }, h.nextOrder);
+    FakeSSPlayer.instances[1]._fireAudio({ soundName: 'hit', loopNum: 1 });
+    expect(Math.max(...RecordingHowl.all[0].volumes)).toBe(1);
+    vi.unstubAllGlobals();
+  });
 
   it('audio: plays a sound loopNum times, never forever', async () => {
     // A howler stand-in that can end a sound, the way a finished clip does.

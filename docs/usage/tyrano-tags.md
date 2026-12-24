@@ -10,7 +10,7 @@ same tags.
 
 | Tag | Role | Key attributes |
 | --- | --- | --- |
-| `[ss_init]` | **Sound settings.** The runtime is already started by `[plugin name="ssplayer"]`, so this is only for changing audio routing | `audio=`, `sounddir=`, `soundext=`, `sevolume=` (`wasm=` is set by the plugin) |
+| `[ss_init]` | **Sound settings.** The runtime is already started by `[plugin name="ssplayer"]`, so this is only for changing audio routing | `audio=`, `soundsource=`, `sounddir=`, `soundext=`, `sevolume=` (`wasm=` is set by the plugin) |
 | `[ss_new]` | Create player → load ssab → insert on the layer → play | `name=`(req) `storage=`(req) `anime=` `layer=` `page=` `x=` `y=` `scale=` `loop=` `visible=` `zindex=` |
 | `[ss_play]` | Play / switch animation, optionally queueing a follow-up | `name=`(req) `anime=` `transition=` `loop=` `start=` `next=` `nextloop=` `atframe=` |
 | `[ss_show]` | Put a player on screen (reposition / entrance animation / fade) | `name=`(req) `x=` `y=` `scale=` `zindex=` `anime=` `transition=` `loop=` `next=` `time=` `wait=` |

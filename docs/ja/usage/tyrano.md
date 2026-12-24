@@ -135,7 +135,20 @@ TyranoScript の `[anim]` の **`opacity` は 0〜255**（0〜1 ではない）�
 
 ## 7. 音声
 
-SpriteStudio のサウンドイベントは TyranoScript 自身の音声再生で、ゲームの SE 音量で再生されます。コンフィグ画面のスライダー（`[seopt]`）は、再生中の音にも反映されます。サウンド名（SpriteStudio のサウンドリストでの名前）は、ファイル `data/sound/<名前>.ogg` を指すので、音声は Ogg Vorbis に変換して置いてください。別のフォルダーや形式を使うには `[ss_init sounddir= soundext=]` を指定します（`sevolume=` で音量、`audio="false"` で無効化）。
+SpriteStudio のサウンドイベントは TyranoScript 自身の音声再生で、ゲームの SE 音量で再生されます。コンフィグ画面のスライダー（`[seopt]`）は、再生中の音にも反映されます。
+
+**`[plugin]` の直後に `soundsource="ssab"` を指定すると、変換でできた音声がそのまま鳴ります。** `.ssab` の隣に出力された音声ファイルも、Embedded で `.ssab` に埋め込んだ音声も再生します。
+
+```
+[plugin name="ssplayer"]
+[ss_init soundsource="ssab"]
+```
+
+SpriteStudio のプロジェクトの音声は **mp3** を勧めます。主要なブラウザで再生できる形式です。
+
+`soundsource=` を指定しないときは、`data/sound/<名前>.ogg` を再生します。`<名前>` は SpriteStudio のサウンドリストでの名前です。ゲームのほかの効果音と同じフォルダーで管理したいときは、この名前で音声ファイルを置いてください。mp3 なら `[ss_init soundext="mp3"]`、別のフォルダーなら `sounddir=` を指定します。
+
+音量は `sevolume=` に 0〜1 で指定でき、`audio="false"` で無効になります。`[ss_init]` の設定は、その後に作るプレイヤーから効きます。
 
 音はキーに指定された回数だけ鳴って止まります。SpriteStudio の音声に無限ループはありません。アニメの停止・一時停止・切り替えでは、鳴っている音は止めません。プレイヤーが鳴らした音は `[ss_stop_audio]` ですぐ止まり、`[ss_free]` でもプレイヤーの解放と一緒に止まります。どちらもほかの音には触れません。`[stopse]` はこれらの音には効きません。
 

@@ -52,7 +52,7 @@ RPG ツクール MZ とティラノビルダーでは、このページの作業
    で選択します。
    - フォルダ内の `.sspj` は **ちょうど 1 つ**にしてください（0 個・複数はエラー）。
    - `.DS_Store` などの隠しファイルは無視されます。
-3. 必要なら **Embedded Assets** にチェックを入れます（テクスチャを `.ssab` に埋め込む。下記参照）。
+3. 必要なら **Embedded Assets** にチェックを入れます（テクスチャと音を `.ssab` に埋め込む。下記参照）。
 4. **⚡ Convert & Download** を押すと、変換して ZIP が自動ダウンロードされます。
 
 WASM の初期化状況・変換状況はステータスバッジに、詳細はログ欄に表示されます（コンバータのバージョンと ssab スキーマ版数も確認できます）。
@@ -61,10 +61,10 @@ WASM の初期化状況・変換状況はステータスバッジに、詳細は
 
 | モード | ZIP 名 | ルートフォルダ | 内容 |
 |---|---|---|---|
-| 通常 | `<name>_<timestamp>.zip` | `<name>/` | `.ssab`（＋ `.ssqb`）＋ 参照テクスチャ |
+| 通常 | `<name>_<timestamp>.zip` | `<name>/` | `.ssab`（＋ `.ssqb`）＋ 参照テクスチャと音 |
 | Embedded | `<name>_emb_<timestamp>.zip` | `<name>_emb/` | テクスチャと音を `.ssab` に埋め込み（別ファイルなし） |
 
-ダウンロードした ZIP を展開し、`.ssab`（と通常モードのテクスチャ）を配信場所に置きます（[配置とテクスチャ解決](#placement-and-texture-resolution)）。
+ダウンロードした ZIP を展開し、`.ssab`（と通常モードのテクスチャと音）を配信場所に置きます（[配置とテクスチャ解決](#placement-and-texture-resolution)）。
 
 ## SSConverter GUI（デスクトップGUIツール） {#ssconvertergui-desktop-gui-tool}
 

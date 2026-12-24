@@ -77,7 +77,7 @@ SpriteStudio_Source/Ringo/Ringo.sspj   →   data/others/ssdata/Ringo/Ringo.ssab
 | パス | 内容 | 書き出したゲームに含まれる？ |
 | --- | --- | --- |
 | `SpriteStudio_Source/` | 入力となる `.sspj` プロジェクト | 含まれない |
-| `data/others/ssdata/<名前>/` | 変換後の `.ssab` + テクスチャ | **含まれる**（ゲームが再生するデータ） |
+| `data/others/ssdata/<名前>/` | 変換後の `.ssab` + テクスチャ + 音声 | **含まれる**（ゲームが再生するデータ） |
 | `.ss_import_state.json` | 成功した最後の変換の記録と、各フォルダの変換元 `.sspj` | 含まれない |
 | `ss_import_log.txt` | 変換の記録と失敗理由 | 含まれない |
 | `.ss_tools/ssconverter_bg.wasm` | プラグインのフォルダから移したコンバータ本体 | 含まれない |
@@ -123,6 +123,7 @@ ssconverter-cli path/to/Ringo/Ringo.sspj -o mygame/data/others/ringo
 
 - **フォルダは固定です。** `SpriteStudio_Source/` と `data/others/ssdata/` は変更できません。
 - **テクスチャは埋め込みではなくコピーです。** 各データは画像を `.ssab` の兄弟ファイルとして持ちます。手動で移動するときは一緒に移動してください。
+- **音声も `.ssab` と同じフォルダから鳴ります。** プロジェクトの音声は変換のときに一緒にコピーされるので、`data/sound/` に置く必要はありません。形式は、主要なブラウザで再生できる **mp3** を勧めます。
 - **拾うのは `.sspj` だけです。** `SpriteStudio_Source/` 内のそれ以外のファイルは対象になりません（プロジェクトが変更されたかどうかの判定では、フォルダ内の一部として参照されます）。
 
 ## コンポーネント {#the-components}
