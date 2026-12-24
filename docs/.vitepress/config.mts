@@ -1,4 +1,4 @@
-import type { DefaultTheme } from 'vitepress'
+import type { DefaultTheme, HeadConfig } from 'vitepress'
 import { withMermaid } from 'vitepress-plugin-mermaid'
 import llmstxt, { copyOrDownloadAsMarkdownButtons } from 'vitepress-plugin-llms'
 
@@ -8,6 +8,26 @@ const GITHUB = 'https://github.com/cri-middleware/SSPlayerForWeb'
 // during local dev, and a card, llms.txt and a page read on GitHub must always carry the
 // published address rather than wherever the page happened to be built.
 const SITE_URL = 'https://cri-middleware.github.io/SSPlayerForWeb'
+
+// A page's address on the published site: `index.md` is its directory, and cleanUrls drops `.md`.
+const pageUrl = (relativePath: string) =>
+  `${SITE_URL}/${relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '')}`
+
+// The canonical address and the page's two languages, for search engines. The sitemap carries the
+// languages too, but Google does not read it on github.io. The API reference exists in English only,
+// so a page names its translation only where there is one.
+const languageLinks = (relativePath: string, pages: string[]): HeadConfig[] => {
+  const en = relativePath.replace(/^ja\//, '')
+  const ja = `ja/${en}`
+  const canonical: HeadConfig = ['link', { rel: 'canonical', href: pageUrl(relativePath) }]
+  if (!pages.includes(en) || !pages.includes(ja)) return [canonical]
+  return [
+    canonical,
+    ['link', { rel: 'alternate', hreflang: 'en', href: pageUrl(en) }],
+    ['link', { rel: 'alternate', hreflang: 'ja', href: pageUrl(ja) }],
+    ['link', { rel: 'alternate', hreflang: 'x-default', href: pageUrl(en) }],
+  ]
+}
 
 // The nav's Demo menu points at ssconverter-web and the examples, which are built
 // *beside* this site rather than by VitePress (pages.yml -> scripts/build-pages.sh
@@ -219,16 +239,15 @@ export default withMermaid({
   //
   // No og:image: the only SpriteStudio artwork in this repository is the SVG favicon, link
   // previews do not show SVG, and `summary_large_image` without an image renders as nothing.
-  transformHead({ pageData, siteData, title, description }) {
-    const path = pageData.relativePath
-      .replace(/(^|\/)index\.md$/, '$1')
-      .replace(/\.md$/, '')
+  transformHead({ pageData, siteConfig, siteData, title, description }) {
     return [
+      // The 404 page answers for every missing address, so it has none of its own.
+      ...(pageData.isNotFound ? [] : languageLinks(pageData.relativePath, siteConfig.pages)),
       ['meta', { property: 'og:type', content: 'website' }],
       ['meta', { property: 'og:site_name', content: siteData.title }],
       ['meta', { property: 'og:title', content: title }],
       ['meta', { property: 'og:description', content: description }],
-      ['meta', { property: 'og:url', content: `${SITE_URL}/${path}` }],
+      ['meta', { property: 'og:url', content: pageUrl(pageData.relativePath) }],
       ['meta', { property: 'og:locale', content: pageData.relativePath.startsWith('ja/') ? 'ja_JP' : 'en_US' }],
       ['meta', { name: 'twitter:card', content: 'summary' }],
       ['meta', { name: 'twitter:site', content: '@spritestudio' }],
