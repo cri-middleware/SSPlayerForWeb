@@ -12,6 +12,11 @@ All notable changes to `ssplayer-tyranobuilder` are documented here. The format 
   files put there for an animation are no longer used.
 - **Independently played instances and effects stop when the animation does.** The pause and pause
   all components hold them with the rest of the character. Before, they ran on through a pause.
+- **The converter refuses a project it would draw wrongly.** A pack that uses the per-part Inheritance
+  Settings SpriteStudio 6 deprecated, or a text part set as a mask, now fails with an error naming the
+  parts. It used to convert and then draw differently from SpriteStudio. For the first, run *Convert
+  Deprecated Features To Ver.6 Compatible.* in SpriteStudio; for the second, use a shape, 9-slice or
+  Mask part as the mask.
 
 ### Fixed
 - **A character no longer disappears while another layer changes.** Each time the characters on a
