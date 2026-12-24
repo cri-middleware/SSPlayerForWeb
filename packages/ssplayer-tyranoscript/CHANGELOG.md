@@ -6,6 +6,13 @@ All notable changes to `ssplayer-tyranoscript` are documented here. The format i
 
 ## [Unreleased]
 
+### Added
+- **`[ss_init soundsource="ssab"]` plays an animation's sounds as the conversion leaves them**, beside
+  the `.ssab` or embedded in it. Nothing has to be copied to `data/sound/` or renamed.
+- **`data/sound/` takes ogg, mp3, m4a and wav**, the formats TyranoScript plays, looked for in that
+  order. Only `.ogg` was found before, unless `soundext=` named another; it still limits the search to
+  one format.
+
 ### Changed
 - **Independently played instances and effects stop when the animation does.** `[ss_pause]` and
   `[ss_pause_all]` hold them with the rest of the character. Before, they ran on through a pause.
@@ -16,6 +23,10 @@ All notable changes to `ssplayer-tyranoscript` are documented here. The format i
   browser dropped the oldest context, which could belong to a character still on screen.
 - **A character stopped as soon as it is shown keeps its instances and effects.** They were missing
   when `[ss_stop]` came straight after `[ss_new]`.
+- **`[ss_section]` on a paused or stopped character moves its instances and effects too.** They stayed
+  on the frame it had left.
+- **A sound volume above 1 is full volume.** It amplified the sound instead: `sevolume="100"`, written
+  as a percentage, played it 100 times too loud.
 
 ## [7.0.0-beta.2] - 2026-12-02
 

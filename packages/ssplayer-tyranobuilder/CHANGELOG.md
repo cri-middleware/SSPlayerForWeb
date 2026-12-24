@@ -7,6 +7,9 @@ All notable changes to `ssplayer-tyranobuilder` are documented here. The format 
 ## [Unreleased]
 
 ### Changed
+- **The sounds in a SpriteStudio project play with nothing to set up.** The game plays the files the
+  importer copies beside each `.ssab`. Before, they had to be put in `data/sound/` as `<name>.ogg`;
+  files put there for an animation are no longer used.
 - **Independently played instances and effects stop when the animation does.** The pause and pause
   all components hold them with the rest of the character. Before, they ran on through a pause.
 
@@ -16,6 +19,10 @@ All notable changes to `ssplayer-tyranobuilder` are documented here. The format 
   browser dropped the oldest context, which could belong to a character still on screen.
 - **A character stopped as soon as it is shown keeps its instances and effects.** They were missing
   when the stop component came straight after the show component.
+- **The play a section component moves a paused or stopped character's instances and effects too.**
+  They stayed on the frame it had left.
+- **A sound volume above 1 is full volume.** It amplified the sound instead: 100 in the sound settings
+  component played it 100 times too loud.
 
 ## [7.0.0-beta.2] - 2026-12-02
 
