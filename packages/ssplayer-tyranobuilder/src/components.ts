@@ -714,7 +714,7 @@ export function defineSSComponents(ctx: ComponentContext): Record<string, Builde
     ss_stop: entry(
       'game-stop',
       'SpriteStudio: stop',
-      'Ends playback on the current frame. Sounds already playing finish.',
+      'Ends playback on the current frame. "Resume" does not continue it; "change animation" plays from the start again. Sounds already playing finish.',
       byName,
       { name: playerRef() },
     ),
@@ -722,7 +722,7 @@ export function defineSSComponents(ctx: ComponentContext): Record<string, Builde
     ss_pause: entry(
       's-icon-pause',
       'SpriteStudio: pause',
-      'Freezes playback on the current frame.',
+      'Freezes playback on the current frame until "resume" continues it.',
       byName,
       { name: playerRef() },
     ),
@@ -730,7 +730,7 @@ export function defineSSComponents(ctx: ComponentContext): Record<string, Builde
     ss_resume: entry(
       's-icon-play',
       'SpriteStudio: resume',
-      'Resumes a paused animation.',
+      'Continues an animation frozen by "pause". It does not restart one ended by "stop".',
       byName,
       { name: playerRef() },
     ),

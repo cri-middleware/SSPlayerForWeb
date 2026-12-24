@@ -20,7 +20,8 @@ same tags.
 | `[ss_track]` | Lay an animation on a track above the character's own (track 0) | `name=`(req) `track=`(req) `anime=`(req) `alpha=` `blend=` `loop=` `transition=` |
 | `[ss_track_fade]` | Fade how strongly a track applies | `name=`(req) `track=`(req) `alpha=` `time=` `wait=` |
 | `[ss_track_clear]` | Empty a track | `name=`(req) `track=`(req) |
-| `[ss_stop]` / `[ss_pause]` / `[ss_resume]` | Per-player stop / pause / resume | `name=`(req) |
+| `[ss_pause]` / `[ss_resume]` | Freeze one player where it is / continue from there | `name=`(req) |
+| `[ss_stop]` | End playback where it is. `[ss_resume]` does not continue it; `[ss_play]` plays from the start again | `name=`(req) |
 | `[ss_stop_audio]` | Stop the sounds a player started, now | `name=`(req) |
 | `[ss_speed]` | Playback speed (`1` = as authored) | `name=`(req) `speed=`(req) |
 | `[ss_seek]` | Move the playhead to a frame | `name=`(req) `frame=`(req) |

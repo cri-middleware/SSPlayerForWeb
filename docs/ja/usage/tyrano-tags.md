@@ -18,7 +18,8 @@ TyranoScript プラグインが追加する `[ss_*]` タグのすべてです。
 | `[ss_track]` | キャラ自身のアニメ（トラック 0）より上のトラックにアニメを重ねる | `name=`(必須) `track=`(必須) `anime=`(必須) `alpha=` `blend=` `loop=` `transition=` |
 | `[ss_track_fade]` | トラックの効き具合をフェード | `name=`(必須) `track=`(必須) `alpha=` `time=` `wait=` |
 | `[ss_track_clear]` | トラックを空にする | `name=`(必須) `track=`(必須) |
-| `[ss_stop]` / `[ss_pause]` / `[ss_resume]` | 個別プレイヤーの停止 / 一時停止 / 再開 | `name=`(必須) |
+| `[ss_pause]` / `[ss_resume]` | その場で一時停止 / 続きから再開 | `name=`(必須) |
+| `[ss_stop]` | その場で再生を終了。`[ss_resume]` では動かず、`[ss_play]` で最初から再生 | `name=`(必須) |
 | `[ss_stop_audio]` | プレイヤーが鳴らした音をすぐ止める | `name=`(必須) |
 | `[ss_speed]` | 再生速度（`1` = 等速） | `name=`(必須) `speed=`(必須) |
 | `[ss_seek]` | 指定フレームへ移動 | `name=`(必須) `frame=`(必須) |

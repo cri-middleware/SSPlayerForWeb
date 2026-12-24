@@ -14,7 +14,8 @@ Under **Plugins** in the palette:
 | **SpriteStudio: show** | Load an animation and put it on a layer |
 | **SpriteStudio: fade in / fade out** | Show or hide one |
 | **SpriteStudio: change animation** | Switch to another animation in the same pack |
-| **SpriteStudio: stop / pause / resume** | Playback control |
+| **SpriteStudio: pause / resume** | Freeze it where it is, and continue from there |
+| **SpriteStudio: stop** | End playback where it is. "Resume" does not continue it; "change animation" plays from the start again |
 | **SpriteStudio: stop sound** | Cut the sounds an animation started |
 | **SpriteStudio: wait** | Hold the story until the animation finishes |
 | **SpriteStudio: wait for signal** | Hold the story until the animation fires a signal, such as the moment an attack lands |
