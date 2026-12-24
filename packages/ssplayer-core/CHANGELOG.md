@@ -6,6 +6,8 @@ All notable changes to `@spritestudio/ssplayer-core` are documented here. The fo
 
 ## [Unreleased]
 
+## [7.0.0] - 2026-12-24
+
 ### Changed
 - **Independently played instances and effects stop when the animation does.** They hold while the
   player is paused or stopped, and once track 0 has finished, even if another track plays on.

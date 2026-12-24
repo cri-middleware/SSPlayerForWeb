@@ -16,7 +16,7 @@
 
 TyranoScript のプロジェクトと、**SpriteStudio 7.6 以上**で作成したプロジェクトを用意してください。
 
-1. **導入**: [`ssplayer-tyranoscript-plugin-7.0.0-beta.2.zip`](https://github.com/cri-middleware/SSPlayerForWeb/releases/download/ssplayer-tyranoscript-v7.0.0-beta.2/ssplayer-tyranoscript-plugin-7.0.0-beta.2.zip) をダウンロードします（ほかの版は [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-tyranoscript&expanded=true) にあります）。解凍し、中の `ssplayer/` フォルダを名前を変えずにプロジェクトの `data/others/plugin/` へコピーします。`[plugin name="ssplayer"]` はそこを探します。
+1. **導入**: [`ssplayer-tyranoscript-plugin-7.0.0.zip`](https://github.com/cri-middleware/SSPlayerForWeb/releases/download/ssplayer-tyranoscript-v7.0.0/ssplayer-tyranoscript-plugin-7.0.0.zip) をダウンロードします（ほかの版は [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-tyranoscript&expanded=true) にあります）。解凍し、中の `ssplayer/` フォルダを名前を変えずにプロジェクトの `data/others/plugin/` へコピーします。`[plugin name="ssplayer"]` はそこを探します。
 2. **変換**: ブラウザで [ssconverter-web](https://cri-middleware.github.io/SSPlayerForWeb/ssconverter/) を開き、`.sspj` の入ったフォルダをドロップ（または **Browse...** で選択）して **⚡ Convert & Download** を押し、ダウンロードされた ZIP を `data/others/ssdata/` に展開すると、プロジェクト名のフォルダの中に `.ssab` とテクスチャが入っています。デスクトップでは [SSConverterGUI](https://github.com/cri-middleware/SSConverterGUI/releases) で同じことができます。
 
    ```

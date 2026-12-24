@@ -25,7 +25,7 @@ description: TyranoScript 向けの ssplayer-tyranoscript プラグイン。イ�
 
 ## 1. インストール
 
-1. [`ssplayer-tyranoscript-plugin-7.0.0-beta.2.zip`](https://github.com/cri-middleware/SSPlayerForWeb/releases/download/ssplayer-tyranoscript-v7.0.0-beta.2/ssplayer-tyranoscript-plugin-7.0.0-beta.2.zip) をダウンロードします（ほかの版は [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-tyranoscript&expanded=true) にあります）。解凍すると `ssplayer/` フォルダが入っています（`init.ks`＝ローダ、`main.js`＝プラグイン本体、
+1. [`ssplayer-tyranoscript-plugin-7.0.0.zip`](https://github.com/cri-middleware/SSPlayerForWeb/releases/download/ssplayer-tyranoscript-v7.0.0/ssplayer-tyranoscript-plugin-7.0.0.zip) をダウンロードします（ほかの版は [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-tyranoscript&expanded=true) にあります）。解凍すると `ssplayer/` フォルダが入っています（`init.ks`＝ローダ、`main.js`＝プラグイン本体、
    `ssruntime_bg.wasm`＝ランタイム、`readme.txt`＝バージョンと簡単な使い方）。
 2. その `ssplayer/` フォルダを Tyrano プロジェクトの `data/others/plugin/` にコピーします。
 3. シナリオから `[plugin name="ssplayer"]` で読み込みます。

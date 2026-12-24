@@ -14,7 +14,7 @@ TyranoScript 版のサンプルシーンです。ランタイムは同じなの�
 
 ## 1. インストール
 
-1. [`ssplayer.tbp` 7.0.0-beta.2](https://github.com/cri-middleware/SSPlayerForWeb/releases/download/ssplayer-tyranobuilder-v7.0.0-beta.2/ssplayer.tbp) をダウンロードします（ほかの版は [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-tyranobuilder&expanded=true) にあります）。必要なのはこのファイルだけです（TyranoScript 用プラグインの `init.ks`・`main.js`・`ssruntime_bg.wasm` も入っています）。
+1. [`ssplayer.tbp` 7.0.0](https://github.com/cri-middleware/SSPlayerForWeb/releases/download/ssplayer-tyranobuilder-v7.0.0/ssplayer.tbp) をダウンロードします（ほかの版は [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-tyranobuilder&expanded=true) にあります）。必要なのはこのファイルだけです（TyranoScript 用プラグインの `init.ks`・`main.js`・`ssruntime_bg.wasm` も入っています）。
 2. ティラノビルダーでメニューの **プロジェクト → プラグイン** を開き、**プラグインを追加** でそのファイルを選びます。
 
    ![ティラノビルダーのプラグイン画面。プラグイン一覧で SpriteStudio が選ばれ、右に「今すぐ取り込む」「SpriteStudio_Source を開く」「変換ログを開く」のボタンとコンバータの版、一覧の下に「プラグインを追加」がある](../../assets/tyranobuilder/plugins-window.webp)

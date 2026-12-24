@@ -6,6 +6,8 @@ All notable changes to `ssplayer-tyranobuilder` are documented here. The format 
 
 ## [Unreleased]
 
+## [7.0.0] - 2026-12-24
+
 ### Changed
 - **The sounds in a SpriteStudio project play with nothing to set up.** The game plays the files the
   importer copies beside each `.ssab`. Before, they had to be put in `data/sound/` as `<name>.ogg`;

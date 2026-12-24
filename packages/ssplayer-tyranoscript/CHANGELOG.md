@@ -6,6 +6,8 @@ All notable changes to `ssplayer-tyranoscript` are documented here. The format i
 
 ## [Unreleased]
 
+## [7.0.0] - 2026-12-24
+
 ### Added
 - **`[ss_init soundsource="ssab"]` plays an animation's sounds as the conversion leaves them**, beside
   the `.ssab` or embedded in it. Nothing has to be copied to `data/sound/` or renamed.

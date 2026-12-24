@@ -26,7 +26,7 @@ path further in, in the [TyranoBuilder guide](https://cri-middleware.github.io/S
 You need TyranoBuilder, and a project made in **SpriteStudio 7.6 or later**.
 
 1. **Install**: Download
-   [`ssplayer.tbp` 7.0.0-beta.2](https://github.com/cri-middleware/SSPlayerForWeb/releases/download/ssplayer-tyranobuilder-v7.0.0-beta.2/ssplayer.tbp);
+   [`ssplayer.tbp` 7.0.0](https://github.com/cri-middleware/SSPlayerForWeb/releases/download/ssplayer-tyranobuilder-v7.0.0/ssplayer.tbp);
    other versions are on [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-tyranobuilder&expanded=true). In TyranoBuilder, open
    **Project → Plugins**, press **Add New** and pick that file. Keep the name `ssplayer.tbp` —
    TyranoBuilder takes the plugin's name from it. It is the only download you need: it

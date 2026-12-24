@@ -33,7 +33,7 @@ other tag is affected.
 ## 1. Install
 
 1. Download
-   [`ssplayer-tyranoscript-plugin-7.0.0-beta.2.zip`](https://github.com/cri-middleware/SSPlayerForWeb/releases/download/ssplayer-tyranoscript-v7.0.0-beta.2/ssplayer-tyranoscript-plugin-7.0.0-beta.2.zip);
+   [`ssplayer-tyranoscript-plugin-7.0.0.zip`](https://github.com/cri-middleware/SSPlayerForWeb/releases/download/ssplayer-tyranoscript-v7.0.0/ssplayer-tyranoscript-plugin-7.0.0.zip);
    other versions are on [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-tyranoscript&expanded=true). Unzip it — it contains an `ssplayer/` folder holding
    `init.ks` (the loader), `main.js` (the plugin), `ssruntime_bg.wasm` (the runtime), and
    `readme.txt` (the version and a quick start, in Japanese).

@@ -6,6 +6,8 @@ All notable changes to `@spritestudio/ssconverter-core` are documented here. The
 
 ## [Unreleased]
 
+## [7.0.0] - 2026-12-24
+
 ### Changed
 - **The converter refuses a project it would draw wrongly.** A pack that uses the per-part Inheritance
   Settings SpriteStudio 6 deprecated, or a text part set as a mask, now fails with an error naming the

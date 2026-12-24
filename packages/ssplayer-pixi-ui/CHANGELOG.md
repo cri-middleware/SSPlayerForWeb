@@ -6,6 +6,8 @@ All notable changes to `@spritestudio/ssplayer-pixi-ui` are documented here. The
 
 ## [Unreleased]
 
+## [7.0.0] - 2026-12-24
+
 ### Changed
 - **It comes with `@spritestudio/ssplayer-pixi` 7.0.0.** What changed in how a button's animation plays
   is in [that package's changelog](https://github.com/cri-middleware/SSPlayerForWeb/blob/main/packages/ssplayer-pixi/CHANGELOG.md).

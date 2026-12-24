@@ -15,7 +15,7 @@ the bundled sample MZ project in your browser.
 ## 1. Install
 
 1. Download
-   [`ssplayer-rmmz-plugin-7.0.0-beta.1.zip`](https://github.com/cri-middleware/SSPlayerForWeb/releases/download/ssplayer-rmmz-v7.0.0-beta.1/ssplayer-rmmz-plugin-7.0.0-beta.1.zip);
+   [`ssplayer-rmmz-plugin-7.0.0.zip`](https://github.com/cri-middleware/SSPlayerForWeb/releases/download/ssplayer-rmmz-v7.0.0/ssplayer-rmmz-plugin-7.0.0.zip);
    other versions are on [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-rmmz&expanded=true). It holds `ssplayer-rpgmakermz.js`, `ssruntime_bg.wasm` and
    `ssconverter_bg.wasm`.
 2. Unzip it and copy the three files themselves — not a folder around them — into your project's

@@ -6,6 +6,8 @@ All notable changes to `ssplayer-rmmz` are documented here. The format is based 
 
 ## [Unreleased]
 
+## [7.0.0] - 2026-12-24
+
 ### Changed
 - **Independently played instances and effects stop when the animation does.** *Pause SS* holds them
   with the rest of the picture. Before, they ran on through a pause.

@@ -24,7 +24,7 @@ the [TyranoScript guide](https://cri-middleware.github.io/SSPlayerForWeb/usage/t
 You need a TyranoScript project, and a project made in **SpriteStudio 7.6 or later**.
 
 1. **Install**: Download
-   [`ssplayer-tyranoscript-plugin-7.0.0-beta.2.zip`](https://github.com/cri-middleware/SSPlayerForWeb/releases/download/ssplayer-tyranoscript-v7.0.0-beta.2/ssplayer-tyranoscript-plugin-7.0.0-beta.2.zip);
+   [`ssplayer-tyranoscript-plugin-7.0.0.zip`](https://github.com/cri-middleware/SSPlayerForWeb/releases/download/ssplayer-tyranoscript-v7.0.0/ssplayer-tyranoscript-plugin-7.0.0.zip);
    other versions are on [GitHub Releases](https://github.com/cri-middleware/SSPlayerForWeb/releases?q=ssplayer-tyranoscript&expanded=true). Unzip it and copy the
    `ssplayer/` folder inside into your project's `data/others/plugin/`, keeping its name —
    `[plugin name="ssplayer"]` looks for it there.
