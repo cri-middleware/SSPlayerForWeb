@@ -1962,10 +1962,10 @@ export abstract class InternalPlayerBase<T extends InternalPlayerBase<T>> {
      *
      * It evaluates nothing, so an override reads back from the next frame
      * evaluated, as it is drawn. Evaluating here would also change what the next
-     * update builds: an `OverwriteOnNextKeyframe` override set right after
-     * {@link play} or a seek goes back to the animation if any frame is built
-     * before that update. Returns false for a known part before any frame has
-     * been evaluated, and null when the part is unknown.
+     * update builds: an `OverwriteOnNextKeyframe` override set right after a
+     * seek goes back to the animation if any frame is built before that update.
+     * Returns false for a known part before any frame has been evaluated, and
+     * null when the part is unknown.
      */
     public isPartHidden(part: number | string): boolean | null {
         const index = this.resolveKnownPartIndex(part);
