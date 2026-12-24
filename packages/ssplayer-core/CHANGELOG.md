@@ -16,6 +16,8 @@ All notable changes to `@spritestudio/ssplayer-core` are documented here. The fo
   without `play()`, and after a `stop()` straight after `play()`.
 - **`SSWebAudioManager` plays the loaded pack's own sounds.** After another pack was loaded, a sound
   name both packs use went on playing the first pack's file.
+- **An `OverwriteOnNextKeyframe` override set right after `play()` holds until the next keyframe.** When
+  a frame was drawn before the first update, the start frame's own key took the override back.
 
 ## [7.0.0-beta.2] - 2026-12-02
 

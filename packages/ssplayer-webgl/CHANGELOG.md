@@ -20,6 +20,8 @@ All notable changes to `@spritestudio/ssplayer-webgl` are documented here. The f
   `play()`.
 - **A pack plays its own sounds.** After another pack was loaded, a sound name both packs use went on
   playing the first pack's file.
+- **An `OverwriteOnNextKeyframe` override set right after `play()` holds until the next keyframe.** When
+  a frame was drawn before the first update, the start frame's own key took the override back.
 
 ## [7.0.0-beta.2] - 2026-12-02
 
