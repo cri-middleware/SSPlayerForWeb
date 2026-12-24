@@ -144,9 +144,9 @@ SpriteStudio のサウンドイベントは TyranoScript 自身の音声再生�
 [ss_init soundsource="ssab"]
 ```
 
-SpriteStudio のプロジェクトの音声は **mp3** を勧めます。主要なブラウザで再生できる形式です。
+`soundsource=` を指定しないときは、`data/sound/` にある、SpriteStudio のサウンドリストでの名前と同じ名前のファイルを再生します。名前が `attack` なら `data/sound/attack.mp3` などです。ゲームのほかの効果音と同じフォルダーで管理したいときに使ってください。別のフォルダーなら `sounddir=` を指定します。
 
-`soundsource=` を指定しないときは、`data/sound/<名前>.ogg` を再生します。`<名前>` は SpriteStudio のサウンドリストでの名前です。ゲームのほかの効果音と同じフォルダーで管理したいときは、この名前で音声ファイルを置いてください。mp3 なら `[ss_init soundext="mp3"]`、別のフォルダーなら `sounddir=` を指定します。
+**どちらの場合も、使える形式は TyranoScript と同じ mp3・ogg・m4a・wav です。** 主要なブラウザで再生できる **mp3** を勧めます。`data/sound/` では ogg・mp3・m4a・wav の順に探し、最初に再生できたものを使います。`[ss_init soundext="mp3"]` のように指定すると、その形式だけを探します。
 
 音量は `sevolume=` に 0〜1 で指定でき、`audio="false"` で無効になります。`[ss_init]` の設定は、その後に作るプレイヤーから効きます。
 

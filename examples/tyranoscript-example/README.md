@@ -189,8 +189,8 @@ See the package README for details.
 
 SpriteStudio's sound events play through the howler bundled with TyranoScript. With
 `[ss_init soundsource="ssab"]` the sounds the conversion wrote beside the `.ssab`, or embedded in it,
-play as they are. Without it, a SpriteStudio sound name resolves to `data/sound/<name>.ogg` (adjust
-with `sounddir=` and `soundext=`). `sevolume=` sets the volume, and `audio="false"` turns sound off.
+play as they are. Without it, a sound is the file of its SpriteStudio name in `data/sound/`, as mp3,
+ogg, m4a or wav (adjust with `sounddir=` and `soundext=`). `sevolume=` sets the volume, and `audio="false"` turns sound off.
 The sample's Ringo has no sound, so nothing plays.
 
 TyranoBuilder's `.tbp` is covered by [ssplayer-tyranobuilder](../../packages/ssplayer-tyranobuilder/README.md).

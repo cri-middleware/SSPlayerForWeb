@@ -168,8 +168,8 @@ TyranoScript 標準の `[anim]` / `[kanim]` がそのまま使えます**（本�
 ### 音声
 
 SS の音声イベントは TyranoScript 同梱の howler で再生されます。`[ss_init soundsource="ssab"]` を書くと、
-変換で `.ssab` の隣に出力された音声や、`.ssab` に埋め込んだ音声がそのまま鳴ります。書かないときは、SS のサウンド名が
-`data/sound/<name>.ogg` に解決されます（`sounddir=`・`soundext=` で変更）。音量は `sevolume=`、無効化は `audio="false"` です。
+変換で `.ssab` の隣に出力された音声や、`.ssab` に埋め込んだ音声がそのまま鳴ります。書かないときは、`data/sound/` の
+SS のサウンド名と同じ名前のファイル（mp3・ogg・m4a・wav）が鳴ります（`sounddir=`・`soundext=` で変更）。音量は `sevolume=`、無効化は `audio="false"` です。
 本サンプルの Ringo には音声が無いため鳴りません。
 
 ティラノビルダー `.tbp` には [ssplayer-tyranobuilder](../../packages/ssplayer-tyranobuilder/README.ja.md) で対応しています。

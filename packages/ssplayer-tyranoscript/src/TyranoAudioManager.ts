@@ -9,8 +9,8 @@ import { resolveDataPath } from './storagePath.js';
 // flow, and howler is always present in a TyranoScript project.
 //
 // Sound files live in the Tyrano project (default `data/sound/`); an SS sound
-// name maps to `<dir>/<name>.<ext>` under `data/`, resolved the way every other
-// path in this adapter is, unless a custom `resolve` is given. With `source: 'ssab'`
+// name maps to `<dir>/<name>` under `data/`, in any format TyranoScript plays,
+// resolved the way every other path in this adapter is, unless a custom `resolve` is given. With `source: 'ssab'`
 // the pack's own files play instead: beside the `.ssab`, or embedded in it.
 //
 // One manager per player. The player's own teardown calls `stopAll()` on its
@@ -41,8 +41,20 @@ interface HowlLike {
   unload(): void;
 }
 interface HowlCtor {
-  new (opts: { src: string[]; format?: string[]; loop?: boolean; volume?: number; html5?: boolean }): HowlLike;
+  new (opts: {
+    src: string[];
+    format?: string[];
+    volume?: number;
+    onload?: () => void;
+    onloaderror?: () => void;
+  }): HowlLike;
 }
+
+/** The formats TyranoScript plays, in the order a sound without an extension is looked for. */
+const TYRANO_FORMATS = ['ogg', 'mp3', 'm4a', 'wav'];
+
+/** Which file a sound turned out to be, so only the first player has to look. */
+const foundFiles = new Map<string, string>();
 
 /** Where the sound files come from: a folder under `data/`, or the converted `.ssab`. */
 export type TyranoSoundSource = 'folder' | 'ssab';
@@ -55,7 +67,7 @@ export interface TyranoAudioOptions {
   source?: TyranoSoundSource;
   /** Folder under `data/` holding the sound files. Default `'sound'`. */
   dir?: string;
-  /** Extension appended when the SS sound name has none. Default `'ogg'`. */
+  /** The one extension to look for. Default: any format TyranoScript plays. */
   ext?: string;
   /** Master volume (0..1) applied to SS-triggered sounds. Default `1`. */
   volume?: number;
@@ -75,15 +87,19 @@ export class TyranoAudioManager implements IAudioManager {
   /** What the pack said about each sound, by name. Filled only for `source: 'ssab'`. */
   private readonly packSounds = new Map<string, { url: string; format?: string[]; embedded: boolean }>();
 
+  /** Play counts asked for while a sound's file is still being looked for, by the key in `howls`. */
+  private readonly waiting = new Map<string, number[]>();
+
   constructor(private readonly opts: TyranoAudioOptions = {}) {}
 
-  /** Resolve an SS sound name to a fetchable URL (Tyrano `data/sound/` by default). */
-  private urlFor(name: string): string {
+  /** The URLs a sound may be at, in the order to try them. The first is its key in `howls`. */
+  private urlsFor(name: string): string[] {
     const fromPack = this.packSounds.get(name);
-    if (fromPack) return fromPack.url;
-    if (this.opts.resolve) return this.opts.resolve(name);
-    const file = /\.[a-z0-9]+$/i.test(name) ? name : `${name}.${this.opts.ext ?? 'ogg'}`;
-    return resolveDataPath(`${this.opts.dir ?? 'sound'}/${file}`);
+    if (fromPack) return [fromPack.url];
+    if (this.opts.resolve) return [this.opts.resolve(name)];
+    const extensions = this.opts.ext ? [this.opts.ext] : TYRANO_FORMATS;
+    const files = /\.[a-z0-9]+$/i.test(name) ? [name] : extensions.map((ext) => `${name}.${ext}`);
+    return files.map((file) => resolveDataPath(`${this.opts.dir ?? 'sound'}/${file}`));
   }
 
   /** What a sound plays at right now: this manager's volume × the game's SE volume. */
@@ -94,17 +110,44 @@ export class TyranoAudioManager implements IAudioManager {
   }
 
   private howlFor(name: string): HowlLike | null {
-    const url = this.urlFor(name);
+    const urls = this.urlsFor(name);
+    const existing = this.howls.get(urls[0]);
+    if (existing) return existing;
     const Howl = (globalThis as { Howl?: HowlCtor }).Howl;
     if (!Howl) {
       console.warn('[TyranoAudioManager] window.Howl (howler.js) not found — is this running inside TyranoScript?');
       return null;
     }
-    let h = this.howls.get(url);
-    if (!h) {
-      h = new Howl({ src: [url], format: this.packSounds.get(name)?.format, volume: this.currentVolume() });
-      this.howls.set(url, h);
-    }
+    this.waiting.set(urls[0], []);
+    const found = foundFiles.get(urls[0]);
+    return this.open(Howl, urls[0], found ? [found] : urls, this.packSounds.get(name)?.format);
+  }
+
+  /** Load the first URL; when it is missing or the browser cannot play it, go on to the next. */
+  private open(Howl: HowlCtor, key: string, [url, ...rest]: string[], format?: string[]): HowlLike {
+    const h: HowlLike = new Howl({
+      src: [url],
+      format,
+      volume: this.currentVolume(),
+      onload: () => {
+        if (this.howls.get(key) !== h) return;
+        this.waiting.delete(key);
+        if (url !== key) foundFiles.set(key, url);
+      },
+      onloaderror: () => {
+        if (this.howls.get(key) !== h) return;
+        const plays = this.waiting.get(key) ?? [];
+        if (rest.length === 0) {
+          this.waiting.delete(key);
+          console.warn(`[TyranoAudioManager] could not load the sound "${key}"${key === url ? '' : ' in any format'}.`);
+          return;
+        }
+        h.unload();
+        const next = this.open(Howl, key, rest, format);
+        for (const loopNum of plays) this.start(next, loopNum);
+      },
+    });
+    this.howls.set(key, h);
     return h;
   }
 
@@ -146,6 +189,11 @@ export class TyranoAudioManager implements IAudioManager {
   play(name: string, loopNum = 1): void {
     const h = this.howlFor(name);
     if (!h) return;
+    this.waiting.get(this.urlsFor(name)[0])?.push(loopNum);
+    this.start(h, loopNum);
+  }
+
+  private start(h: HowlLike, loopNum: number): void {
     h.volume(this.currentVolume());
     let more = Math.max(1, loopNum) - 1;
     const id = h.play();
@@ -169,9 +217,10 @@ export class TyranoAudioManager implements IAudioManager {
 
   release(names: string[]): void {
     for (const name of names) {
-      const url = this.urlFor(name);
-      this.howls.get(url)?.unload();
-      this.howls.delete(url);
+      const [key] = this.urlsFor(name);
+      this.howls.get(key)?.unload();
+      this.howls.delete(key);
+      this.waiting.delete(key);
       this.forgetPackSound(name);
     }
   }
@@ -179,12 +228,14 @@ export class TyranoAudioManager implements IAudioManager {
   releaseAll(): void {
     for (const h of this.howls.values()) h.unload();
     this.howls.clear();
+    this.waiting.clear();
     for (const name of [...this.packSounds.keys()]) this.forgetPackSound(name);
   }
 
   /** Stop every sound this manager is playing, and the plays still due after them. */
   stopAll(): void {
     for (const h of this.howls.values()) h.off('end').stop();
+    for (const plays of this.waiting.values()) plays.length = 0;
   }
 
   /**

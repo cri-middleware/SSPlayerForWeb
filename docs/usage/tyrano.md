@@ -203,12 +203,14 @@ files written beside the `.ssab`, or the ones an Embedded `.ssab` contains:
 [ss_init soundsource="ssab"]
 ```
 
-**mp3** is the format to prefer for the sounds in your SpriteStudio project, as every major browser
-plays it.
+Without `soundsource=`, a sound is the file in `data/sound/` with the sound's name in SpriteStudio's
+sound list: `attack` is `data/sound/attack.mp3`, for example. Use this to keep the files with the
+game's other sound effects. `sounddir=` selects another folder.
 
-Without `soundsource=`, a sound is the file `data/sound/<name>.ogg`, where `<name>` is its name in
-SpriteStudio's sound list. Put the files there under those names to keep them with the game's other
-sound effects. For mp3, set `[ss_init soundext="mp3"]`; for another folder, `sounddir=`.
+**Either way, the formats are the ones TyranoScript plays: mp3, ogg, m4a and wav.** **mp3** is the one
+to prefer, as every major browser plays it. In `data/sound/` the plugin looks for ogg, mp3, m4a and
+wav in that order and uses the first that plays; `[ss_init soundext="mp3"]` has it look for that
+format only.
 
 `sevolume=` sets the volume, from 0 to 1, and `audio="false"` turns sound off. `[ss_init]` settings apply to
 players created after it.
