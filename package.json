@@ -17,7 +17,7 @@
   },
   "devDependencies": {
     "rimraf": "^6.1.6",
-    "tsdown": "0.23.11",
+    "tsdown": "0.23.12",
     "typescript": "^7.1.2"
   },
   "license": "BSD-3-Clause"
