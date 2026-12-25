@@ -47,6 +47,7 @@ export class SSGroupAlpha {
   private framebuffer: WebGLFramebuffer | null = null;
   private texture: WebGLTexture | null = null;
   private scissored = false;
+  private target: WebGLFramebuffer | null = null;
   private width = 0;
   private height = 0;
 
@@ -71,6 +72,8 @@ export class SSGroupAlpha {
    */
   public begin(width: number, height: number): void {
     const gl = this.gl;
+    // On a context the host owns, the surface may be drawing into its framebuffer.
+    this.target = gl.getParameter(gl.FRAMEBUFFER_BINDING) as WebGLFramebuffer | null;
     this.ensureTarget(width, height);
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.framebuffer);
@@ -83,7 +86,7 @@ export class SSGroupAlpha {
   }
 
   /**
-   * Return to the default framebuffer and composite what was drawn, at `alpha`.
+   * Return to the framebuffer {@link begin} found bound and composite what was drawn, at `alpha`.
    *
    * Covers the whole target for the same reason {@link begin} clears all of it:
    * the player's box says where it sits, not how far it reaches. Anything the
@@ -92,7 +95,8 @@ export class SSGroupAlpha {
    */
   public end(alpha: number): void {
     const gl = this.gl;
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.target);
+    this.target = null;
     if (this.scissored) gl.enable(gl.SCISSOR_TEST);
     this.ensureProgram();
 

@@ -2,12 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { SSGroupAlpha } from './SSGroupAlpha.js';
 
 /** A context that names its constants, answers everything, and records the state changes. */
-function fakeGl(scissorOn: boolean) {
+function fakeGl(scissorOn: boolean, target: unknown = null) {
+  let bound = target;
   const calls: string[] = [];
   let scissor = scissorOn;
   const gl = new Proxy({} as Record<string, unknown>, {
     get(_, key: string) {
       if (/^[A-Z0-9_]+$/.test(key)) return key;
+      if (key === 'getParameter') return (name: string) => (name === 'FRAMEBUFFER_BINDING' ? bound : null);
+      if (key === 'bindFramebuffer') return (_: string, fb: unknown) => { bound = fb; };
       if (key === 'isEnabled') return () => scissor;
       if (key === 'enable') return (cap: string) => { if (cap === 'SCISSOR_TEST') scissor = true; calls.push(`enable ${cap}`); };
       if (key === 'disable') return (cap: string) => { if (cap === 'SCISSOR_TEST') scissor = false; calls.push(`disable ${cap}`); };
@@ -16,7 +19,7 @@ function fakeGl(scissorOn: boolean) {
       return () => ({});
     },
   });
-  return { gl: gl as unknown as WebGLRenderingContext, calls };
+  return { gl: gl as unknown as WebGLRenderingContext, calls, bound: () => bound };
 }
 
 describe('SSGroupAlpha', () => {
@@ -46,5 +49,16 @@ describe('SSGroupAlpha', () => {
     const equation = calls.indexOf('equation FUNC_ADD FUNC_ADD');
     expect(equation).toBeGreaterThanOrEqual(0);
     expect(equation).toBeLessThan(calls.indexOf('draw scissor=false'));
+  });
+
+  it.each([null, { host: 'framebuffer' }])('composites into the framebuffer it found bound: %o', (target) => {
+    const { gl, bound } = fakeGl(false, target);
+    const group = new SSGroupAlpha(gl);
+    for (let frame = 0; frame < 2; frame++) {
+      group.begin(320, 240);
+      expect(bound()).not.toBe(target);
+      group.end(0.5);
+      expect(bound()).toBe(target);
+    }
   });
 });

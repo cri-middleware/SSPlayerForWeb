@@ -244,6 +244,8 @@ export class SSPlayer {
   private readonly _frameListeners = new ListenerSet<number>();
   // Guards the one-time default-audio auto-wire (see ensureAutoAudio).
   private _audioAutoWired = false;
+  /** The audio manager made for this player, which it closes. */
+  private _ownAudio: { close(): void } | null = null;
 
   /**
    * Prefer {@link SSSurface.createPlayer}. Constructing directly is equivalent —
@@ -442,8 +444,11 @@ export class SSPlayer {
     this._audioAutoWired = true;
     try {
       const { SSWebAudioManager } = await import('@spritestudio/ssplayer-core/audio');
+      if (this.internalPlayer.destroyed) return;
+      const audio = new SSWebAudioManager();
+      this._ownAudio = audio;
       // bindToPlayer sets `this.audioManager` and subscribes onAudio → play.
-      new SSWebAudioManager().bindToPlayer(this);
+      audio.bindToPlayer(this);
       // Attaching starts the pack's sound preload; finish it here so callers of
       // load() get the sounds in memory, not merely on their way.
       await this.internalPlayer.preloadSounds();
@@ -1321,6 +1326,7 @@ export class SSPlayer {
     this.surface.remove(this);
     this.onDestroy?.();
     this.internalPlayer?.destroy();
+    this._ownAudio?.close();
     this.resourceManager.destroy();
   }
 }

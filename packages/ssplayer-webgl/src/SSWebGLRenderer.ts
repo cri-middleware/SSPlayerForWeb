@@ -298,10 +298,15 @@ export class SSWebGLRenderer {
   /**
    * Rebuild all GL objects after a `webglcontextrestored` event.
    * The old programs / buffers / VAO handles died with the context; recreate them
-   * from the retained capability flags. Textures are the resource manager's job
+   * from the retained capability flags. A loss also switches WebGL1's extensions
+   * off, so they are asked for again. Textures are the resource manager's job
    * (SSWebGLResourceManager.restoreContext), orchestrated by SSPlayer.
    */
   public restoreContext(): void {
+    if (!this._isWebGL2) {
+      if (this._uint32Index) this.gl.getExtension('OES_element_index_uint');
+      if (this._vaoExt) this._vaoExt = this.gl.getExtension('OES_vertex_array_object');
+    }
     this._createGLResources();
   }
 

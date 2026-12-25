@@ -216,6 +216,8 @@ export class SSPlayer extends Container {
     private readonly _signalListeners = new ListenerSet<SSSignalEvent>();
     private readonly _audioListeners = new ListenerSet<SSAudioEvent>();
     private readonly _animStartedListeners = new ListenerSet();
+    /** The audio manager made for this player, which it closes. */
+    private _ownAudio: SSWebAudioManager | null = null;
     private readonly _animFinishedListeners = new ListenerSet();
     private readonly _animLoopedListeners = new ListenerSet();
     private readonly _frameListeners = new ListenerSet<number>();
@@ -607,6 +609,7 @@ export class SSPlayer extends Container {
         if (this.internalPlayer) {
             this.internalPlayer.destroy();
         }
+        this._ownAudio?.close();
         // The shaders and pooled meshes first: they hold the textures and mask
         // render targets freed below, and PixiJS warns for every one freed while
         // still bound.
@@ -719,10 +722,12 @@ export class SSPlayer extends Container {
      * so that projects without audio don't waste resources creating AudioContexts.
      */
     private async ensureAutoAudio() {
+        if (this.internalPlayer.destroyed) return;
         const sounds = this.internalPlayer.runtimeManager.getSounds();
         if (sounds.length > 0 && !this.audioManager) {
+            this._ownAudio = new SSWebAudioManager();
             // bindToPlayer sets `this.audioManager` and subscribes onAudio → play.
-            new SSWebAudioManager().bindToPlayer(this);
+            this._ownAudio.bindToPlayer(this);
             // Attaching starts the preload; finish it here so `load()` still means
             // "everything this pack needs is in memory" and setAnimation stays sync.
             await this.internalPlayer.preloadSounds();

@@ -284,10 +284,11 @@ export class SSSurface {
         // Components, not `player.box` — that getter allocates.
         const bx = player.boxX, by = player.boxY, bw = player.boxW, bh = player.boxH;
         gl.enable(gl.SCISSOR_TEST);
-        // Scissor is Y-up from the bottom-left; boxes are Y-down from the top-left.
+        // Scissor is Y-up from the bottom-left; boxes are Y-down from the top-left,
+        // which `flipY` draws at the bottom.
         gl.scissor(
           Math.round(bx),
-          Math.round(this.canvas.height - (by + bh)),
+          Math.round(flipY ? by : this.canvas.height - (by + bh)),
           Math.max(0, Math.round(bw)),
           Math.max(0, Math.round(bh)),
         );

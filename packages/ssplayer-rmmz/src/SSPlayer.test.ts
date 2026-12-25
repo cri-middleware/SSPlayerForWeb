@@ -111,3 +111,49 @@ describe('SSPlayer.update', () => {
     expect(fake.order).toEqual(['update']);
   });
 });
+
+describe('setCellmapTexture', () => {
+  const bitmap = (name: string) => {
+    const listeners: ((b: unknown) => void)[] = [];
+    const self = {
+      canvas: name, width: 1, height: 1, isReady: () => false, isError: () => false,
+      addLoadListener: (listener: (b: unknown) => void) => { listeners.push(listener); },
+    };
+    return { self: self as never, finish: () => listeners.forEach((listener) => listener(self)) };
+  };
+  const wire = () => {
+    const player = makePlayer(0);
+    const upload = vi.fn();
+    Object.assign(player.internalPlayer, { destroyed: false, setCellmapTexture: vi.fn() });
+    Object.assign(player.resourceManager, { setOverrideTextureFromSource: upload });
+    return { player, upload };
+  };
+
+  it('uploads a bitmap once it has loaded, and only the last one asked for', () => {
+    const { player, upload } = wire();
+    const [a, b] = [bitmap('a'), bitmap('b')];
+    player.setCellmapTexture('c', a.self);
+    player.setCellmapTexture('c', b.self);
+    b.finish();
+    a.finish();
+    expect(upload).toHaveBeenCalledExactlyOnceWith(0, 'b', 1, 1);
+  });
+
+  it('keeps the original restored while the bitmap was loading', () => {
+    const { player, upload } = wire();
+    const a = bitmap('a');
+    player.setCellmapTexture('c', a.self);
+    player.setCellmapTexture('c', null);
+    a.finish();
+    expect(upload).not.toHaveBeenCalled();
+  });
+
+  it('drops a bitmap that loads after the player was destroyed', () => {
+    const { player, upload } = wire();
+    const a = bitmap('a');
+    player.setCellmapTexture('c', a.self);
+    Object.assign(player.internalPlayer, { destroyed: true });
+    a.finish();
+    expect(upload).not.toHaveBeenCalled();
+  });
+});

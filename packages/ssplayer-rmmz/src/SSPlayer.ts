@@ -547,18 +547,31 @@ export class SSPlayer extends (ContainerBase as { new (): PixiContainer }) {
    * child's sub-animation is replaced there too.
    */
   public setCellmapTexture(cellmapName: string, bitmap: RMMZBitmap | null): void {
+    const hash = hashString(cellmapName);
+    // The last call for a name wins, also over a bitmap that is still loading.
+    this._pendingBitmaps.delete(hash);
     if (bitmap === null) {
       this.internalPlayer.setCellmapTexture(cellmapName, null);
       return;
     }
-    const hash = hashString(cellmapName);
     const upload = (bmp: RMMZBitmap) => {
       if (bmp.isError()) return;
       this.resourceManager.setOverrideTextureFromSource(hash, bmp.canvas, bmp.width, bmp.height);
     };
-    if (bitmap.isReady()) upload(bitmap);
-    else bitmap.addLoadListener(upload);
+    if (bitmap.isReady()) {
+      upload(bitmap);
+      return;
+    }
+    this._pendingBitmaps.set(hash, bitmap);
+    bitmap.addLoadListener((bmp) => {
+      if (this.internalPlayer.destroyed || this._pendingBitmaps.get(hash) !== bitmap) return;
+      this._pendingBitmaps.delete(hash);
+      upload(bmp);
+    });
   }
+
+  /** The bitmap each texture name still waits for, by name hash. */
+  private readonly _pendingBitmaps = new Map<number, RMMZBitmap>();
 
   /** The current runtime texture override for `cellmapName` (never the original), or undefined. */
   public getCellmapTexture(cellmapName: string): SSTextureEntry | undefined {
