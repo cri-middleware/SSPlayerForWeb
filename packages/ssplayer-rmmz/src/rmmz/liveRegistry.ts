@@ -62,16 +62,21 @@ export function armLiveChain(pictureId: number, unsub: Unsubscribe, holdsEnd = f
   e.chainHoldsEnd = holdsEnd;
 }
 
-/** Cancel this picture's pending follow-up and any command held for its load. */
-export function clearLiveChain(pictureId: number): void {
+/**
+ * Cancel this picture's pending follow-up and any command held for its load.
+ * Returns whether a follow-up was pending: the player is then on an animation
+ * the picture's data does not name, and nothing will take it off.
+ */
+export function clearLiveChain(pictureId: number): boolean {
   const e = entries.get(pictureId);
-  if (!e) return;
+  if (!e) return false;
   e.deferred = undefined;
   e.chainHoldsEnd = false;
-  if (!e.chain) return;
+  if (!e.chain) return false;
   const off = e.chain;
   e.chain = undefined;
   off();
+  return true;
 }
 export function getLivePlayer(pictureId: number): SSPlayer | undefined {
   return entries.get(pictureId)?.player;
