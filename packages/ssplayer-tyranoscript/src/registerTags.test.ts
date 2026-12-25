@@ -603,7 +603,32 @@ describe('registerSSTags', () => {
     const [chr, bg] = FakeSSPlayer.instances; // insertion order: chr then bg
     expect(chr.play).toHaveBeenCalled(); // was playing → resume playback
     expect(bg.pause).toHaveBeenCalled(); // was paused → stay paused
-    expect(bg.play).not.toHaveBeenCalled();
+    // Paused, not stopped: [ss_resume] has to be able to carry it on.
+    expect(bg).toMatchObject({ isPlaying: true, isPausing: true });
+    expect(savedSlot(h).bg).toMatchObject({ playing: false, paused: true });
+  });
+
+  it('ss_restore leaves a stopped player stopped, and one from a save without `paused`', async () => {
+    const h = await withPlayer();
+    await runTag(h.tags.ss_stop, { name: 'chr' }, h.nextOrder);
+    expect(savedSlot(h).chr).toMatchObject({ playing: false, paused: false });
+    await runTag(h.tags.ss_restore, {}, h.nextOrder);
+    expect(FakeSSPlayer.instances.at(-1)!.isPlaying).toBe(false);
+
+    delete (savedSlot(h).chr as Partial<SavedPlayer>).paused;
+    await runTag(h.tags.ss_restore, {}, h.nextOrder);
+    expect(FakeSSPlayer.instances.at(-1)!.isPlaying).toBe(false);
+  });
+
+  it('ss_restore keeps the follow-up of a paused player for when it is resumed', async () => {
+    const h = await withPlayer();
+    await runTag(h.tags.ss_play, { name: 'chr', anime: 'Anime_1', next: 'Anime_2' }, h.nextOrder);
+    await runTag(h.tags.ss_pause, { name: 'chr' }, h.nextOrder);
+    await runTag(h.tags.ss_restore, {}, h.nextOrder);
+    const p = FakeSSPlayer.instances.at(-1)!;
+    await runTag(h.tags.ss_resume, { name: 'chr' }, h.nextOrder);
+    p._fireEnd();
+    expect(p.setAnimation).toHaveBeenLastCalledWith('Anime_2');
   });
 
   it('restores by itself when the engine loads a save, without make.ks', async () => {
@@ -937,6 +962,44 @@ describe('registerSSTags', () => {
     await runTag(h.tags.ss_wait, { name: 'chr' }, h.nextOrder);
     // runTag already asserts nextOrder fired; no listeners needed.
     expect(p.isPlaying).toBe(false);
+  });
+
+  // A hidden character's animation stands still, so its end, its signals and its
+  // fades never come, and a wait on one stopped the scenario for good.
+  describe('waiting on a hidden character', () => {
+    const waits: [string, Record<string, unknown>][] = [
+      ['ss_wait', {}],
+      ['ss_wait_signal', { command: 'hit' }],
+      ['ss_track_fade', { track: '1', alpha: '1', time: '400' }],
+    ];
+
+    it.each(waits)('%s moves on at once', async (tag, pm) => {
+      const h = await withPlayer();
+      await runTag(h.tags.ss_track, { name: 'chr', track: '1', anime: 'Anime_1' }, h.nextOrder);
+      await runTag(h.tags.ss_hide, { name: 'chr' }, h.nextOrder);
+      await runTag(h.tags[tag], { ...h.tags[tag].pm, name: 'chr', ...pm }, h.nextOrder);
+      expect(h.error).not.toHaveBeenCalled();
+    });
+
+    it.each(waits)('%s moves on when the character is hidden, or its layer, during the wait', async (tag, pm) => {
+      for (const hide of [(el: HTMLElement) => el, (el: HTMLElement) => el.parentElement!]) {
+        const h = await withPlayer();
+        await runTag(h.tags.ss_track, { name: 'chr', track: '1', anime: 'Anime_1' }, h.nextOrder);
+        const before = h.nextOrder.mock.calls.length;
+        h.tags[tag].start({ ...h.tags[tag].pm, name: 'chr', ...pm });
+        await new Promise((r) => setTimeout(r, 60));
+        expect(h.nextOrder).toHaveBeenCalledTimes(before);
+
+        hide(FakeSSPlayer.instances.at(-1)!.element).style.display = 'none';
+        await vi.waitFor(() => expect(h.nextOrder).toHaveBeenCalledTimes(before + 1));
+        expect(h.error).not.toHaveBeenCalled();
+        // The end of the animation, once shown again, must not advance it twice.
+        FakeSSPlayer.instances.at(-1)!._fireEnd();
+        expect(h.nextOrder).toHaveBeenCalledTimes(before + 1);
+        __resetStateForTest();
+        document.body.replaceChildren();
+      }
+    });
   });
 
   it('ss_pos repositions instantly via setTransform and updates the save slot', async () => {
