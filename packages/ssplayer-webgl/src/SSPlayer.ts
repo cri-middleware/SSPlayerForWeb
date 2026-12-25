@@ -360,6 +360,7 @@ export class SSPlayer {
     textures: Map<number, TexImageSource | ArrayBuffer | string>,
   ): Promise<void> {
     this.internalPlayer.bindResource(new Uint8Array(ssab));
+    const generation = this.internalPlayer.bindGeneration;
     for (const [hash, src] of textures.entries()) {
       if (typeof src === 'string') {
         await this.resourceManager.loadTexture(src, hash);
@@ -368,6 +369,8 @@ export class SSPlayer {
       } else {
         this.resourceManager.bindTextureSource(src as TexImageSource, hash, (src as any).width as number, (src as any).height as number);
       }
+      // Another pack was bound meanwhile, and the rest belong to this one.
+      if (generation !== this.internalPlayer.bindGeneration) return;
     }
     // Finish the pack's asset load here, like `load()` does, so `setAnimation`
     // stays a pure runtime switch. Textures the caller just supplied are already

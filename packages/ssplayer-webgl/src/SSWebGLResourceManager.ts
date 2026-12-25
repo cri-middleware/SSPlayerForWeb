@@ -39,6 +39,10 @@ export class SSWebGLResourceManager implements IResourceManager {
   // therefore delete; an override supplied as a ready SSTextureEntry is
   // caller-owned and left untouched.
   private overrideOwned = new Set<number>();
+  // Counts reset() and destroy(). A load compares it after its await: a texture
+  // that arrives for a pack no longer bound would otherwise take the place of
+  // the new pack's, whose cell maps can have the same hash.
+  protected generation = 0;
 
   constructor(
     private gl: WebGLRenderingContext | WebGL2RenderingContext,
@@ -48,13 +52,24 @@ export class SSWebGLResourceManager implements IResourceManager {
   public async loadTexture(url: string, hash: number): Promise<void> {
     if (this.textures.has(hash)) return;
     this.sources.set(hash, { kind: 'url', url });
+    const generation = this.generation;
     if (this.shared) {
       // Shared: one upload per URL across the whole surface. Not recorded in
       // `owned`, so destroying this player leaves it for its siblings.
-      this.textures.set(hash, await this.shared.acquire(url, (u) => this.uploadFromUrl(u)));
+      const entry = await this.shared.acquire(url, (u) => this.uploadFromUrl(u));
+      if (generation === this.generation) this.textures.set(hash, entry);
       return;
     }
-    this.textures.set(hash, await this.uploadFromUrl(url));
+    this.bindOwned(hash, await this.uploadFromUrl(url), generation);
+  }
+
+  /** Bind a texture this manager uploaded, or free it when its pack is gone. */
+  private bindOwned(hash: number, entry: SSTextureEntry, generation: number): void {
+    if (generation !== this.generation) {
+      this.gl.deleteTexture(entry.tex);
+      return;
+    }
+    this.textures.set(hash, entry);
     this.owned.add(hash);
   }
 
@@ -68,8 +83,8 @@ export class SSWebGLResourceManager implements IResourceManager {
   public async loadTextureFromBytes(bytes: Uint8Array, hash: number): Promise<void> {
     if (this.textures.has(hash)) return;
     this.sources.set(hash, { kind: 'bytes', bytes });
-    this.textures.set(hash, await this.uploadFromBytes(bytes));
-    this.owned.add(hash);
+    const generation = this.generation;
+    this.bindOwned(hash, await this.uploadFromBytes(bytes), generation);
   }
 
   public bindTextureSource(source: TexImageSource, hash: number, width: number, height: number): void {
@@ -227,6 +242,7 @@ export class SSWebGLResourceManager implements IResourceManager {
   }
 
   public reset(): void {
+    this.generation++;
     this.clearOverrides();
     this.deleteOwned();
     this.textures.clear();
@@ -239,6 +255,7 @@ export class SSWebGLResourceManager implements IResourceManager {
    * the cache when it goes.
    */
   public destroy(): void {
+    this.generation++;
     this.clearOverrides();
     this.deleteOwned();
     this.textures.clear();

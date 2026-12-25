@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, it, expect, vi } from 'vitest';
-import { initializeWasm, SSABResource } from '../src/SSRuntimeManager.js';
+import { initializeWasm } from '../src/SSRuntimeManager.js';
 import { DirectInternalPlayer } from '../src/DirectInternalPlayer.js';
 import type { IResourceManager } from '../src/IResourceManager.js';
 import { CONVERTER_WASM, RUNTIME_WASM, convert, effectQuads, sdkProject, textures } from './real-runtime.js';
@@ -187,7 +187,7 @@ describe.skipIf(!existsSync(RUNTIME_WASM) || !existsSync(CONVERTER_WASM) || !exi
             player.destroy();
         }, 120_000);
 
-        it('frees what a load still running for the old pack resolves, and keeps it from the new pack', async () => {
+        it('keeps no instance pack that arrives for the old pack, in its registry or the new one', async () => {
             await initializeWasm(readFileSync(RUNTIME_WASM));
             const packs = await convert(OVERALL);
             const asked: (() => void)[] = [];
@@ -199,23 +199,19 @@ describe.skipIf(!existsSync(RUNTIME_WASM) || !existsSync(CONVERTER_WASM) || !exi
             await settle();
             expect(asked.length).toBeGreaterThan(0);
 
+            const old = player._instancePackResources;
+            const made = vi.spyOn(old, 'set');
             player.bindResource((await convert(RINGO)).get('Ringo.ssab')!);
-            const destroy = vi.spyOn(SSABResource.prototype, 'destroy');
-            try {
-                // Hand over every instance pack the old load asks for, nested ones too.
-                while (asked.length > 0) {
-                    asked.shift()!();
-                    await settle();
-                }
-                await loading;
-                // Every resource the old load made was freed. Had one gone to the
-                // new pack's registry instead, nothing would have freed it here.
-                expect(destroy.mock.contexts.length).toBeGreaterThan(0);
-                for (const resource of destroy.mock.contexts) expect((resource as SSABResource).raw).toBeNull();
-            } finally {
-                destroy.mockRestore();
-                player.destroy();
+            // Hand over every instance pack the old load asks for.
+            while (asked.length > 0) {
+                asked.shift()!();
+                await settle();
             }
+            await loading;
+            expect(made).not.toHaveBeenCalled();
+            expect(old.size).toBe(0);
+            expect(player._instancePackResources.size).toBe(0);
+            player.destroy();
         }, 120_000);
 
         it('keeps quiet about a load it has left behind failing', async () => {

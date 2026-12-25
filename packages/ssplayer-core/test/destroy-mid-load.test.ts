@@ -1,12 +1,12 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, it, expect, vi } from 'vitest';
-import { initializeWasm, SSABResource } from '../src/SSRuntimeManager.js';
+import { initializeWasm } from '../src/SSRuntimeManager.js';
 import { DirectInternalPlayer } from '../src/DirectInternalPlayer.js';
 import { CONVERTER_WASM, RUNTIME_WASM, convert, sdkProject, textures } from './real-runtime.js';
 
 // A player destroyed while its pack loads leaves the load behind, and the load
 // must stop where a bind would stop it: no instances set up on the runtime
-// destroy() freed, and no instance packs left unfreed.
+// destroy() freed, and no instance packs made that nothing would free.
 //
 // Boots the real runtime and plays the SDK's Ringo and overall, converted
 // here. Skipped without the converter WASM, the runtime WASM or the SDK
@@ -45,7 +45,7 @@ describe.skipIf(!existsSync(RUNTIME_WASM) || !existsSync(CONVERTER_WASM) || !exi
             }
         }, 120_000);
 
-        it('frees the instance packs it resolves after the destroy', async () => {
+        it('keeps no instance pack that arrives after the destroy', async () => {
             await initializeWasm(readFileSync(RUNTIME_WASM));
             const packs = await convert(OVERALL);
             const asked: (() => void)[] = [];
@@ -57,20 +57,17 @@ describe.skipIf(!existsSync(RUNTIME_WASM) || !existsSync(CONVERTER_WASM) || !exi
             await settle();
             expect(asked.length).toBeGreaterThan(0);
 
+            const registry = player._instancePackResources;
+            const made = vi.spyOn(registry, 'set');
             player.destroy();
-            const destroy = vi.spyOn(SSABResource.prototype, 'destroy');
-            try {
-                // Hand over every instance pack the load asks for, nested ones too.
-                while (asked.length > 0) {
-                    asked.shift()!();
-                    await settle();
-                }
-                await loading;
-                expect(destroy.mock.contexts.length).toBeGreaterThan(0);
-                for (const resource of destroy.mock.contexts) expect((resource as SSABResource).raw).toBeNull();
-            } finally {
-                destroy.mockRestore();
+            // Hand over every instance pack the load asks for.
+            while (asked.length > 0) {
+                asked.shift()!();
+                await settle();
             }
+            await loading;
+            expect(made).not.toHaveBeenCalled();
+            expect(registry.size).toBe(0);
         }, 120_000);
     },
 );

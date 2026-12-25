@@ -684,6 +684,7 @@ export class SSPlayer extends Container {
     ): Promise<void> {
         this.releaseTextureBindings();
         this.internalPlayer.bindResource(new Uint8Array(ssab));
+        const generation = this.internalPlayer.bindGeneration;
         for (const [hash, src] of textures.entries()) {
             if (typeof src === 'string') {
                 await this.pixiResourceManager.loadTexture(src, hash);
@@ -692,6 +693,8 @@ export class SSPlayer extends Container {
             } else {
                 this.pixiResourceManager.bindTextureSource(src, hash);
             }
+            // Another pack was bound meanwhile, and the rest belong to this one.
+            if (generation !== this.internalPlayer.bindGeneration) return;
         }
         // Finish the pack's asset load here, like `load()` does, so `setAnimation`
         // stays a pure runtime switch. Textures the caller just supplied are already

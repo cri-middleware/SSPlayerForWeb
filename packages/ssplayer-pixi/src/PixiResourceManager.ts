@@ -13,6 +13,10 @@ export class PixiResourceManager implements IResourceManager {
     // original with no reload. Caller-owned: never destroyed here (like the
     // URL-loaded textures), only forgotten on reset()/destroy().
     private overrideTextures: Map<number, Texture> = new Map();
+    // Counts resets, destroy() included. A load compares it after its await: a
+    // texture that arrives for a pack no longer bound would otherwise take the
+    // place of the new pack's, whose cell maps can have the same hash.
+    private generation = 0;
     /** Called before {@link reset} destroys textures, for whoever still draws from them. */
     public beforeFree: (() => void) | null = null;
 
@@ -24,8 +28,10 @@ export class PixiResourceManager implements IResourceManager {
      */
     public async loadTexture(url: string, hash: number): Promise<void> {
         if (this.textures.has(hash) || this.embeddedTextures.has(hash)) return;
+        const generation = this.generation;
         try {
-            this.textures.set(hash, await Assets.load<Texture>(url));
+            const texture = await Assets.load<Texture>(url);
+            if (generation === this.generation) this.textures.set(hash, texture);
         } catch (e) {
             throw new Error(`[PixiResourceManager] Failed to load texture: ${url}`, { cause: e });
         }
@@ -40,7 +46,12 @@ export class PixiResourceManager implements IResourceManager {
      */
     public async loadTextureFromBytes(bytes: Uint8Array, hash: number): Promise<void> {
         if (this.embeddedTextures.has(hash)) return;
+        const generation = this.generation;
         const bitmap = await createImageBitmap(new Blob([bytes as BlobPart]));
+        if (generation !== this.generation) {
+            bitmap.close();
+            return;
+        }
         this.embeddedTextures.set(hash, new Texture({ source: new ImageSource({ resource: bitmap }) }));
     }
 
@@ -75,6 +86,7 @@ export class PixiResourceManager implements IResourceManager {
     }
 
     public reset(): void {
+        this.generation++;
         if (this.embeddedTextures.size > 0) this.beforeFree?.();
         this.embeddedTextures.forEach(tex => tex.destroy(true));
         this.embeddedTextures.clear();
