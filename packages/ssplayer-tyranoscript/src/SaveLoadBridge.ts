@@ -55,6 +55,8 @@ export interface SavedPlayer {
   playing: boolean;
   /** Held by `[ss_pause]`, not stopped. Absent from an older save, which restores as stopped. */
   paused?: boolean;
+  /** Track 0 had played out, while the tracks above it ran on or were `paused`. */
+  ended?: boolean;
   /**
    * Frame the animation was on. Refreshed when the engine announces a save is
    * being taken (`snapsave-start`), because that is the only moment the exact
@@ -109,6 +111,8 @@ export function persistPlayers(kag: TyranoKag, registry: PlayerRegistry): void {
     const entry = registry.get(name);
     if (!entry) continue;
     const { meta, player } = entry;
+    const internal = player.internalPlayer;
+    const ended = player.isFinished && internal.isTicking;
     slot[name] = {
       name: meta.name,
       storage: meta.storage,
@@ -122,7 +126,8 @@ export function persistPlayers(kag: TyranoKag, registry: PlayerRegistry): void {
       // "Was it advancing": `isPlaying` alone stays true across a pause, so a
       // paused sprite would come back running.
       playing: player.isPlaying && !player.isPausing,
-      paused: player.isPlaying && player.isPausing,
+      paused: player.isPlaying ? player.isPausing : ended && internal.isHeld,
+      ended,
       frame: player.frameNo,
       visible: meta.visible,
       zindex: meta.zindex,

@@ -123,6 +123,26 @@ describe.skipIf(!existsSync(RUNTIME_WASM) || !existsSync(CONVERTER_WASM) || !exi
     expect(player.isPlaying).toBe(false);
   });
 
+  // stopSS and playSS drop the way back, and leave the player where it is.
+  it.each(['stopSS', 'playSS'])('goes back to the picture\'s animation though %s ended the one-shot', async (command) => {
+    const { player, run, step } = await showPicture(command === 'stopSS' ? 61 : 62);
+    const other = player.getAnimationNames().find((name: string) => name !== 'wait1')!;
+    run('playSSOnce', { animation: other });
+    step(2);
+    run(command, {});
+    step(2);
+    expect(player.currentAnimation).toBe(other);
+    run('changeSSAnimation', { animation: 'wait1' });
+    step(2);
+    expect(player.currentAnimation).toBe('wait1');
+    expect(player.isPlaying).toBe(true);
+
+    const setAnimation = vi.spyOn(player, 'setAnimation');
+    run('changeSSAnimation', { animation: 'wait1' });
+    step(2);
+    expect(setAnimation).not.toHaveBeenCalled();
+  });
+
   it('does not restart an animation nothing interrupted', async () => {
     const { run, player, step } = await showPicture(15);
     step(10);

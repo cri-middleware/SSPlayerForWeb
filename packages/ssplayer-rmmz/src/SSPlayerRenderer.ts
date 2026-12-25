@@ -102,6 +102,8 @@ export class SSPlayerRenderer extends (ObjectRendererBase as { new (renderer: Re
     const intoFramebuffer = !!(renderer as unknown as { framebuffer?: { current?: unknown } })
       .framebuffer?.current;
 
+    // A play() since the last update has reset the children; see settleChildren.
+    ip.settleChildren();
     this.ssRenderer.render(ip, player.resourceManager, t, intoFramebuffer, tint);
 
     // --- as Sprite_Animation does: restore Pixi's cached GL state ---

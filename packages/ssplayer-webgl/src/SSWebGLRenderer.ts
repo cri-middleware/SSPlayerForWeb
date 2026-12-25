@@ -933,7 +933,7 @@ export class SSWebGLRenderer {
           // needed before the recursion below.
           const inst = this._instanceResolver.resolve(
             player, fd, drawOrder, startRank + c, transform, parentAlpha);
-          if (!inst) continue;
+          if (!inst || inst.childAlpha <= 0) continue;
           const child = inst.child;
           const composed = inst.composed;
           const childAlpha = inst.childAlpha;

@@ -124,7 +124,7 @@ describe('SSPlayerRenderer', () => {
   });
 
   const makePlayer = (worldAlpha: number) => ({
-    internalPlayer: { currentAnimation: 'Anime_1' },
+    internalPlayer: { currentAnimation: 'Anime_1', settleChildren: vi.fn() },
     resourceManager: {},
     worldTransform: { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 },
     worldAlpha,

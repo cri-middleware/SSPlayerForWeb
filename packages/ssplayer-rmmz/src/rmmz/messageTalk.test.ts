@@ -28,7 +28,23 @@ describe('the talk swap', () => {
     Object.assign(globalThis, { Window_Message, $gameMessage: { speakerName: () => speaker }, $gameScreen: null });
     installMessageTalk();
   });
-  afterEach(() => clearSSTalk(1));
+  afterEach(() => {
+    clearSSTalk(1);
+    vi.restoreAllMocks();
+  });
+
+  it('says once which name the file does not have', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    setSSTalk(1, 'Alice', 'tlak', '');
+    const message = new Window_Message();
+    for (const name of ['Alice', 'Bob', 'Alice']) {
+      speaker = name;
+      for (let frame = 0; frame < 3; frame++) message.updateMessage();
+    }
+    expect(warn).toHaveBeenCalledOnce();
+    expect(warn.mock.calls[0][0]).toContain('"tlak"');
+    expect(warn.mock.calls[0][0]).toContain('idle, talk, wave');
+  });
 
   // Restarted on every frame, the picture stood still on frame 0.
   it.each(['', 'typo'])('plays the first animation once for the idle name "%s"', (idle) => {

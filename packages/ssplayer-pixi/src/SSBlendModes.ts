@@ -1,9 +1,9 @@
-import { GpuBlendModesToPixi } from 'pixi.js';
+import { GpuBlendModesToPixi, State, type BLEND_MODES } from 'pixi.js';
 import { SSBlendEquation, SSBlendFactor, SSBlendMode, SS_BLEND_STATES } from '@spritestudio/ssplayer-core';
 
 /**
  * SpriteStudio framebuffer-composite blend modes that PixiJS has no GPU-native
- * equivalent for.
+ * equivalent for, under names it does not use itself.
  *
  * **What the states are lives in core** (`SS_BLEND_STATES`): SpriteStudio
  * realises EVERY blend as a fixed-function GPU blend state, reading the
@@ -24,13 +24,16 @@ import { SSBlendEquation, SSBlendFactor, SSBlendMode, SS_BLEND_STATES } from '@s
  * parts stay visible (SS renders to an opaque target where dst alpha is moot).
  */
 
+// Pixi's own name where its state is ours, and a name of our own where it is not:
+// Pixi draws the app's sprites with every state it has, `normal-npm` and the like
+// included, so replacing one would change them. Its `add` differs in the alpha.
 export const SS_MIX_BLEND = 'normal';
-export const SS_ADD_BLEND = 'add';
+export const SS_ADD_BLEND = 'ss-add';
 export const SS_MUL_BLEND = 'multiply';
-export const SS_SUB_BLEND = 'normal-npm'; // Map to unused native strings for unique WebGPU pipeline IDs
+export const SS_SUB_BLEND = 'ss-subtract';
 export const SS_SCREEN_BLEND = 'screen';
-export const SS_INVERT_BLEND = 'add-npm';
-export const SS_EXCLUSION_BLEND = 'screen-npm';
+export const SS_INVERT_BLEND = 'ss-invert';
+export const SS_EXCLUSION_BLEND = 'ss-exclusion';
 
 /**
  * PixiJS blend-mode name per {@link SSBlendMode}, in the enum's order — so
@@ -45,6 +48,38 @@ export const SS_BLEND_MODE_NAMES: readonly string[] = [
     SS_INVERT_BLEND,    // SSBlendMode.Invert
     SS_EXCLUSION_BLEND, // SSBlendMode.Exclusion
 ];
+
+/**
+ * The number Pixi's WebGPU pipelines are keyed by, for the names it does not know:
+ * those all count as `normal`, and would draw with whichever pipeline came first.
+ * Its own numbers run from 0, and the key has five bits for them.
+ */
+const SS_BLEND_MODE_IDS: Readonly<Record<string, number>> = {
+    [SS_SUB_BLEND]: 31,
+    [SS_INVERT_BLEND]: 30,
+    [SS_EXCLUSION_BLEND]: 29,
+    [SS_ADD_BLEND]: 28,
+};
+
+/** The state of a mesh that may be drawn with one of our blend modes. */
+export class SSBlendState extends State {
+    constructor() {
+        super();
+        // As State.for2d().
+        this.depthTest = false;
+        this.blend = true;
+    }
+
+    public override get blendMode(): BLEND_MODES {
+        return super.blendMode;
+    }
+
+    public override set blendMode(value: BLEND_MODES) {
+        super.blendMode = value;
+        const id = SS_BLEND_MODE_IDS[value];
+        if (id !== undefined) this._blendModeId = id;
+    }
+}
 
 // Premultiplied-coverage alpha shared by every custom mode.
 const PM_ALPHA = { srcFactor: 'one', dstFactor: 'one-minus-src-alpha', operation: 'add' };
@@ -82,6 +117,7 @@ function glFactor(gl: WebGLRenderingContext, factor: SSBlendFactor): number {
     if (!gpu['_ss_patched']) {
         gpu['_ss_patched'] = true;
         for (let mode = 0; mode < SS_BLEND_STATES.length; mode++) {
+            if (!(SS_BLEND_MODE_NAMES[mode] in SS_BLEND_MODE_IDS)) continue;
             const st = SS_BLEND_STATES[mode];
             gpu[SS_BLEND_MODE_NAMES[mode]] = {
                 color: {
@@ -107,6 +143,7 @@ export function registerSSBlendModesGL(renderer: unknown): void {
     const map = r?.state?.blendModesMap;
     if (!gl || !map || glPatched.has(map)) return;
     for (let mode = 0; mode < SS_BLEND_STATES.length; mode++) {
+        if (!(SS_BLEND_MODE_NAMES[mode] in SS_BLEND_MODE_IDS)) continue;
         const st = SS_BLEND_STATES[mode];
         const entry = [glFactor(gl, st.srcRGB), glFactor(gl, st.dstRGB), gl.ONE, gl.ONE_MINUS_SRC_ALPHA];
         // Only Sub departs from FUNC_ADD; the six-entry form adds the equations.

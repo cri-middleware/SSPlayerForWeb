@@ -12,7 +12,8 @@
 // the `.sspj` alone. SpriteStudio writes only the files a save actually
 // changed, so editing an animation moves the `.ssae` and leaves the `.sspj`
 // untouched; keying off the manifest would miss the most ordinary edit there
-// is.
+// is. A file copied in with an older date moves no mtime forward, so the names
+// and sizes are recorded with it.
 
 
 import {
@@ -49,6 +50,12 @@ const yieldToHost = (): Promise<void> =>
 export interface PackState {
   /** Newest mtime across the source project folder at the time it was read. */
   source_mtime: number;
+  /**
+   * A digest of the path and size of every file in that folder. Not of the
+   * mtimes: they differ on every machine that checks the project out. Absent
+   * from a record that predates it, which goes by `source_mtime` alone.
+   */
+  source_digest?: string;
   converter?: string;
   /**
    * The `.sspj` behind this folder, relative to the project root. It is what
@@ -146,6 +153,26 @@ export interface AutoImporterOptions {
   log: (line: string) => void;
 }
 
+/** What a project folder held when it was read. */
+interface SourceStamp {
+  /** Its newest mtime. */
+  mtime: number;
+  /** Of its files' paths and sizes. */
+  digest: string;
+}
+
+/** Tells one listing from another: two FNV-1a passes, 64 bits together. */
+function digest(text: string): string {
+  let a = 0x811c9dc5;
+  let b = 0xcbf29ce4;
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    a = Math.imul(a ^ c, 0x01000193);
+    b = Math.imul(b ^ (c + i), 0x01000193);
+  }
+  return [a, b].map((h) => (h >>> 0).toString(16).padStart(8, '0')).join('');
+}
+
 export class AutoImporter {
   protected readonly fs: HostFs;
   protected readonly log: (line: string) => void;
@@ -190,7 +217,7 @@ export class AutoImporter {
   }
 
   /**
-   * Newest mtime under each project folder — its `.sspj`, `.ssae`, `.ssce` and
+   * What is under each project folder — its `.sspj`, `.ssae`, `.ssce` and
    * textures — from one walk's worth of stats.
    *
    * The whole folder, not the `.sspj`: SpriteStudio writes only what a save
@@ -200,16 +227,21 @@ export class AutoImporter {
    * A project folder nested inside another counts towards both, exactly as a
    * per-folder walk would: `dir` covers everything below it.
    */
-  private latestSourceMtimes(files: WalkedFile[], dirs: string[]): Map<string, number> {
-    const latest = new Map(dirs.map((dir) => [dir, 0]));
-    for (const file of files) {
-      for (const [dir, seen] of latest) {
-        if (file.mtimeMs > seen && file.path.startsWith(dir + this.fs.path.sep)) {
-          latest.set(dir, file.mtimeMs);
-        }
+  private sourceStamps(files: WalkedFile[], dirs: string[]): Map<string, SourceStamp> {
+    const stamps = new Map<string, SourceStamp>();
+    for (const dir of dirs) {
+      if (stamps.has(dir)) continue;
+      const prefix = dir + this.fs.path.sep;
+      const lines: string[] = [];
+      let mtime = 0;
+      for (const file of files) {
+        if (!file.path.startsWith(prefix)) continue;
+        if (file.mtimeMs > mtime) mtime = file.mtimeMs;
+        lines.push(`${this.relative(dir, file.path)}|${file.size}`);
       }
+      stamps.set(dir, { mtime, digest: digest(lines.sort().join('\n')) });
     }
-    return latest;
+    return stamps;
   }
 
   private state: ImportState | null = null;
@@ -247,12 +279,13 @@ export class AutoImporter {
 
   private stampMarker(
     job: PlannedJob,
-    sourceMtime: number,
+    stamp: SourceStamp,
     converter: string,
     files: string[],
   ): void {
     this.loadState().packs[this.outKey(job.outDir)] = {
-      source_mtime: sourceMtime,
+      source_mtime: stamp.mtime,
+      source_digest: stamp.digest,
       converter,
       source: this.relative(this.projectRoot, job.sspj),
       files,
@@ -306,8 +339,10 @@ export class AutoImporter {
    * without this a new converter would never reach the rest. A record carrying
    * no version predates this and is rebuilt once.
    */
-  private isCurrent(previous: PackState, latest: number, converterVer: string): boolean {
-    return previous.source_mtime >= latest && previous.converter === converterVer;
+  private isCurrent(previous: PackState, stamp: SourceStamp, converterVer: string): boolean {
+    if (previous.converter !== converterVer) return false;
+    if (previous.source_mtime < stamp.mtime) return false;
+    return previous.source_digest === undefined || previous.source_digest === stamp.digest;
   }
 
   /**
@@ -449,7 +484,7 @@ export class AutoImporter {
     }
     const converterVer = converter.version;
 
-    const mtimes = this.latestSourceMtimes(
+    const stamps = this.sourceStamps(
       sourceFiles,
       jobs.map((job) => this.fs.path.dirname(job.sspj)),
     );
@@ -465,13 +500,13 @@ export class AutoImporter {
 
       const { name, outDir } = job;
       const sourceProjectDir = this.fs.path.dirname(job.sspj);
-      const latest = mtimes.get(sourceProjectDir) ?? 0;
+      const stamp = stamps.get(sourceProjectDir)!;
 
       const previous = this.readMarker(outDir);
       if (
         !opts.force &&
         previous &&
-        this.isCurrent(previous, latest, converterVer) &&
+        this.isCurrent(previous, stamp, converterVer) &&
         this.hasOutput(outDir)
       ) {
         result.skipped.push(name);
@@ -485,7 +520,7 @@ export class AutoImporter {
           performance.now(),
         );
         const removed = this.pruneStale(outDir, previous, stats.written);
-        this.stampMarker(job, latest, converterVer, stats.written);
+        this.stampMarker(job, stamp, converterVer, stats.written);
         result.converted.push({ name, stats });
         this.log(
           `converted ${name}: ${stats.inputFiles} in -> ${stats.outputFiles} out ` +

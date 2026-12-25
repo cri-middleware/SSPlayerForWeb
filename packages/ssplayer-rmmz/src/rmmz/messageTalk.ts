@@ -24,6 +24,8 @@ interface TalkBinding {
   idle: string;
   /** Crossfade between talk and idle over this many ms; 0 cuts. */
   transition: number;
+  /** The names already reported as not in the file. */
+  reported: Set<string>;
 }
 
 const bindings = new Map<number, TalkBinding>();
@@ -34,7 +36,7 @@ const bindings = new Map<number, TalkBinding>();
  * `idle` otherwise, crossfading between them over `transition` ms (0 cuts).
  */
 export function setSSTalk(pictureId: number, name: string, talk: string, idle: string, transition = 0): void {
-  bindings.set(pictureId, { name, talk, idle, transition });
+  bindings.set(pictureId, { name, talk, idle, transition, reported: new Set() });
 }
 
 /** Remove a picture's talk binding (leaves whatever animation is playing). */
@@ -65,6 +67,10 @@ function apply(printing: boolean): void {
     // A blank or unknown name plays the first animation (setAnimation's
     // fallback), which is then what `currentAnimation` reads.
     const desired = names.includes(asked) ? asked : names[0];
+    if (asked && asked !== desired && !b.reported.has(asked)) {
+      b.reported.add(asked);
+      console.warn(`[ssplayer-rmmz] setSSTalk: アニメ "${asked}" はピクチャ ${pid} の SS にありません（${names.join(', ')}）。`);
+    }
     if (player.currentAnimation === desired) continue; // already playing it — don't restart
     // A cut sets the animation up, which makes the runtime drop every override
     // but the Permanent ones. Here the author never asked for an animation
