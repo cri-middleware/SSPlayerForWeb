@@ -120,7 +120,7 @@ describe('SSPlayerRenderer', () => {
     texture: { reset: vi.fn() },
     state: { reset: vi.fn() },
     shader: { reset: vi.fn() },
-    framebuffer: { reset: vi.fn(), current: null as unknown },
+    framebuffer: { reset: vi.fn(), current: null as unknown, forceStencil: vi.fn() },
   });
 
   const makePlayer = (worldAlpha: number) => ({
@@ -169,6 +169,20 @@ describe('SSPlayerRenderer', () => {
     const r = new SSPlayerRenderer(pixi as any);
     r.render(makePlayer(1) as any);
     expect(ssRender.mock.calls[0][3]).toBe(true);
+  });
+
+  // MZ's screen filters draw the scene into a texture without a stencil, where
+  // every mask test passes and nothing is cut.
+  it('has a stencil in the framebuffer it draws into before it draws', () => {
+    const pixi = makePixiRenderer();
+    const r = new SSPlayerRenderer(pixi as any);
+    r.render(makePlayer(1) as any);
+    expect(pixi.framebuffer.forceStencil).not.toHaveBeenCalled(); // the canvas has its own
+
+    pixi.framebuffer.current = {};
+    r.render(makePlayer(1) as any);
+    expect(pixi.framebuffer.forceStencil).toHaveBeenCalledOnce();
+    expect(pixi.framebuffer.forceStencil.mock.invocationCallOrder[0]).toBeLessThan(ssRender.mock.invocationCallOrder[1]);
   });
 
   it('skips a player with no animation set', () => {
