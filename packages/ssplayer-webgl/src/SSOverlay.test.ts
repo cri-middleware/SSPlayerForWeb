@@ -12,6 +12,7 @@ vi.mock('./SSSurface.js', () => ({
 }));
 
 import { SSOverlay } from './SSOverlay.js';
+import { SSPlayer } from './SSPlayer.js';
 
 describe('SSOverlay', () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -57,5 +58,48 @@ describe('SSOverlay', () => {
     overlay.destroy();
     expect(lost).toHaveBeenCalledTimes(1);
     expect(overlay.canvas.isConnected).toBe(false);
+  });
+
+  // Left tracked, a destroyed player threw on every tick, before the next frame
+  // was asked for, and the whole overlay stopped.
+  it.each(['between frames', 'from a listener during the update'])('goes on drawing the others when a player is destroyed %s', (when) => {
+    let frame: FrameRequestCallback | null = null;
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => { frame = cb; return 1; });
+    vi.stubGlobal('cancelAnimationFrame', () => {});
+    const unobserve = vi.fn();
+    vi.stubGlobal('IntersectionObserver', class { observe() {} unobserve = unobserve; disconnect() {} });
+    const next = () => { const cb = frame!; frame = null; cb(performance.now()); };
+    const makePlayer = () => {
+      const player = Object.assign(Object.create(SSPlayer.prototype) as SSPlayer, {
+        surface: { remove: () => {} },
+        internalPlayer: { destroy: vi.fn() },
+        resourceManager: { destroy: () => {} },
+        visible: true,
+        setBox: vi.fn(),
+        update: vi.fn(() => {
+          if (vi.mocked(player.internalPlayer.destroy).mock.calls.length > 0) throw new Error('null pointer passed to rust');
+        }),
+      });
+      return player;
+    };
+
+    const overlay = SSOverlay.getOrCreate('destroyed-player');
+    const [first, gone, last] = [makePlayer(), makePlayer(), makePlayer()];
+    const el = document.createElement('div');
+    for (const player of [first, gone, last]) {
+      overlay.attach(player === gone ? el : document.createElement('div'), player);
+      player.visible = true;
+    }
+    if (when === 'between frames') gone.destroy();
+    else vi.mocked(first.update).mockImplementationOnce(() => gone.destroy());
+
+    next();
+    next();
+    expect(last.update).toHaveBeenCalledTimes(2);
+    expect(frame).not.toBeNull();
+    expect(overlay.size).toBe(2);
+    expect(unobserve).toHaveBeenCalledExactlyOnceWith(el);
+
+    overlay.destroy();
   });
 });

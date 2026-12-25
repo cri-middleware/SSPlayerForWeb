@@ -139,6 +139,7 @@ export class SSOverlay {
   /** Track `el`'s rect as `player`'s box. */
   public attach(el: HTMLElement, player: SSPlayer): void {
     this.entries.set(player, el);
+    player.onDestroy = () => this.detach(player);
     // Assume off-screen until the observer says otherwise, so a player far down
     // a long page never paints a frame before it is scrolled to.
     if (this.io) {
@@ -147,7 +148,7 @@ export class SSOverlay {
     }
   }
 
-  /** Stop tracking `player`. Does not destroy it. */
+  /** Stop tracking `player`. Does not destroy it; destroying a player detaches it. */
   public detach(player: SSPlayer): void {
     const el = this.entries.get(player);
     if (el && this.io) {
@@ -158,7 +159,7 @@ export class SSOverlay {
       }
       if (!shared) this.io.unobserve(el);
     }
-    this.entries.delete(player);
+    if (this.entries.delete(player)) player.onDestroy = null;
   }
 
   /** How many players this overlay is drawing — all on one context. */

@@ -175,6 +175,9 @@ export class SSPlayer {
   /** The surface this player draws onto. */
   public readonly surface: SSSurface;
 
+  /** @internal Called by {@link destroy}, for the {@link SSOverlay} that tracks this player. */
+  public onDestroy: (() => void) | null = null;
+
   // --- Box ---
   // Null means "track the whole surface", so a player follows surface resizes
   // without the host re-setting anything. An explicit box pins it — that is what
@@ -1314,6 +1317,7 @@ export class SSPlayer {
    */
   public destroy(): void {
     this.surface.remove(this);
+    this.onDestroy?.();
     this.internalPlayer?.destroy();
     this.resourceManager.destroy();
   }
