@@ -27,7 +27,7 @@ prev=$(git -c versionsort.suffix=- tag --list 'ssplayer-core-v*' --sort=-v:refna
 [ -z "$prev" ] || git diff --stat "$prev" origin/main -- scripts/SDK_VERSION.txt   # any output: a player release takes ssplayer-core along
 ```
 
-A run releases every package whose current version has no Release yet, named or not. Step 4 takes the decision in place of its `<versions>`, in quotes, as in `"ssplayer-core@7.0.0-beta.2 ssplayer-webgl@7.0.0-beta.2"`.
+A run releases every package whose current version has no Release yet, named or not. Step 4 takes the decision in place of its `<versions>`, in quotes, as in `"ssplayer-core@7.0.1 ssplayer-webgl@7.0.1"`.
 
 ### 2. Write the changelog
 
@@ -277,7 +277,7 @@ prev=$(git -c versionsort.suffix=- tag --list 'ssplayer-core-v*' --sort=-v:refna
 [ -z "$prev" ] || git diff --stat "$prev" origin/main -- scripts/SDK_VERSION.txt   # 何か出たら、プレイヤーのリリースに ssplayer-core も含める
 ```
 
-run は、指定したかどうかに関わらず、現在のバージョンにまだ Release が無いパッケージをすべて出します。手順 4 は、決めた組を引用符で囲んで `<versions>` の位置に受け取ります（`"ssplayer-core@7.0.0-beta.2 ssplayer-webgl@7.0.0-beta.2"` など）。
+run は、指定したかどうかに関わらず、現在のバージョンにまだ Release が無いパッケージをすべて出します。手順 4 は、決めた組を引用符で囲んで `<versions>` の位置に受け取ります（`"ssplayer-core@7.0.1 ssplayer-webgl@7.0.1"` など）。
 
 ### 2. changelog を書く
 
