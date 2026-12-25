@@ -341,8 +341,14 @@ export class SSPlayer extends Container {
     // a new attachment, a pack's assets arriving) waiting for the next tick to draw it.
     private _redrawPending = false;
     // A restored context has lost the mask coverage textures, and a stopped player
-    // would otherwise never draw them again.
-    private readonly _contextListener = { contextChange: () => { this._redrawPending = true; } };
+    // would otherwise never draw them again. Pixi also builds its table of blend
+    // modes anew, without ours.
+    private readonly _contextListener = {
+        contextChange: () => {
+            registerSSBlendModesGL(this.renderer);
+            this._redrawPending = true;
+        },
+    };
     
     /**
      * Optional AudioManager. If set, setAnimation will automatically preload sounds

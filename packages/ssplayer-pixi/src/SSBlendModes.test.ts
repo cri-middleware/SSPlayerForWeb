@@ -49,6 +49,9 @@ describe('SpriteStudio blend modes in PixiJS', () => {
     const state = new SSBlendState();
     id(state, SS_BLEND_MODE_NAMES[SSBlendMode.Sub]);
     expect(id(state, 'multiply')).toBe(id(new State(), 'multiply'));
-    expect(state.depthTest).toBe(false);
+    // The rest of the state is the one Pixi gives a 2D mesh.
+    const pixi2d = State.for2d();
+    pixi2d.blendMode = 'multiply';
+    expect(state.data).toBe(pixi2d.data);
   });
 });
