@@ -127,6 +127,23 @@ function boot(): void {
     adoptLivePlayer(pictureId);
   };
 
+  /**
+   * Play the picture's own animation again, after a command that asked for it
+   * cancelled a one-shot or a sequence. The view switches when the data names
+   * another animation, and here it does not.
+   */
+  const returnToOwn = (pictureId: number): void => {
+    const player = getLivePlayer(pictureId);
+    const cur: SSPictureData | null = g.$gameScreen.picture(pictureId)?.ssData?.() ?? null;
+    if (!player || !cur) return;
+    clearLivePlayerEnded(pictureId);
+    try {
+      if (playAnimation(player, cur.animation, cur.loop, cur.transition)) afterCut(pictureId);
+    } catch (e: unknown) {
+      console.error('[ssplayer-rmmz] failed to return to the picture\'s animation:', e);
+    }
+  };
+
   /** The track number a track command was given, or null (warned) for track 0 and below. */
   const trackArg = (args: Record<string, string>, label: string): number | null => {
     const track = Math.floor(num(args.track, 1));
@@ -170,7 +187,7 @@ function boot(): void {
   // Picture and Erase Picture stay under the standard event commands.
   reg(PLUGIN_NAME, 'setSSAsPicture', function (this: any, args: Record<string, string>) {
     const pictureId = num(args.pictureId, 1);
-    clearLiveChain(pictureId); // this picture is being redefined
+    const interrupted = clearLiveChain(pictureId); // this picture is being redefined
     const pic = g.$gameScreen.picture(pictureId);
     if (!pic || !pic.setSSData) {
       console.warn(
@@ -178,7 +195,10 @@ function boot(): void {
       );
       return;
     }
-    pic.setSSData(buildSSData(args));
+    const before: SSPictureData | null = pic.ssData();
+    const data = buildSSData(args);
+    pic.setSSData(data);
+    if (interrupted && before?.ssabUrl === data.ssabUrl && before.animation === data.animation) returnToOwn(pictureId);
     // Optional: hold the event until this (non-looping) animation finishes.
     if (args.wait === 'true') beginSSWait(this as any, pictureId);
   });
@@ -195,7 +215,7 @@ function boot(): void {
     const pictureId = num(args.pictureId, 1);
     // The author asked for THIS animation; a one-shot's pending return-to-base
     // (or a queued sequence step) must not overwrite it a moment later.
-    clearLiveChain(pictureId);
+    const interrupted = clearLiveChain(pictureId);
     const pic = g.$gameScreen.picture(pictureId);
     const cur = pic && pic.ssData ? pic.ssData() : null;
     if (!cur) {
@@ -216,6 +236,7 @@ function boot(): void {
       overrides: cut ? prunePartOverridesForNewAnimation(cur.overrides) : cur.overrides,
       tracks: cut ? undefined : cur.tracks,
     });
+    if (interrupted && animation === cur.animation) returnToOwn(pictureId);
   });
 
   // Set playback speed (1 = normal, 0.5 = half, 2 = double). Subframe
