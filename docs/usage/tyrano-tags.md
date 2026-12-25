@@ -27,7 +27,7 @@ same tags.
 | `[ss_seek]` | Move the playhead to a frame | `name=`(req) `frame=`(req) |
 | `[ss_section]` | Play only a range of frames (omit both ends to clear) | `name=`(req) `start=` `end=` |
 | `[ss_direction]` | Forward / backward, once through / ping-pong | `name=`(req) `direction=` `style=` |
-| `[ss_wait]` | Wait until the animation ends (one loop if looping) | `name=`(req) |
+| `[ss_wait]` | Wait until the animation ends (one loop if looping). Does not wait on a hidden, paused or stopped player | `name=`(req) |
 | `[ss_wait_signal]` | Wait until the animation fires a signal (the one `command=` names, if given) | `name=`(req) `command=` `var=` |
 | `[ss_pos]` | Instant move / scale / reorder (anchor-accurate, absolute) | `name=`(req) `x=` `y=` `scale=` `zindex=` |
 | `[ss_move]` | Tweened move / scale (easeOut, non-blocking by default) | `name=`(req) `x=` `y=` `scale=` `time=` `wait=` |
@@ -141,7 +141,7 @@ its animation keys, and Ringo has no such animation.
   faded or cleared. `transition=` crossfades from what the track was playing.
 - `[ss_track_fade]` fades to `alpha=` (default `0`) over `time=` ms (default `500`, `0` = at
   once). `wait="true"` (the default) holds the scenario until the fade ends, but not on a
-  paused or stopped player. It fails on a track `[ss_track]` has not laid anything on.
+  hidden, paused or stopped player. It fails on a track `[ss_track]` has not laid anything on.
 - `[ss_track_clear]` empties a track at once; fade it to `0` first to take it off gradually.
 - Tracks are saved. A save taken during a `[ss_track_fade]` restores the track where the
   fade ends.
@@ -183,7 +183,7 @@ fires one, so "the moment the attack lands" can be written in the scenario:
 ```
 
 `command=` is the command ID set in SpriteStudio — `hit` stands for one in your own animation,
-since Ringo has no signals; leave it out to take any signal.
+since Ringo has no signals; leave it out to take any signal. A hidden, paused or stopped player is not waited for.
 `var="f.sig"` stores the command ID of the signal that ended the wait, so an `[if]` can
 branch on which one it was. A queued `next=` follow-up counts as part of the wait. If
 the animation finishes, or plays a whole loop, without the signal, the wait ends and
