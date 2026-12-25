@@ -124,6 +124,15 @@ describe('SSSurface', () => {
     expect(borrowed.canvas).toBe(canvas);
   });
 
+  // Instance children copy both when they are created, and a setAnimation() during
+  // load() creates them before load() resolves.
+  it('makes players that draw Y-down in Direct mode before anything is loaded', () => {
+    const player = new SSSurface(makeCanvas()).createPlayer();
+    const { context } = player.internalPlayer.runtimeManager;
+    expect(context.set_render_mode).toHaveBeenCalledWith(0);
+    expect(context.set_coordinate_system).toHaveBeenCalledWith(1);
+  });
+
   it('resizes the drawing buffer without touching CSS', () => {
     const canvas = makeCanvas();
     canvas.style.width = '123px';

@@ -75,6 +75,30 @@ describe('a stopped player', () => {
     expect(getFrameData).toHaveBeenCalledTimes(4);
   });
 
+  // The textures and instance packs come in without moving the frame, so a player
+  // drawn while they were loading would stay blank.
+  it.each(['load', 'loadBuffer'] as const)('repaints once %s() has brought the assets in', async (how) => {
+    const { player, getFrameData, tick } = stoppedPlayer();
+    let arrive!: () => void;
+    const assets = new Promise<void>((resolve) => { arrive = resolve; });
+    Object.assign((player as unknown as { internalPlayer: object }).internalPlayer, {
+      load: () => assets,
+      bindResource: () => {},
+      prepareResources: () => assets,
+    });
+    Object.assign(player, { releaseTextureBindings: () => {}, ensureAutoAudio: async () => {} });
+
+    const loading = how === 'load' ? player.load('a.ssab') : player.loadBuffer(new Uint8Array(), new Map());
+    tick();
+    tick();
+    expect(getFrameData).toHaveBeenCalledTimes(1);
+
+    arrive();
+    await loading;
+    tick();
+    expect(getFrameData).toHaveBeenCalledTimes(2);
+  });
+
   it('repaints when masking is switched', () => {
     const { player, getFrameData, tick } = stoppedPlayer();
     tick();

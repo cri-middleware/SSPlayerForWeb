@@ -336,7 +336,7 @@ export class SSPlayer extends Container {
     private _drawnMaskEnabled = true;
     private _drawnWithRenderer = false;
     // A change that leaves the frame number alone (an override, a track command,
-    // a new attachment) waiting for the next tick to draw it.
+    // a new attachment, a pack's assets arriving) waiting for the next tick to draw it.
     private _redrawPending = false;
     // A restored context has lost the mask coverage textures, and a stopped player
     // would otherwise never draw them again.
@@ -540,6 +540,7 @@ export class SSPlayer extends Container {
         super();
         this.pixiResourceManager = new PixiResourceManager();
         this.internalPlayer = new DirectInternalPlayer(this.pixiResourceManager);
+        this.configureContext();
         this.debugText = new Text({ text: "Frame: 0", style: { fill: 0xffffff } });
         this.debugText.visible = false;
         this.addChild(this._art);
@@ -632,7 +633,7 @@ export class SSPlayer extends Container {
         this.releaseTextureBindings();
         await this.internalPlayer.load(ssabUrl);
         if (this.internalPlayer.destroyed) return;
-        this.configureContext();
+        this._redrawPending = true;
         await this.ensureAutoAudio();
     }
 
@@ -683,7 +684,6 @@ export class SSPlayer extends Container {
     ): Promise<void> {
         this.releaseTextureBindings();
         this.internalPlayer.bindResource(new Uint8Array(ssab));
-        this.configureContext();
         for (const [hash, src] of textures.entries()) {
             if (typeof src === 'string') {
                 await this.pixiResourceManager.loadTexture(src, hash);
@@ -698,9 +698,14 @@ export class SSPlayer extends Container {
         // in the manager under their hash and are not fetched again; this resolves
         // what the caller could not — embedded textures and instance packs.
         await this.internalPlayer.prepareResources();
+        this._redrawPending = true;
         await this.ensureAutoAudio();
     }
 
+    /**
+     * Set at construction: a bind keeps both, and instance children copy them when
+     * they are created, which a `setAnimation()` during `load()` does early.
+     */
     private configureContext() {
         this.internalPlayer.runtimeManager.context.set_render_mode(0); // 0 corresponds to RenderMode::Direct
         this.internalPlayer.runtimeManager.context.set_coordinate_system(1); // 1 = YDown
