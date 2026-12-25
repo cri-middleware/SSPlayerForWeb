@@ -51,7 +51,7 @@ export class SSPlayerRenderer extends (ObjectRendererBase as { new (renderer: Re
       texture: { reset(): void };
       state: { reset(): void };
       shader: { reset(): void };
-      framebuffer: { reset(): void };
+      framebuffer: { reset(): void; current: unknown; forceStencil(): void };
     };
     const gl = renderer.gl;
 
@@ -99,8 +99,13 @@ export class SSPlayerRenderer extends (ObjectRendererBase as { new (renderer: Re
     // framebuffer most of the time, but into an FBO whenever a filter or mask is
     // in play — and it flips its projection for the FBO case so the result samples
     // upright. Read which one we are in rather than assuming.
-    const intoFramebuffer = !!(renderer as unknown as { framebuffer?: { current?: unknown } })
-      .framebuffer?.current;
+    const intoFramebuffer = !!renderer.framebuffer.current;
+
+    // A filter's framebuffer has no stencil, and MZ draws its whole screen
+    // through one (Spriteset_Base's ColorFilter). Every stencil test passes
+    // there, so masks and clipping would cut nothing. Pixi adds one only where
+    // it masks with it; this is its own call for that, a no-op once it is there.
+    if (intoFramebuffer) renderer.framebuffer.forceStencil();
 
     this.ssRenderer.render(ip, player.resourceManager, t, intoFramebuffer, tint);
 

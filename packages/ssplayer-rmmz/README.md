@@ -96,7 +96,8 @@ the internals:
   renders into a texture sized to the sprite's bounds, while the projection is **fixed
   full-screen**. MZ's screen flash, fade and tint are filters over the whole screen and
   are unaffected.
-- **Stencil masks** need a stencil buffer on MZ's canvas (present by default).
+- **Stencil masks** need a stencil buffer. MZ's canvas has one by default, and `SSPlayerRenderer`
+  adds one to the texture MZ's screen filters draw into.
 
 Keeping the animation in place under such a filter is a planned follow-up — see
 [ROADMAP.md](./ROADMAP.md).
