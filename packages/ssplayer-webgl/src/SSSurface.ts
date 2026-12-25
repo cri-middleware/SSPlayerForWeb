@@ -310,6 +310,9 @@ export class SSSurface {
         this._groupAlpha.begin(this.canvas.width, this.canvas.height);
       }
 
+      // Another player's listener, or a frame listener, may have played it again
+      // since its own update.
+      player.internalPlayer.settleChildren();
       this.renderer.render(
         player.internalPlayer,
         player.resourceManager,

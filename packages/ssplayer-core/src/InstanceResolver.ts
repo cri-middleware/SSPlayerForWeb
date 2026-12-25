@@ -60,8 +60,9 @@ export class InstanceResolver<T extends InternalPlayerBase<T>> {
     /**
      * Resolve the instance part at `rank` of `player`'s draw order, or return
      * null when it contributes nothing this frame — the rank is not an instance
-     * part, its slot is not playing (`child.visible`), or the part is fully
-     * transparent.
+     * part, or its slot is not playing (`child.visible`). A fully transparent one
+     * is resolved: its mask writers still cut what is drawn after it, so only a
+     * renderer drawing it skips a `childAlpha` of 0.
      *
      * `parentMatrix` places the owner context (null at the root) and
      * `parentAlpha` is the opacity accumulated down the instance ancestry. The
@@ -83,8 +84,7 @@ export class InstanceResolver<T extends InternalPlayerBase<T>> {
         const child = player.getInstanceChild(partIdx);
         if (!child || !child.visible) return null;
 
-        const alpha = this._raw.partAlphaOf(frameData, partIdx);
-        if (alpha <= 0) return null;
+        const alpha = Math.max(0, this._raw.partAlphaOf(frameData, partIdx));
 
         const manager = player.runtimeManager;
         manager.getWorldMatrix2D(partIdx, this._instMat);

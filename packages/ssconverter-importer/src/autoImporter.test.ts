@@ -308,6 +308,38 @@ describe.skipIf(!haveFixtures)('AutoImporter', () => {
     expect(statSync(sspj).mtimeMs).toBe(sspjBefore);
   });
 
+  it('reconverts for a file swapped in, added or removed with an older date', async () => {
+    const root = makeProject();
+    const importer = importerFor(root, fsFor('faithful'), []);
+    const dir = nodePath.join(root, 'SpriteStudio_Source/Ringo');
+    const past = new Date(Date.now() - 86_400_000 * 365);
+    const png = nodePath.join(dir, 'Ringo.png');
+    const extra = nodePath.join(dir, 'note.txt');
+    await importer.runOnce();
+    for (const change of [
+      () => { writeFileSync(png, Buffer.concat([readFileSync(png), Buffer.from([0])])); utimesSync(png, past, past); },
+      () => { writeFileSync(extra, 'x', 'utf8'); utimesSync(extra, past, past); },
+      () => rmSync(extra),
+    ]) {
+      change();
+      expect((await importer.runOnce()).converted.map((c) => c.name)).toEqual(['Ringo']);
+      expect((await importer.runOnce()).skipped).toEqual(['Ringo']);
+    }
+  });
+
+  it('takes a record from before the names and sizes for current', async () => {
+    const root = makeProject();
+    await importerFor(root, fsFor('faithful'), []).runOnce();
+    const file = nodePath.join(root, '.ss_import_state.json');
+    const state = JSON.parse(readFileSync(file, 'utf8'));
+    for (const pack of Object.values(state.packs) as { source_digest?: string }[]) {
+      expect(pack.source_digest).toBeTruthy();
+      delete pack.source_digest;
+    }
+    writeFileSync(file, JSON.stringify(state), 'utf8');
+    expect((await importerFor(root, fsFor('faithful'), []).runOnce()).skipped).toEqual(['Ringo']);
+  });
+
   it('ignores dot entries when dating the sources', async () => {
     const root = makeProject();
     const importer = importerFor(root, fsFor('faithful'), []);

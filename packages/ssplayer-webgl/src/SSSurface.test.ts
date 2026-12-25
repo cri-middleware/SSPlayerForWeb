@@ -144,6 +144,18 @@ describe('SSSurface', () => {
     expect((canvas.getContext('webgl2') as WebGL2RenderingContext).scissor).toHaveBeenCalledWith(10, y, 30, 40);
   });
 
+  // A listener of a later player, or a frame listener, plays it after its update.
+  it('puts the children of a player played since its update on their start before drawing', () => {
+    const surface = new SSSurface(makeCanvas());
+    const player = surface.createPlayer();
+    const order: string[] = [];
+    vi.mocked(player.internalPlayer.settleChildren).mockImplementation(() => { order.push('settle'); });
+    const renderer = (surface as unknown as { renderer: { render: ReturnType<typeof vi.fn> } }).renderer;
+    renderer.render.mockImplementation(() => { order.push('render'); });
+    surface.draw();
+    expect(order).toEqual(['settle', 'render']);
+  });
+
   it('closes the audio manager a player made for itself when it is destroyed', () => {
     const player = new SSSurface(makeCanvas()).createPlayer();
     const close = vi.fn();

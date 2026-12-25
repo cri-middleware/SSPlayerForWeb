@@ -107,6 +107,8 @@ export class SSPlayerRenderer extends (ObjectRendererBase as { new (renderer: Re
     // it masks with it; this is its own call for that, a no-op once it is there.
     if (intoFramebuffer) renderer.framebuffer.forceStencil();
 
+    // A play() since the last update has reset the children; see settleChildren.
+    ip.settleChildren();
     this.ssRenderer.render(ip, player.resourceManager, t, intoFramebuffer, tint);
 
     // --- as Sprite_Animation does: restore Pixi's cached GL state ---

@@ -25,6 +25,11 @@ interface Entry {
   chain?: Unsubscribe;
   /** The chain is a sequence's next entry: this finish is not the end waitForSS waits for. */
   chainHoldsEnd?: boolean;
+  /**
+   * A one-shot or a sequence took the player off the picture's own animation,
+   * and nothing has put it back: its follow-up may have been cancelled since.
+   */
+  away?: boolean;
   adopt?: () => void;
   /** A command that needs the pack, held until it has loaded. */
   deferred?: () => void;
@@ -39,7 +44,13 @@ export function setLivePlayer(pictureId: number, player: SSPlayer, adopt?: () =>
 }
 /** The picture's model now names what its player plays: have the view sync to it without switching. */
 export function adoptLivePlayer(pictureId: number): void {
+  settleLivePlayer(pictureId);
   entries.get(pictureId)?.adopt?.();
+}
+/** The player is on the picture's own animation, or is about to be put there. */
+export function settleLivePlayer(pictureId: number): void {
+  const e = entries.get(pictureId);
+  if (e) e.away = false;
 }
 export function clearLivePlayer(pictureId: number): void {
   clearLiveChain(pictureId);
@@ -59,24 +70,24 @@ export function armLiveChain(pictureId: number, unsub: Unsubscribe, holdsEnd = f
   }
   clearLiveChain(pictureId);
   e.chain = unsub;
+  e.away = true;
   e.chainHoldsEnd = holdsEnd;
 }
 
 /**
  * Cancel this picture's pending follow-up and any command held for its load.
- * Returns whether a follow-up was pending: the player is then on an animation
- * the picture's data does not name, and nothing will take it off.
+ * Returns whether the player is on an animation the picture's data does not name,
+ * which nothing will now take it off, whichever call cancelled the follow-up.
  */
 export function clearLiveChain(pictureId: number): boolean {
   const e = entries.get(pictureId);
   if (!e) return false;
   e.deferred = undefined;
   e.chainHoldsEnd = false;
-  if (!e.chain) return false;
   const off = e.chain;
   e.chain = undefined;
-  off();
-  return true;
+  off?.();
+  return e.away ?? false;
 }
 export function getLivePlayer(pictureId: number): SSPlayer | undefined {
   return entries.get(pictureId)?.player;

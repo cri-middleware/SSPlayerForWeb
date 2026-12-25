@@ -13,7 +13,15 @@ import { installAutoImport } from './rmmz/autoImport.js';
 import { installWasmBootGate } from './rmmz/boot.js';
 import { defineSpriteSpriteStudio } from './rmmz/Sprite_SpriteStudio.js';
 import { installGamePictureBridge } from './rmmz/gamePictureBridge.js';
-import { adoptLivePlayer, armLiveChain, clearLiveChain, clearLivePlayerEnded, deferLiveCommand, getLivePlayer } from './rmmz/liveRegistry.js';
+import {
+  adoptLivePlayer,
+  armLiveChain,
+  clearLiveChain,
+  clearLivePlayerEnded,
+  deferLiveCommand,
+  getLivePlayer,
+  settleLivePlayer,
+} from './rmmz/liveRegistry.js';
 import { installInterpreterWait, beginSSWait, beginSSTrackFadeWait } from './rmmz/interpreterWait.js';
 import { installMessageTalk, setSSTalk, clearSSTalk } from './rmmz/messageTalk.js';
 import { playAnimation } from './rmmz/playAnimation.js';
@@ -137,6 +145,7 @@ function boot(): void {
     const cur: SSPictureData | null = g.$gameScreen.picture(pictureId)?.ssData?.() ?? null;
     if (!player || !cur) return;
     clearLivePlayerEnded(pictureId);
+    settleLivePlayer(pictureId);
     try {
       if (playAnimation(player, cur.animation, cur.loop, cur.transition)) afterCut(pictureId);
     } catch (e: unknown) {
@@ -237,6 +246,8 @@ function boot(): void {
       tracks: cut ? undefined : cur.tracks,
     });
     if (interrupted && animation === cur.animation) returnToOwn(pictureId);
+    // Any other name the view switches to by itself.
+    settleLivePlayer(pictureId);
   });
 
   // Set playback speed (1 = normal, 0.5 = half, 2 = double). Subframe
@@ -280,6 +291,7 @@ function boot(): void {
       const base = (pic.ssData() ?? cur).animation;
       const baseLoop = cur.loop;
       const revert = () => {
+        settleLivePlayer(pictureId);
         try {
           play(base, baseLoop);
         } catch (e: unknown) {

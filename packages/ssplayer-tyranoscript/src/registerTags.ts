@@ -1725,8 +1725,12 @@ export function registerSSTags(tyrano?: TyranoGlobal): boolean {
       }
       observeLayerOf(entry);
       // pause() holds only what is playing, and [ss_resume] lifts only a pause.
-      if (s.playing || s.paused) entry.player.play();
-      if (!s.playing) entry.player.pause();
+      if (s.playing || s.paused || s.ended) {
+        // One that had played out does so again from the frame below, at once.
+        if (s.ended) entry.player.loopCount = 1;
+        entry.player.play();
+      }
+      if (s.paused || !(s.playing || s.ended)) entry.player.pause();
       // After play/pause: starting playback rewinds, so seeking first would be
       // undone. A save written before frames were recorded has no frame.
       if (typeof s.frame === 'number') entry.player.frameNo = s.frame;

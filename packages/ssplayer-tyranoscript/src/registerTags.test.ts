@@ -105,6 +105,7 @@ vi.mock('@spritestudio/ssplayer-webgl', async () => {
     }
     get isPlaying() { return this._playing; }
     get isPausing() { return this._pausing; }
+    isFinished = false;
     get isPlayingForward() { return this._playingForward; }
     _seekLanding = -1;
     isSeekLanding(frameNo: number) { return frameNo === this._seekLanding; }
@@ -618,6 +619,23 @@ describe('registerSSTags', () => {
     delete (savedSlot(h).chr as Partial<SavedPlayer>).paused;
     await runTag(h.tags.ss_restore, {}, h.nextOrder);
     expect(FakeSSPlayer.instances.at(-1)!.isPlaying).toBe(false);
+  });
+
+  // A finite animation under a looping [ss_track]: track 0 is over, the clock is not.
+  it.each([false, true])('ss_restore runs on the tracks over an animation that is over, paused %s', async (held) => {
+    const h = await withPlayer();
+    const over = FakeSSPlayer.instances.at(-1)!;
+    over.stop();
+    Object.assign(over, { isFinished: true });
+    vi.spyOn(over, 'internalPlayer', 'get').mockReturnValue({ ...over.internalPlayer, isTicking: true, isHeld: held } as never);
+    h.fire('snapsave-start');
+    expect(savedSlot(h).chr).toMatchObject({ playing: false, paused: held, ended: true });
+
+    await runTag(h.tags.ss_restore, {}, h.nextOrder);
+    const p = FakeSSPlayer.instances.at(-1)!;
+    expect(p).not.toBe(over);
+    // Its last cycle: track 0 is over again at once, and the clock runs on.
+    expect(p).toMatchObject({ isPlaying: true, isPausing: held, loopCount: 1 });
   });
 
   it('ss_restore keeps the follow-up of a paused player for when it is resumed', async () => {

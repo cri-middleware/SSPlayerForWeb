@@ -156,6 +156,20 @@ describe('MaskTreePlanner', () => {
         expect(writers.map(w => [w.owner, w.opInvert, w.open])).toEqual([[mid, 0, 1], [leaf, 1, 3]]);
     });
 
+    it('keeps the writers of a child under a fully transparent instance part', () => {
+        vi.spyOn(FrameDataRaw.prototype, 'partAlphaOf').mockReturnValue(0);
+        const child = makePlayer({ batches: [{ kind: DrawBatchKind.Mask, parts: [1] }] });
+        const root = makePlayer({
+            batches: [
+                { kind: DrawBatchKind.Instance, parts: [1] },
+                { kind: DrawBatchKind.Normal, parts: [2] },
+            ],
+            flags: { 1: MI, 2: MI },
+            children: { 1: { ctx: child } },
+        });
+        expect(plan(root).writers.map(w => w.owner)).toEqual([child]);
+    });
+
     it('skips a child whose slot is not playing', () => {
         const child = makePlayer({ batches: [{ kind: DrawBatchKind.Mask, parts: [1] }] });
         const root = makePlayer({

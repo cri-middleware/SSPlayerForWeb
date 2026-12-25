@@ -15,9 +15,10 @@ It is the shape of SSPlayerForRenPy's auto-importer, run through
 [`@spritestudio/ssconverter-core`](../ssconverter-core):
 
 - **One pass when the host calls `runOnce()`**, and nothing on its own after that.
-- **Freshness is the newest mtime across the project folder**, recorded only after a
-  successful conversion — SpriteStudio saves only the files that changed, so the `.sspj`
-  alone would miss an edited animation.
+- **Freshness is the newest mtime across the project folder, and its files' names and
+  sizes**, recorded only after a successful conversion — SpriteStudio saves only the files
+  that changed, so the `.sspj` alone would miss an edited animation, and a file copied in
+  with an older date moves no mtime forward.
 - **A conversion removes what the previous one wrote and this one did not**, and nothing
   else.
 - **Two projects of the same name** do not both write one folder: the first keeps it and

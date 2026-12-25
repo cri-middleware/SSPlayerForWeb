@@ -13,7 +13,7 @@ import { SS_SHADER_SOURCES } from './SSShaderLib.js';
 // than PixiJS "advanced" filter blends (which don't reliably engage / read the
 // live framebuffer here). Importing registers the WebGPU entries; the WebGL map is
 // patched via registerSSBlendModesGL once the renderer is known. See SSBlendModes.
-import { SS_MIX_BLEND, SS_ADD_BLEND, SS_BLEND_MODE_NAMES, registerSSBlendModesGL } from './SSBlendModes.js';
+import { SS_MIX_BLEND, SS_ADD_BLEND, SS_BLEND_MODE_NAMES, SSBlendState, registerSSBlendModesGL } from './SSBlendModes.js';
 
 // MAX_MASK_WRITERS is defined alongside the planner in ssplayer-core.
 
@@ -1821,7 +1821,7 @@ export class SSPlayer extends Container {
                     const inst = this._instanceResolver.resolve(
                         player, frameData, drawOrder, startRank + c,
                         parentMatrix, parentAlpha);
-                    if (!inst) continue;
+                    if (!inst || inst.childAlpha <= 0) continue;
                     const child = inst.child;
                     const composed = inst.composed;
                     const childAlpha = inst.childAlpha;
@@ -2109,7 +2109,7 @@ export class SSPlayer extends Container {
 
                     const effectTex = this.pixiResourceManager.getTexture(cellmap) || Texture.EMPTY;
                     // Raw EmitterState.blend_type: 0 = Mix, 1 = Add.
-                    const bMode = (blend === 1) ? SS_ADD_BLEND : SS_MIX_BLEND;
+                    const bMode: any = (blend === 1) ? SS_ADD_BLEND : SS_MIX_BLEND;
                     if (masked) {
                         const vargs = mesh.geometry.getBuffer('aVarg').data as Float32Array;
                         for (let v = 0; v < pCount; v++) {
@@ -2382,7 +2382,7 @@ export class SSPlayer extends Container {
         uploadMesh(mesh, numVerts, numIndices);
 
         mesh.shader = this.getMaskWriteShader(texture);
-        mesh.blendMode = 'add';
+        mesh.blendMode = SS_ADD_BLEND as any;
         mesh.alpha = 1;
         mesh.visible = true;
         this.coverageTile(tile).addChild(mesh);
@@ -2566,7 +2566,7 @@ export class SSPlayer extends Container {
             } as any);
         }
 
-        return new PooledMesh({ geometry });
+        return new PooledMesh({ geometry, state: new SSBlendState() });
     }
 
 
