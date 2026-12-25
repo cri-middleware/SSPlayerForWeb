@@ -252,6 +252,7 @@ export class SSPlayer {
     this.resourceManager = options.resourceManager
       ?? new SSWebGLResourceManager(surface.gl, surface.textureCache);
     this.internalPlayer = new DirectInternalPlayer(this.resourceManager);
+    this.configureContext();
     surface.add(this);
   }
 
@@ -359,7 +360,6 @@ export class SSPlayer {
     textures: Map<number, TexImageSource | ArrayBuffer | string>,
   ): Promise<void> {
     this.internalPlayer.bindResource(new Uint8Array(ssab));
-    this.configureContext();
     for (const [hash, src] of textures.entries()) {
       if (typeof src === 'string') {
         await this.resourceManager.loadTexture(src, hash);
@@ -380,7 +380,6 @@ export class SSPlayer {
   public async load(ssabUrl: string): Promise<void> {
     await this.internalPlayer.load(ssabUrl);
     if (this.internalPlayer.destroyed) return;
-    this.configureContext();
     await this.ensureAutoAudio();
   }
 
@@ -407,7 +406,11 @@ export class SSPlayer {
     this.internalPlayer.setAnimation(name);
   }
 
-  /** Direct render mode + Y-down coordinate system, matching the WebGL projection. */
+  /**
+   * Direct render mode + Y-down coordinate system, matching the WebGL projection.
+   * Set at construction: a bind keeps both, and instance children copy them when
+   * they are created, which a `setAnimation()` during `load()` does early.
+   */
   private configureContext(): void {
     const ctx = this.internalPlayer.runtimeManager.context;
     ctx.set_render_mode(0); // Direct

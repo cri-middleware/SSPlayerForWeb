@@ -8,7 +8,10 @@ vi.mock('@spritestudio/ssplayer-core', async (importOriginal) => {
   return {
     ...actual,
     DirectInternalPlayer: class {
-      runtimeManager = { getFrameData: () => ({}) };
+      runtimeManager = {
+        getFrameData: () => ({}),
+        context: { set_render_mode: vi.fn(), set_coordinate_system: vi.fn() },
+      };
       getRootAffine = () => null;
       destroy = vi.fn();
     },
@@ -83,5 +86,20 @@ describe('what a frame clears', () => {
     expect(order.indexOf(internals._art)).toBeLessThan(order.indexOf(label));
     expect(order.indexOf(late)).toBeLessThan(order.indexOf(internals._attachmentLayer));
     expect(order[order.length - 1]).toBe(internals._attachmentLayer);
+  });
+});
+
+describe('a new player', () => {
+  afterEach(() => {
+    for (const player of made.splice(0)) player.destroy();
+  });
+
+  // Instance children copy both when they are created, and a setAnimation() during
+  // load() creates them before load() resolves.
+  it('draws Y-down in Direct mode before anything is loaded', () => {
+    const { player } = makePlayer();
+    const { context } = player.internalPlayer.runtimeManager;
+    expect(context.set_render_mode).toHaveBeenCalledWith(0);
+    expect(context.set_coordinate_system).toHaveBeenCalledWith(1);
   });
 });
