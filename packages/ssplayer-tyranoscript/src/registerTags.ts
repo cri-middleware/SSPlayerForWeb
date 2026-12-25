@@ -514,16 +514,16 @@ function armChain(entry: SSPlayerEntry, persist: () => void): void {
     meta.next = undefined;
     meta.anime = next.anime;
     meta.loop = next.loop;
-    meta.section = undefined; // the runtime drops it with the animation
     try {
       const switches = next.anime !== player.currentAnimation;
       player.setAnimation(next.anime);
       // The author DID ask for this animation change (they wrote `next=`), so
-      // drop the overrides a new setup discards, exactly like [ss_play], and
-      // the tracks it folds away. The same name sets nothing up.
+      // drop the overrides and the section a new setup discards, exactly like
+      // [ss_play], and the tracks it folds away. The same name sets nothing up.
       if (switches) {
         overridesOf(entry, persist).pruneForNewAnimation();
         meta.tracks = undefined;
+        meta.section = undefined;
       }
       player.loopCount = next.loop;
       player.play();
@@ -758,29 +758,33 @@ export function registerSSTags(tyrano?: TyranoGlobal): boolean {
     const fadeMs = pm.anime ? effectTime(Math.max(0, num(pm.transition, 0))) : 0;
     if (pm.anime) {
       meta.anime = String(pm.anime);
-      meta.section = undefined; // the runtime drops it with the animation
       if (fadeMs > 0) {
-        // A crossfade sets nothing up: the overrides and the tracks stay.
+        // A crossfade sets nothing up: the overrides and the tracks stay. It
+        // lays the animation anew, without the section.
         player.crossfade(0, meta.anime, fadeMs);
+        meta.section = undefined;
       } else {
         const switches = meta.anime !== player.currentAnimation;
         player.setAnimation(meta.anime);
-        // Setting up another animation makes the runtime drop every override
-        // but the Permanent ones, and fold its stack back to track 0; keep the
+        // Setting up another animation makes the runtime drop the section and
+        // every override but the Permanent ones, and fold its stack back to
+        // track 0; keep the
         // saved mirror in step so a later [ss_restore] cannot resurrect what
         // the runtime discarded. The same name sets nothing up.
         if (switches) {
           overridesOf(entry, persist).pruneForNewAnimation();
           meta.tracks = undefined;
+          meta.section = undefined;
         }
       }
     }
     if (pm.loop !== undefined && pm.loop !== '') {
       meta.loop = loopCount(pm.loop);
-    } else if (nextAnime && !hasAtframe) {
+    } else if (nextAnime) {
       // `next=` means "play this, then that", and the end of an infinite loop
-      // never arrives — so an unstated loop plays once here, matching the
-      // character plugins' [*_anim], whose `loop` also defaults to false.
+      // never arrives — nor does an `atframe=` past the last frame — so an
+      // unstated loop plays once here, matching the character plugins'
+      // [*_anim], whose `loop` also defaults to false.
       meta.loop = 1;
     } else {
       // The default, never the previous tag's value: that can be the `1` a

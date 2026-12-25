@@ -1593,6 +1593,40 @@ describe('registerSSTags', () => {
     await vi.waitFor(() => expect(p.setAnimation).toHaveBeenLastCalledWith('Anime_1'));
   });
 
+  it('ss_play atframe= without loop= plays once too, so the end comes when the frame does not', async () => {
+    const h = await withPlayer();
+    const p = FakeSSPlayer.instances[0];
+    await runTag(h.tags.ss_play, { name: 'chr', anime: 'Anime_2', next: 'Anime_1', atframe: 9999 }, h.nextOrder);
+    expect(p._loopWrites.at(-1)).toBe(1);
+
+    await runTag(h.tags.ss_play, { name: 'chr', anime: 'Anime_2', loop: 'true', next: 'Anime_1', atframe: 20 }, h.nextOrder);
+    expect(p._loopWrites.at(-1)).toBe(-1); // as written
+  });
+
+  // The runtime keeps the section unless another animation is set up.
+  it('saves the section as long as the animation stays the same', async () => {
+    const h = await withPlayer(); // plays Anime_1
+    const p = FakeSSPlayer.instances[0];
+    const section = { start: 5, end: 9 };
+    await runTag(h.tags.ss_section, { name: 'chr', ...section }, h.nextOrder);
+
+    await runTag(h.tags.ss_play, { name: 'chr', anime: 'Anime_1' }, h.nextOrder);
+    expect(savedSlot(h).chr.section).toEqual(section);
+
+    await runTag(h.tags.ss_play, { name: 'chr', anime: 'Anime_1', next: 'Anime_1' }, h.nextOrder);
+    p._fireEnd();
+    expect(savedSlot(h).chr.next).toBeUndefined();
+    expect(savedSlot(h).chr.section).toEqual(section);
+
+    // A crossfade lays the animation anew, even the same one.
+    await runTag(h.tags.ss_play, { name: 'chr', anime: 'Anime_1', transition: '100' }, h.nextOrder);
+    expect(savedSlot(h).chr.section).toBeUndefined();
+
+    await runTag(h.tags.ss_section, { name: 'chr', ...section }, h.nextOrder);
+    await runTag(h.tags.ss_play, { name: 'chr', anime: 'Anime_2' }, h.nextOrder);
+    expect(savedSlot(h).chr.section).toBeUndefined();
+  });
+
   it('an unstated loop= is the default, not the single play a pending next= set', async () => {
     const h = await withPlayer();
     const p = FakeSSPlayer.instances[0];
@@ -1600,8 +1634,6 @@ describe('registerSSTags', () => {
     await runTag(h.tags.ss_play, { name: 'chr', anime: 'Anime_2', next: 'Anime_1' }, h.nextOrder);
     expect(p._loopWrites.at(-1)).toBe(1);
     // The entrance has not ended yet — a quick click gets here before it does.
-    await runTag(h.tags.ss_play, { name: 'chr', anime: 'Anime_1', next: 'Anime_2', atframe: 10 }, h.nextOrder);
-    expect(p._loopWrites.at(-1)).toBe(-1);
     await runTag(h.tags.ss_play, { name: 'chr', anime: 'Anime_2' }, h.nextOrder);
     expect(p._loopWrites.at(-1)).toBe(-1);
     expect(savedSlot(h).chr.loop).toBe(-1);
