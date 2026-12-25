@@ -145,7 +145,7 @@ done
 
 ### 7. Publish the Releases
 
-**A person publishes the Releases**: a published Release is permanent. Nothing on a draft needs writing, and each is already marked by `scripts/release-channel.sh`: a pre-release when its package already has a full release, a full Release otherwise. Latest goes only to a plugin's Release, since a Release is the only way a plugin ships: the block publishes the npm packages' Releases with `--latest=false`, and the plugins' after them, `ssplayer-tyranobuilder` last. So Latest is the newest plugin Release, and `ssplayer-tyranobuilder`'s when a release carries more than one plugin. Publishing starts `pages.yml`, which deploys the [documentation site](https://cri-middleware.github.io/SSPlayerForWeb/) and the examples, unless the Release is a pre-release, which leaves the site as it is.
+**A person publishes the Releases**: a published Release is permanent. Nothing on a draft needs writing, and each is already marked by `scripts/release-channel.sh`: a pre-release if its version is a prerelease of a package that already has a full release, a full Release otherwise. Latest goes only to a plugin's Release, since a Release is the only way a plugin ships: the block publishes the npm packages' Releases with `--latest=false`, and the plugins' after them, `ssplayer-tyranobuilder` last. So Latest is the newest plugin Release, and `ssplayer-tyranobuilder`'s when a release carries more than one plugin. Publishing starts `pages.yml`, which deploys the [documentation site](https://cri-middleware.github.io/SSPlayerForWeb/) and the examples, unless the Release is a pre-release, which leaves the site as it is.
 
 ```bash
 for tag in $(gh release list --json tagName,isDraft,isPrerelease -q '.[] | select(.isDraft and .isPrerelease) | .tagName'); do
@@ -395,7 +395,7 @@ done
 
 ### 7. Release を公開する
 
-**Release の公開は人が行います。** 公開した Release は取り消せないためです。下書きに書き足すものはありません。印は `scripts/release-channel.sh` が付けてあります。パッケージに正式版があれば pre-release、なければ正式な Release です。Latest はプラグインの Release にだけ付けます。プラグインの配布経路は Release だけだからです。ブロックは npm のパッケージの Release を `--latest=false` で公開し、プラグインの Release をその後に、`ssplayer-tyranobuilder` を最後に公開します。そのため Latest はいちばん新しいプラグインの Release になり、1 回のリリースに複数のプラグインがあれば `ssplayer-tyranobuilder` の Release になります。公開すると `pages.yml` が動き、[ドキュメントサイト](https://cri-middleware.github.io/SSPlayerForWeb/) とサンプルをデプロイします。pre-release の公開ではサイトはそのままです。
+**Release の公開は人が行います。** 公開した Release は取り消せないためです。下書きに書き足すものはありません。印は `scripts/release-channel.sh` が付けてあります。正式版がすでにあるパッケージのプレリリースなら pre-release、それ以外は正式な Release です。Latest はプラグインの Release にだけ付けます。プラグインの配布経路は Release だけだからです。ブロックは npm のパッケージの Release を `--latest=false` で公開し、プラグインの Release をその後に、`ssplayer-tyranobuilder` を最後に公開します。そのため Latest はいちばん新しいプラグインの Release になり、1 回のリリースに複数のプラグインがあれば `ssplayer-tyranobuilder` の Release になります。公開すると `pages.yml` が動き、[ドキュメントサイト](https://cri-middleware.github.io/SSPlayerForWeb/) とサンプルをデプロイします。pre-release の公開ではサイトはそのままです。
 
 ```bash
 for tag in $(gh release list --json tagName,isDraft,isPrerelease -q '.[] | select(.isDraft and .isPrerelease) | .tagName'); do
