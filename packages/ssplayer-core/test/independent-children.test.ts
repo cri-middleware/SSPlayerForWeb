@@ -51,6 +51,28 @@ describe.skipIf(!existsSync(RUNTIME_WASM) || !existsSync(CONVERTER_WASM) || !exi
             await initializeWasm(readFileSync(RUNTIME_WASM));
         });
 
+        it.each(['Instance', 'Effect'])('%s: a play() from a listener shows its children once they are settled', async (name) => {
+            const player = await load(name);
+            player.play();
+            player.update(0);
+            const first = picture(player);
+
+            player.setLoopCount(1);
+            player.update(100_000);
+            expect(player.pollPlaybackEvents().finished).toBe(true);
+            player.play(); // what a finish listener does
+            expect(picture(player)).not.toEqual(first);
+            player.settleChildren();
+            expect(picture(player)).toEqual(first);
+
+            // Nothing is left for the next call to do over.
+            player.update(1000 / player.getFrameRate());
+            const moved = picture(player);
+            player.settleChildren();
+            expect(picture(player)).toEqual(moved);
+            player.destroy();
+        });
+
         const start = async (name = 'Instance') => {
             const player = await load(name);
             const dt = 1000 / player.getFrameRate();

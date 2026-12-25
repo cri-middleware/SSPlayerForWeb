@@ -64,6 +64,7 @@ vi.mock('@spritestudio/ssplayer-core', async () => ({
       capturePassedEvents: () => [],
     };
     update = vi.fn();
+    settleChildren = vi.fn();
     destroy = vi.fn();
     play = vi.fn();
     pause = vi.fn();
@@ -602,7 +603,7 @@ describe('event listeners', () => {
 
     (player as unknown as { pollEvents(): void }).pollEvents();
 
-    expect(order).toEqual(['read', 'finished', 'looped', 'user data key from 3']);
+    expect(order).toEqual(['read', 'looped', 'finished', 'user data key from 3']);
   });
 });
 

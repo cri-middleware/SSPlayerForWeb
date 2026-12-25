@@ -793,6 +793,16 @@ export abstract class InternalPlayerBase<T extends InternalPlayerBase<T>> {
         // Nothing ticks a stopped player, so a stop straight after play() would
         // leave every instance and effect hidden, and one straight after the
         // playhead was moved, on the frame it left. Put them on the frame it stands on.
+        this.settleChildren();
+    }
+
+    /**
+     * @internal Put the instances and effects a {@link play} has reset on their
+     * start, without waiting for the next {@link update}. A player calls it once
+     * its listeners have run: one that plays again would otherwise have the tick
+     * that called it drawn without them.
+     */
+    public settleChildren(): void {
         if (this._slotsUnstepped && !this._destroyed) this.stepSlots(0, false);
     }
 

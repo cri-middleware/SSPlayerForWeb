@@ -45,7 +45,7 @@ describe('event listeners', () => {
 
     (player as unknown as { pollEvents(): void }).pollEvents();
 
-    expect(order).toEqual(['read', 'finished', 'looped', 'user data key from 3']);
+    expect(order).toEqual(['read', 'looped', 'finished', 'user data key from 3']);
   });
 
   it('stop the tick where one of them destroyed the player', () => {
@@ -60,7 +60,7 @@ describe('event listeners', () => {
       pollPlaybackEvents: () => ({ looped: true, finished: true }),
       runtimeManager: { capturePassedEvents: () => [] },
     };
-    const looped = vi.fn();
+    const finished = vi.fn();
     Object.assign(player, {
       internalPlayer,
       _userDataListeners: new ListenerSet(),
@@ -69,12 +69,12 @@ describe('event listeners', () => {
       _animFinishedListeners: new ListenerSet(),
       _animLoopedListeners: new ListenerSet(),
     });
-    player.onAnimationFinished(() => { internalPlayer.destroyed = true; });
-    player.onAnimationLooped(looped);
+    player.onAnimationLooped(() => { internalPlayer.destroyed = true; });
+    player.onAnimationFinished(finished);
 
     (player as unknown as { update(ticker: { deltaMS: number }): void }).update({ deltaMS: 16 });
 
-    expect(looped).not.toHaveBeenCalled();
+    expect(finished).not.toHaveBeenCalled();
     expect(internalPlayer.getFrameNo).not.toHaveBeenCalled();
   });
 });
