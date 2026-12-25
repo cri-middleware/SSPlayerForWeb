@@ -22,6 +22,7 @@ function tickingPlayer() {
       get isStackInMotion() { return state.stackInMotion; },
       get childrenMoved() { return state.childrenMoved; },
       update: () => { if (state.stackStopsOnUpdate) state.stackInMotion = false; },
+      settleChildren: () => {},
       getFrameNo: () => state.frame,
       getDrawFrame: () => Math.floor(state.frame),
       setFrameNo: (f: number) => { state.frame = f; },

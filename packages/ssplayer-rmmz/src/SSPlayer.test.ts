@@ -22,6 +22,7 @@ vi.mock('@spritestudio/ssplayer-webgl', async () => ({
     isHeld = false;
     runtimeManager = { capturePassedEvents: () => [] };
     update = vi.fn(() => fake.order.push('update'));
+    settleChildren = vi.fn();
     evaluateDrawFrame = vi.fn(() => fake.order.push('evaluate'));
     pollPlaybackEvents = vi.fn(() => ({ looped: false, finished: false }));
     getFrameNo = vi.fn(() => 0);
@@ -79,7 +80,7 @@ describe('event listeners', () => {
 
     (player as unknown as { pollEvents(): void }).pollEvents();
 
-    expect(order).toEqual(['read', 'finished', 'looped', 'user data key from 3']);
+    expect(order).toEqual(['read', 'looped', 'finished', 'user data key from 3']);
   });
 });
 

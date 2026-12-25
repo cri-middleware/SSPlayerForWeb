@@ -290,6 +290,8 @@ export class SSPlayer extends (ContainerBase as { new (): PixiContainer }) {
     this.internalPlayer.update(deltaMs);
     if (!pausing) this.pollEvents();
     if (this.internalPlayer.destroyed) return;
+    // A listener may have played again, and this tick is about to be drawn.
+    this.internalPlayer.settleChildren();
 
     // Drive followers, then notify per-frame listeners — the point
     // getPartTransform is valid for this frame. The update above only moved the
@@ -908,11 +910,11 @@ export class SSPlayer extends (ContainerBase as { new (): PixiContainer }) {
     const { looped, finished } = this.internalPlayer.pollPlaybackEvents();
     // Before any listener runs: one that sets up an animation clears them.
     const passed = mgr.capturePassedEvents();
-    if (finished && this._animFinishedListeners.size > 0) {
-      this._animFinishedListeners.emit();
-    }
-    if (looped && this._animLoopedListeners.size > 0 && !this.internalPlayer.destroyed) {
+    if (looped && this._animLoopedListeners.size > 0) {
       this._animLoopedListeners.emit();
+    }
+    if (finished && this._animFinishedListeners.size > 0 && !this.internalPlayer.destroyed) {
+      this._animFinishedListeners.emit();
     }
 
     if (passed.length === 0) return;
