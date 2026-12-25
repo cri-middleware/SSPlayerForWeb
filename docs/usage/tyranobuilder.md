@@ -24,7 +24,7 @@ what the components place is what you see here.
    TyranoScript plugin (`init.ks`, `main.js`, `ssruntime_bg.wasm`).
 2. In TyranoBuilder, open **Project → Plugins**, press **Add New** and pick that file.
 
-   ![TyranoBuilder's Plugins window: SpriteStudio selected in the plugin list, its Import now, Open the source folder and Open the conversion log buttons above the converter's version, and Add New below the list](../assets/tyranobuilder/plugins-window.webp)
+   ![TyranoBuilder's Plugins window: SpriteStudio selected in the plugin list, its Import now, Open the source folder and Open the import log buttons above the converter's version, and Add New below the list](../assets/tyranobuilder/plugins-window.webp)
 
    The screenshots on this page are of TyranoBuilder in Japanese.
 
