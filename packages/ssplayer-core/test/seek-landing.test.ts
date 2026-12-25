@@ -81,6 +81,21 @@ describe.skipIf(!existsSync(RUNTIME_WASM) || !existsSync(CONVERTER_WASM) || !exi
             player.destroy();
         });
 
+        it('treats moving track 0\'s main source as a seek, and no other source', async () => {
+            const player = await soundPlayer();
+            player.play();
+            player.update(TICK);
+            const other = player.addTrackSource(0, player.animationNames[0], 1);
+            player.setSourceFrame(other, 10);
+            player.update(0);
+            expect(player.isSeekLanding(10)).toBe(false);
+            player.setSourceFrame(player.getTrackMainSource(0)!, 10);
+            player.update(0);
+            expect(audioFrames(player)).toContain(10);
+            expect(player.isSeekLanding(10)).toBe(true);
+            player.destroy();
+        });
+
         it('does not flag play()\'s start frame, even right after a seek', async () => {
             const player = await soundPlayer();
             player.setFrameNo(0);

@@ -1378,11 +1378,7 @@ export abstract class InternalPlayerBase<T extends InternalPlayerBase<T>> {
     /** Seek `track`'s animation — how a continuous-control axis is driven, with its speed at 0. */
     public setTrackFrame(track: number, frame: number): void {
         this.trackCommand(`setTrackFrame(${track}, ${frame})`, ctx => ctx.set_track_frame(track, frame));
-        // Track 0's playhead is the character's, so moving it is a seek.
-        if (track === 0) {
-            this._seekPending = Math.floor(this.runtimeManager.context.get_frame_no());
-            this.playheadMoved();
-        }
+        if (track === 0) this.characterSought();
     }
 
     public getTrackFrame(track: number): number | undefined {
@@ -1570,8 +1566,13 @@ export abstract class InternalPlayerBase<T extends InternalPlayerBase<T>> {
     /** Seek one source — how a host keeps sources of different lengths in step. */
     public setSourceFrame(source: number, frame: number): void {
         this.trackCommand(`setSourceFrame(${source}, ${frame})`, ctx => ctx.set_source_frame(source, frame));
-        // Track 0's main source carries the character's playhead.
-        if (source === this.getTrackMainSource(0)) this.playheadMoved();
+        if (source === this.getTrackMainSource(0)) this.characterSought();
+    }
+
+    /** Track 0's main source carries the character's playhead, so moving it, by track or by source, is a seek. */
+    private characterSought(): void {
+        this._seekPending = Math.floor(this.runtimeManager.context.get_frame_no());
+        this.playheadMoved();
     }
 
     public getSourceFrame(source: number): number | undefined {
