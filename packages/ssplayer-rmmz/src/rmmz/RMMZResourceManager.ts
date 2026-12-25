@@ -43,8 +43,14 @@ export class RMMZResourceManager extends SSWebGLResourceManager {
     // ImageManager caches the Bitmap even when it failed, so without this a
     // Retry on the "Failed to load" screen would be handed the same failure.
     if (bitmap.isError()) bitmap.retry();
+    const generation = this.generation;
     return new Promise<void>((resolve, reject) => {
       const finish = (bmp: RMMZBitmap) => {
+        // Another pack was bound, or the player destroyed, while MZ loaded it.
+        if (generation !== this.generation) {
+          resolve();
+          return;
+        }
         if (bmp.isError()) {
           // MZ never calls the load listeners on failure, so isError() is our
           // only signal — without this the caller would await forever. The most

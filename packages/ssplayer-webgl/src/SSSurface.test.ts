@@ -133,6 +133,20 @@ describe('SSSurface', () => {
     expect(context.set_coordinate_system).toHaveBeenCalledWith(1);
   });
 
+  it('stops registering the textures of a loadBuffer() another bind overtook', async () => {
+    const player = new SSSurface(makeCanvas()).createPlayer();
+    const prepareResources = vi.fn(async () => {});
+    const internal = Object.assign(player.internalPlayer, { bindGeneration: 0, prepareResources });
+    (internal as unknown as { bindResource: () => void }).bindResource = () => { internal.bindGeneration++; };
+    const loadTexture = vi.mocked(player.resourceManager.loadTexture);
+    loadTexture.mockImplementationOnce(async () => { player.internalPlayer.bindResource(new Uint8Array()); });
+
+    await player.loadBuffer(new Uint8Array(), new Map([[1, 'red-1.png'], [2, 'red-2.png']]));
+
+    expect(loadTexture).toHaveBeenCalledExactlyOnceWith('red-1.png', 1);
+    expect(prepareResources).not.toHaveBeenCalled();
+  });
+
   it('resizes the drawing buffer without touching CSS', () => {
     const canvas = makeCanvas();
     canvas.style.width = '123px';

@@ -6,7 +6,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 const ssRender = vi.fn();
 vi.mock('@spritestudio/ssplayer-webgl', () => ({
   SSWebGLResourceManager: class {
+    generation = 0;
+    bindTextureSource = vi.fn();
     constructor(_gl: unknown) {}
+    reset() { this.generation++; }
   },
   SSWebGLRenderer: class {
     render = ssRender;
@@ -16,7 +19,7 @@ vi.mock('@spritestudio/ssplayer-webgl', () => ({
 }));
 
 import { getSelfScriptDir, isMZ } from './rmmzGlobals.js';
-import { isDecryptable, splitBitmapUrl } from './rmmz/RMMZResourceManager.js';
+import { isDecryptable, RMMZResourceManager, splitBitmapUrl } from './rmmz/RMMZResourceManager.js';
 import { SSPlayerRenderer } from './SSPlayerRenderer.js';
 
 describe('rmmzGlobals', () => {
@@ -41,6 +44,26 @@ describe('rmmzGlobals', () => {
   it('getSelfScriptDir() is empty when there is no current script', () => {
     Object.defineProperty(document, 'currentScript', { value: null, configurable: true });
     expect(getSelfScriptDir()).toBe('');
+  });
+});
+
+describe('RMMZResourceManager', () => {
+  afterEach(() => { delete (globalThis as any).ImageManager; });
+
+  it.each([[false, 1], [true, 0]])('with another pack bound while MZ loads the bitmap: %s', async (rebound, uploads) => {
+    let arrive!: () => void;
+    let ready = false;
+    const bitmap = {
+      canvas: {}, width: 1, height: 1, isError: () => false, isReady: () => ready,
+      addLoadListener: (cb: (b: unknown) => void) => { arrive = () => { ready = true; cb(bitmap); }; },
+    };
+    (globalThis as any).ImageManager = { loadBitmap: () => bitmap };
+    const manager = new RMMZResourceManager({} as never);
+    const loading = manager.loadTexture('img/red/chara.png', 1);
+    if (rebound) manager.reset();
+    arrive();
+    await loading;
+    expect(manager.bindTextureSource).toHaveBeenCalledTimes(uploads);
   });
 });
 

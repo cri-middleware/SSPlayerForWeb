@@ -180,6 +180,15 @@ export abstract class InternalPlayerBase<T extends InternalPlayerBase<T>> {
     }
 
     /**
+     * @internal Changes with every bind and with {@link destroy}. A host that awaits
+     * while it supplies a pack's textures compares it, to stop once that pack is no
+     * longer the one bound.
+     */
+    public get bindGeneration(): number {
+        return this._bindGeneration;
+    }
+
+    /**
      * Binds the SSAB buffer to the player and extracts required texture paths.
      * @param buffer The raw byte array of the SSAB file.
      * @param ssabUrl Optional source URL of the SSAB. When given, textures and
@@ -355,13 +364,9 @@ export abstract class InternalPlayerBase<T extends InternalPlayerBase<T>> {
             // mark it ready before its textures are in.
             if (generation !== this._bindGeneration) return;
             await this.loadInstancePacks(packs);
-            if (generation !== this._bindGeneration) {
-                // The bind or the destroy released what the map held then; what
-                // is in it now arrived after, for a pack nothing plays any more.
-                packs.forEach(res => res.destroy());
-                packs.clear();
-                return;
-            }
+            // Nothing to release: the bind or the destroy emptied the map, and no
+            // pack is added to it after that.
+            if (generation !== this._bindGeneration) return;
             this._resourcesReady = true;
             // Sounds are equally pack-scoped; preload them here too when a
             // manager is already attached, so `load()` covers audio as well.
@@ -664,12 +669,14 @@ export abstract class InternalPlayerBase<T extends InternalPlayerBase<T>> {
         const buf = this.getSsabBuffer();
         if (!buf) return;
 
+        const generation = this._bindGeneration;
         await resolveInstancePacks({
             rootSsab: buf,
             assetBaseUrl: this._assetBaseUrl,
             provider: this._instancePackProvider,
             resourceManager: this._resourceManager,
             into,
+            isCurrent: () => generation === this._bindGeneration,
         });
     }
 

@@ -156,6 +156,22 @@ describe('reset() — the core calls it whenever a new pack is bound', () => {
   });
 });
 
+describe('a load that a new pack or a destroy overtakes', () => {
+  it.each(['reset', 'destroy'] as const)('binds nothing after %s(), and closes the bitmap it decoded', async (how) => {
+    const close = vi.fn();
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => ({ width: 64, height: 32, close })));
+    const rm = new PixiResourceManager();
+    const byUrl = rm.loadTexture('/red/chara.png', 0x1111);
+    const fromBytes = rm.loadTextureFromBytes(new Uint8Array([1]), 0x2222);
+    rm[how]();
+    await Promise.all([byUrl, fromBytes]);
+
+    expect(rm.getTexture(0x1111)).toBeUndefined();
+    expect(rm.getTexture(0x2222)).toBeUndefined();
+    expect(close).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('embedded textures are owned by the manager', () => {
   it('are freed on destroy', async () => {
     const rm = new PixiResourceManager();

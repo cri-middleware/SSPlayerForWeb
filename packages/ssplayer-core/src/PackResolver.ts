@@ -27,6 +27,12 @@ export interface ResolveInstancePacksOptions {
     resourceManager: IResourceManager | null;
     /** Destination pack registry (hash → resource); also used for dedup. */
     into: Map<number, SSABResource>;
+    /**
+     * False once another pack is bound or the player is destroyed. What arrives
+     * after that is dropped: its textures would go under the hashes of the pack
+     * bound now. Omitted, everything is kept.
+     */
+    isCurrent?: () => boolean;
 }
 
 /**
@@ -40,7 +46,7 @@ export interface ResolveInstancePacksOptions {
  * contexts on `setupAnimation`.
  */
 export async function resolveInstancePacks(opts: ResolveInstancePacksOptions): Promise<void> {
-    const { rootSsab, assetBaseUrl, provider, resourceManager, into } = opts;
+    const { rootSsab, assetBaseUrl, provider, resourceManager, into, isCurrent } = opts;
 
     // Snapshot the root pack's refs into plain JS FIRST: `rootSsab` is a view
     // over WASM memory, and creating an SSABResource below grows WASM memory,
@@ -79,6 +85,7 @@ export async function resolveInstancePacks(opts: ResolveInstancePacksOptions): P
                 }
                 subBuf = new Uint8Array(await response.arrayBuffer());
             }
+            if (isCurrent && !isCurrent()) return;
 
             // A pack fetched from a URL is shared with every player holding the
             // same bytes from it (SharedPacks). A provider's bytes have no URL to

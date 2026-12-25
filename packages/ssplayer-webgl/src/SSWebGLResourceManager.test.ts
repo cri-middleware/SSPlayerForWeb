@@ -221,6 +221,40 @@ describe('reset() — a new pack replaces the previous pack textures', () => {
   });
 });
 
+describe('a load that a new pack or a destroy overtakes', () => {
+  it.each(['reset', 'destroy'] as const)('binds nothing after %s(), and frees what it uploaded itself', async (how) => {
+    const gl = fakeGl();
+    const rm = new SSWebGLResourceManager(gl);
+    const byUrl = rm.loadTexture('/red/chara.png', 0x1111);
+    const fromBytes = rm.loadTextureFromBytes(new Uint8Array([1]), 0x2222);
+    rm[how]();
+    await Promise.all([byUrl, fromBytes]);
+
+    expect(rm.getTexture(0x1111)).toBeUndefined();
+    expect(rm.getTexture(0x2222)).toBeUndefined();
+    expect(gl.createTexture).toHaveBeenCalledTimes(2);
+    expect(deleted).toHaveLength(2);
+  });
+
+  it('leaves the new atlas in place when the old one arrives last, and the shared copy alone', async () => {
+    const gl = fakeGl();
+    const arrive = new Map<string, () => void>();
+    const cache = {
+      acquire: (url: string) => new Promise((resolve) => arrive.set(url, () => resolve({ tex: url, width: 1, height: 1 }))),
+    } as unknown as SSWebGLTextureCache;
+    const rm = new SSWebGLResourceManager(gl, cache);
+    const red = rm.loadTexture('/red/chara.png', 0x1111);
+    rm.reset();
+    const blue = rm.loadTexture('/blue/chara.png', 0x1111);
+    arrive.get('/blue/chara.png')!();
+    arrive.get('/red/chara.png')!();
+    await Promise.all([red, blue]);
+
+    expect(rm.getTexture(0x1111)!.tex).toBe('/blue/chara.png');
+    expect(deleted).toEqual([]);
+  });
+});
+
 describe('runtime texture overrides (setCellmapTexture)', () => {
   it('shadow the loaded texture; clearing frees the built GL texture and restores the original', async () => {
     const gl = fakeGl();
