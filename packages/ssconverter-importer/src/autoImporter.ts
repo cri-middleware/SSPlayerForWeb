@@ -364,11 +364,17 @@ export class AutoImporter {
    * a pack, and not claiming a file is cheaper than being careful about
    * deleting one. A record with no file list predates this and prunes nothing;
    * the conversion that reads it writes one.
+   *
+   * An output renamed only by case is one file under both names where the disk
+   * ignores case, and still carries the old name there. It is written again
+   * under the new one, which a game served from a case-sensitive disk asks for.
    */
   private pruneStale(outDir: string, previous: PackState | null, written: string[]): string[] {
     if (!previous?.files?.length) return [];
 
+    const fold = (rel: string): string => rel.normalize('NFC').toLowerCase();
     const kept = new Set(written);
+    const byFold = new Map(written.map((rel) => [fold(rel), rel]));
     const removed: string[] = [];
     for (const rel of previous.files) {
       if (kept.has(rel)) continue;
@@ -379,7 +385,18 @@ export class AutoImporter {
         continue;
       }
       if (!this.fs.exists(target)) continue;
-      this.fs.remove(target);
+      const renamed = byFold.get(fold(rel));
+      if (renamed !== undefined) {
+        const current = this.fs.resolveWithin(outDir, renamed, 'output path');
+        const bytes = this.fs.readBinary(current);
+        this.fs.remove(target);
+        if (!this.fs.exists(current)) {
+          this.fs.writeBinary(current, bytes);
+          continue;
+        }
+      } else {
+        this.fs.remove(target);
+      }
       removed.push(rel);
     }
     return removed;

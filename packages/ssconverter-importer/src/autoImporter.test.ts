@@ -18,6 +18,7 @@ import {
   mkdtempSync,
   readFileSync,
   readdirSync,
+  renameSync,
   rmSync,
   statSync,
   utimesSync,
@@ -233,6 +234,34 @@ describe.skipIf(!haveFixtures)('AutoImporter', () => {
 
     const third = await importer.runOnce();
     expect(third.converted.map((c) => c.name)).toEqual(['Ringo']);
+  });
+
+  // Where the disk ignores case, as on macOS and Windows, the old name and the
+  // new one are one file, and removing the old output removed the new.
+  it.each(['faithful', 'mangled'] as const)('keeps a pack renamed only by case, under its new name (%s bridge)', async (behaviour) => {
+    const root = makeProject();
+    const fs = fsFor(behaviour);
+    const log: string[] = [];
+    const importer = importerFor(root, fs, log);
+    if (behaviour === 'mangled') fs.probeBinaryBridge(nodePath.join(root, '.probe.bin'));
+    await importer.runOnce();
+
+    const source = nodePath.join(root, 'SpriteStudio_Source/Ringo');
+    renameSync(nodePath.join(source, 'Ringo_tyu.ssae'), nodePath.join(source, 'ringo_Tyu.ssae'));
+    for (const name of readdirSync(source).filter((f) => /\.ss(pj|qe)$/.test(f))) {
+      const file = nodePath.join(source, name);
+      writeFileSync(file, readFileSync(file, 'utf8').replaceAll('Ringo_tyu', 'ringo_Tyu'));
+      const future = new Date(Date.now() + 10_000);
+      utimesSync(file, future, future);
+    }
+    const again = await importer.runOnce();
+
+    expect(again.failed).toEqual([]);
+    const outDir = nodePath.join(root, OUT, 'Ringo');
+    const packs = readdirSync(outDir).filter((f) => f.endsWith('.ssab'));
+    expect(packs).toContain('ringo_Tyu.ssab');
+    expect(packs).not.toContain('Ringo_tyu.ssab');
+    expect(statSync(nodePath.join(outDir, 'ringo_Tyu.ssab')).size).toBeGreaterThan(0);
   });
 
   it('produces identical output when binaries cannot cross the bridge', async () => {
