@@ -59,8 +59,12 @@ function apply(printing: boolean): void {
   const speaker: string = g.$gameMessage && g.$gameMessage.speakerName ? g.$gameMessage.speakerName() : '';
   for (const [pid, b] of bindings) {
     const player = getLivePlayer(pid);
-    if (!player || player.getAnimationNames().length === 0) continue; // not loaded yet → retry
-    const desired = printing && b.name === speaker ? b.talk : b.idle;
+    const names = player?.getAnimationNames() ?? [];
+    if (!player || names.length === 0) continue; // not loaded yet → retry
+    const asked = printing && b.name === speaker ? b.talk : b.idle;
+    // A blank or unknown name plays the first animation (setAnimation's
+    // fallback), which is then what `currentAnimation` reads.
+    const desired = names.includes(asked) ? asked : names[0];
     if (player.currentAnimation === desired) continue; // already playing it — don't restart
     // A cut sets the animation up, which makes the runtime drop every override
     // but the Permanent ones. Here the author never asked for an animation

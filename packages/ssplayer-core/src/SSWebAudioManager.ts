@@ -77,6 +77,9 @@ export class SSWebAudioManager implements IAudioManager {
     // Encoded sounds an embedded `.ssab` carried, until they are decoded.
     private soundBytes: Map<string, Uint8Array> = new Map();
 
+    private stopAutoplayResume: (() => void) | null = null;
+    private closed = false;
+
     constructor() {
         const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
         this.ctx = new AudioContextClass();
@@ -89,11 +92,12 @@ export class SSWebAudioManager implements IAudioManager {
             if (this.ctx.state === 'suspended') {
                 this.ctx.resume().catch(() => {});
             }
-            if (this.ctx.state === 'running') {
-                ['pointerdown', 'touchstart', 'keydown'].forEach(ev => {
-                    document.removeEventListener(ev, resumeAudio, { capture: true });
-                });
-            }
+            if (this.ctx.state === 'running') this.stopAutoplayResume?.();
+        };
+        this.stopAutoplayResume = () => {
+            ['pointerdown', 'touchstart', 'keydown'].forEach(ev => {
+                document.removeEventListener(ev, resumeAudio, { capture: true });
+            });
         };
         ['pointerdown', 'touchstart', 'keydown'].forEach(ev => {
             document.addEventListener(ev, resumeAudio, { once: true, capture: true });
@@ -133,7 +137,7 @@ export class SSWebAudioManager implements IAudioManager {
      * Internal method to fetch (unless the pack embeds it) and decode a single sound file.
      */
     private async loadSound(soundName: string): Promise<void> {
-        if (this.buffers.has(soundName)) return;
+        if (this.closed || this.buffers.has(soundName)) return;
 
         // Another pack can bring the same name while this one loads; its sound stands.
         const source = this.soundSources.get(soundName);
@@ -153,6 +157,7 @@ export class SSWebAudioManager implements IAudioManager {
             const audioBuffer = await this.ctx.decodeAudioData(arrayBuffer);
             if (isCurrent()) this.buffers.set(soundName, audioBuffer);
         } catch (e) {
+            if (this.closed) return;
             console.error(`[SSWebAudioManager] Failed to load sound: ${soundName}`, e);
         } finally {
             // After the decode: a key the playhead crosses during it asks for the sound again.
@@ -186,6 +191,8 @@ export class SSWebAudioManager implements IAudioManager {
      * Plays a preloaded sound instantly. If it's not preloaded, it will fetch and play it (with latency).
      */
     public play(soundName: string, loopNum: number = 1, partIndex: number = -1): AudioBufferSourceNode | null {
+        if (this.closed) return null;
+
         // If context was suspended by autoplay policy, try to resume
         if (this.ctx.state === 'suspended') {
             this.ctx.resume().catch(console.warn);
@@ -260,5 +267,20 @@ export class SSWebAudioManager implements IAudioManager {
     public releaseAll() {
         this.stopAll();
         this.buffers.clear();
+    }
+
+    /**
+     * Stops every sound and gives the AudioContext back to the browser, which
+     * allows only so many. The manager plays nothing afterwards.
+     *
+     * A player closes the manager it made for itself when it is destroyed; one
+     * you made and attached is yours to close.
+     */
+    public close(): void {
+        if (this.closed) return;
+        this.closed = true;
+        this.stopAutoplayResume?.();
+        this.releaseAll();
+        this.ctx.close().catch(() => {});
     }
 }

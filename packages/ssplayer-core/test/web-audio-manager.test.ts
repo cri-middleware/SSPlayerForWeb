@@ -6,17 +6,20 @@ import { SSWebAudioManager } from '../src/SSWebAudioManager.js';
 
 describe('SSWebAudioManager, across packs', () => {
     let played: string[];
+    const close = vi.fn(async () => {});
     let decodeAudioData: ReturnType<typeof vi.fn<(encoded: ArrayBuffer) => Promise<{ duration: number; text: string }>>>;
     const text = (encoded: ArrayBuffer): string => new TextDecoder().decode(encoded);
     const bytes = (content: string): Uint8Array => new TextEncoder().encode(content);
 
     beforeEach(() => {
         played = [];
+        close.mockClear();
         decodeAudioData = vi.fn(async (encoded: ArrayBuffer) => ({ duration: 1, text: text(encoded) }));
         vi.stubGlobal('window', {
             AudioContext: class {
                 state = 'running';
                 currentTime = 0;
+                close = close;
                 decodeAudioData = decodeAudioData;
                 createBufferSource() {
                     const source = {
@@ -77,5 +80,25 @@ describe('SSWebAudioManager, across packs', () => {
         await first;
         manager.play('voice');
         expect(played).toEqual(['two']);
+    });
+
+    it('gives its context back when closed, and plays nothing afterwards', async () => {
+        const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+        const manager = new SSWebAudioManager();
+        await manager.preload([{ name: 'voice', path: 'a/voice.mp3' }]);
+        // A sound still on its way: the browser refuses to decode on a closed context.
+        decodeAudioData.mockRejectedValueOnce(new Error('closed'));
+        const loading = manager.preload([{ name: 'late', path: 'a/late.mp3' }]);
+
+        manager.close();
+        manager.close();
+        await loading;
+
+        expect(close).toHaveBeenCalledOnce();
+        expect(manager.play('voice')).toBeNull();
+        expect(manager.play('late')).toBeNull();
+        expect(played).toEqual([]);
+        expect(error).not.toHaveBeenCalled();
+        error.mockRestore();
     });
 });

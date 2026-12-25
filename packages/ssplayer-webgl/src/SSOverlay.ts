@@ -138,12 +138,14 @@ export class SSOverlay {
 
   /** Track `el`'s rect as `player`'s box. */
   public attach(el: HTMLElement, player: SSPlayer): void {
+    const sharing = [...this.entries].find(([other, otherEl]) => other !== player && otherEl === el)?.[0];
     this.entries.set(player, el);
     player.onDestroy = () => this.detach(player);
     // Assume off-screen until the observer says otherwise, so a player far down
     // a long page never paints a frame before it is scrolled to.
     if (this.io) {
-      player.visible = false;
+      // An element already observed brings no first record, so take what it brought.
+      player.visible = sharing?.visible ?? false;
       this.io.observe(el);
     }
   }

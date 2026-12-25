@@ -102,4 +102,30 @@ describe('SSOverlay', () => {
 
     overlay.destroy();
   });
+
+  // An observer reports an element once when it starts on it, and then on changes.
+  it('shows a player added to an element that is already on screen', () => {
+    vi.stubGlobal('requestAnimationFrame', () => 1);
+    vi.stubGlobal('cancelAnimationFrame', () => {});
+    let report: (records: { target: Element; isIntersecting: boolean }[]) => void = () => {};
+    vi.stubGlobal('IntersectionObserver', class {
+      constructor(cb: typeof report) { report = cb; }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    });
+    const overlay = SSOverlay.getOrCreate('shared-element');
+    const makePlayer = () => Object.assign(Object.create(SSPlayer.prototype) as SSPlayer, { visible: true });
+    const [first, second, other] = [makePlayer(), makePlayer(), makePlayer()];
+    const el = document.createElement('div');
+    overlay.attach(el, first);
+    expect(first.visible).toBe(false);
+    report([{ target: el, isIntersecting: true }]);
+
+    overlay.attach(el, second);
+    overlay.attach(document.createElement('div'), other);
+    expect([first.visible, second.visible, other.visible]).toEqual([true, true, false]);
+    for (const player of [first, second, other]) overlay.detach(player);
+    overlay.destroy();
+  });
 });

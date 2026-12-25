@@ -134,6 +134,24 @@ describe('SSSurface', () => {
     expect(context.set_coordinate_system).toHaveBeenCalledWith(1);
   });
 
+  it.each([[false, 600 - (20 + 40)], [true, 20]])('clips a player to its box, flipY %s', (flipY, y) => {
+    const canvas = makeCanvas();
+    const surface = new SSSurface(canvas, { flipY });
+    const player = surface.createPlayer();
+    player.setBox(10, 20, 30, 40);
+    player.clip = true;
+    surface.draw();
+    expect((canvas.getContext('webgl2') as WebGL2RenderingContext).scissor).toHaveBeenCalledWith(10, y, 30, 40);
+  });
+
+  it('closes the audio manager a player made for itself when it is destroyed', () => {
+    const player = new SSSurface(makeCanvas()).createPlayer();
+    const close = vi.fn();
+    Object.assign(player, { _ownAudio: { close } });
+    player.destroy();
+    expect(close).toHaveBeenCalledOnce();
+  });
+
   it('stops registering the textures of a loadBuffer() another bind overtook', async () => {
     const player = new SSSurface(makeCanvas()).createPlayer();
     const prepareResources = vi.fn(async () => {});
