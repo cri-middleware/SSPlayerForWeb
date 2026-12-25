@@ -11,7 +11,6 @@ description: 任意の表示オブジェクトを指定パーツへ毎フレー�
 | プレイヤー | 追従の方法 |
 |---|---|
 | `SSPlayer`（PixiJS） | `attachToPart()` による自動追従 ＋ プル API |
-| `SSPlayer`（RPG ツクール MZ） | `attachToPart()` による自動追従 ＋ プル API |
 | `SSPlayer`（WebGL） | シーングラフを持たないため**プル API のみ**（`getPartTransform()` ＋ `onFrame()`） |
 
 ::: warning メッシュ（スキン）パーツには直接追従できません
@@ -51,14 +50,14 @@ player.detachFromPart(sword);
 
 | メソッド | 説明 |
 |---|---|
-| `attachToPart(part, target, options?)` | ターゲットをパーツに追従させる。`SSPartAttachment`（`target` と `detach()` を持つハンドル）を返す。**PixiJS / MZ のみ** |
-| `detachFromPart(target)` | その `target` の追従を解除する。**PixiJS / MZ のみ** |
+| `attachToPart(part, target, options?)` | ターゲットをパーツに追従させる。`SSPartAttachment`（`target` と `detach()` を持つハンドル）を返す。**PixiJS のみ** |
+| `detachFromPart(target)` | その `target` の追従を解除する。**PixiJS のみ** |
 | `getPartTransform(part, out?)` | そのパーツの現在フレームの変換行列（2D アフィン `[m00, m01, m10, m11, tx, ty]`。プレイヤーの `flipX` / `flipY` / `offsetX` / `offsetY` を適用済み）。パーツが不明なら `null` |
 | `isPartHidden(part)` | そのパーツが現在フレームで hide かどうか。パーツが不明なら `null` |
 | `isPartSkinnedMesh(part)` | そのパーツが**スキン（ボーンバインド）メッシュ**かどうか。追従先には不向き（上記の警告を参照）。パーツが不明なら `null` |
 | `getPartQuad(part, out?)` | そのパーツを現在フレームで描いている輪郭。`getPartTransform` と同じ空間の 4 隅 `[ltx, lty, rtx, rty, lbx, lby, rbx, rby]`（[パーツの輪郭](#a-parts-outline) を参照）。パーツが不明か非表示、または自分では何も描かないパーツなら `null` |
 | `hitTestPart(x, y, parts?)` | 点を含む輪郭のうち最も手前のパーツのインデックス。`parts`（名前かインデックス。省略時は全パーツ）の中から探し、無ければ `-1` |
-| `onFrame(cb)` | フレームが進むたびに発火する（ワールド行列が確定した後）。PixiJS / MZ では一時停止中も発火する（[再生状態ごとの挙動](#再生状態による違い) を参照）。解除用の関数（`Unsubscribe`）を返す |
+| `onFrame(cb)` | フレームが進むたびに発火する（ワールド行列が確定した後）。PixiJS では一時停止中も発火する（[再生状態ごとの挙動](#再生状態による違い) を参照）。解除用の関数（`Unsubscribe`）を返す |
 | `findPartIndex(partName)` | パーツインデックス。現在のアニメーションに無ければ `-1` |
 
 各メソッドの `part` は**パーツ名**と**パーツインデックス**のどちらでも渡せます（`number | string`）。
@@ -110,7 +109,6 @@ player.detachFromPart(sword);
 | プレイヤー | 駆動のタイミング |
 |---|---|
 | `SSPlayer`（PixiJS） | `renderFrame()` の末尾。そのフレームのメッシュを配置した**後**なので、ターゲットはアニメーションより手前に描画されます |
-| `SSPlayer`（MZ） | `update()` 内、イベント配信の後 |
 | `SSPlayer`（WebGL） | 自動追従はありません（`onFrame` がワールド行列の確定後に発火します） |
 
 `getPartTransform()` が返すのは**アニメーションローカル・Y-down**（パーツが描画される空間そのもの）のアフィン変換行列です。ターゲットをどこに置くかで、一致の度合いが変わります。
@@ -123,8 +121,8 @@ player.detachFromPart(sword);
 
 追従は再生の駆動に乗って動きます。
 
-- **停止中（`stop()`）** — `SSPlayer`（PixiJS / MZ）は `update()` が早期 return するため、`onFrame` は止まり、何も進みません。PixiJS では、`player.frameNo` でのシークや反転・アニメーションの切り替えがあるとそのフレームが再描画され、追従先もそれに合わせて動きますが、`onFrame` は発火しません。MZ では追従を `update()` からだけ駆動するため、動きません。
-- **一時停止中（`pause()`）** — `SSPlayer`（PixiJS / MZ）は追従・`onFrame` とも継続します。`SSPlayer`（WebGL）は `onFrame` を発火しません。
+- **停止中（`stop()`）** — `SSPlayer`（PixiJS）は `update()` が早期 return するため、`onFrame` は止まり、何も進みません。`player.frameNo` でのシークや反転・アニメーションの切り替えがあるとそのフレームが再描画され、追従先もそれに合わせて動きますが、`onFrame` は発火しません。
+- **一時停止中（`pause()`）** — `SSPlayer`（PixiJS）は追従・`onFrame` とも継続します。`SSPlayer`（WebGL）は `onFrame` を発火しません。
 
 ## 手動で追従する（プル API）
 
@@ -210,8 +208,7 @@ for (const name of player.getPartNames()) {
 ## 各ホストからの使い方
 
 - **`<ss-player>` Web Component** — 要素自体は再生系のメソッドだけを持つ薄い皮なので、`el.player`（下層の `SSPlayer`）経由で、`load` イベントの後にプル API を呼び出します。詳しくは [WebGL・Web Components で使う](../usage/webgl.md) を参照してください。
-- **RPG ツクール MZ** — パーツトラッキングに対応するプラグインコマンドはありません。スクリプトから `SSPlayer` のインスタンスを取得して `attachToPart()` を呼んでください。詳しくは [RPG ツクール MZ で使う](../usage/rmmz.md) を参照してください。
-- **TyranoScript / TyranoBuilder** — タグは用意していません。
+- **RPG ツクール MZ・TyranoScript・TyranoBuilder** — 使えません。対応するコマンドやタグが無く、プラグインのプレイヤーをスクリプトから取得することもできません。
 
 ## この機能で扱わないもの
 

@@ -8,7 +8,7 @@ description: .ssab を変えずに、セルマップが結びつけるテクス�
 
 これは Player 側の責務であり、[パーツ制御](./part-overrides.md)とは**別機能**です。あちらは*パーツ 1 つ*が描画するセルを差し替えますが、こちらはセルマップにバインドされた*テクスチャそのもの*を差し替えます。
 
-`SSPlayer`（PixiJS・WebGL の両バックエンド）と RPG ツクール MZ で、同じメソッド名で使えます。各エンジンのテクスチャオブジェクトを渡します。
+PixiJS 版と WebGL 版の `SSPlayer` で、同じメソッド名で使えます。各エンジンのテクスチャオブジェクトを渡します。RPG ツクール MZ・TyranoScript・TyranoBuilder のプラグインでは使えません。
 
 ## 基本的な使い方
 
@@ -31,12 +31,6 @@ const img = new Image();
 img.src = '/assets/sailor_uniform.png';
 await img.decode();
 player.setCellmapTexture('Clothes', img);
-```
-
-```js
-// RPG ツクール MZ — Bitmap を渡す（読み込み方法は任意）
-const bmp = ImageManager.loadBitmap('spritestudio/', 'sailor_uniform');
-player.setCellmapTexture('Clothes', bmp); // ビットマップの準備完了まで自動で遅延適用
 ```
 
 パーツごと・パターンごとにアトラスを用意しておけば、テクスチャの差し替え 1 回でキャラクター全体の着せ替えが完了します。これが効率的なアバターシステムになります。
@@ -72,14 +66,14 @@ player.getReplaceableTextureNames(); // → ["Clothes", "common", "common.png", 
 | `getCellmapTexture(cellmapName)` | 現在のオーバーライド（元テクスチャは返さない）。未設定なら `undefined` |
 | `getReplaceableTextureNames()` | 差し替え対象にできる名前の列挙（セルマップ名＋テクスチャチェンジ対象） |
 
-`texture` はエンジン固有の型です。PixiJS は `Texture`、WebGL は画像ソース（または低レベルの `SSTextureEntry`）、RPG ツクール MZ は `Bitmap` を渡します。
+`texture` はエンジン固有の型です。PixiJS は `Texture`、WebGL は画像ソース（または低レベルの `SSTextureEntry`）を渡します。
 
 ## 注意点
 
 - **同サイズ・同レイアウト前提。** UV・セル矩形は*元*セルマップのピクセル空間のまま返り、実際にバインドしたテクスチャのサイズで正規化されます。解像度が違うと、同じ矩形が別の領域をサンプルします。同サイズ・同レイアウトのアトラスを差し込んでください。
 - **テクスチャチェンジ中のフレームは別の名前でバインドされます。** オーサリングされた `TCHG` が効くフレームでは、パーツはセルマップ名ではなくテクスチャ*ファイル*名のハッシュでバインドします。そのため、そのフレームにはセルマップ名の差し替えは効きません。そのフレームも着せ替えたい場合は、そのファイル名（`getReplaceableTextureNames()` に出る `xxx.png`）を対象にしてください。
 - **復元は再ロードしません。** オーバーライドは読み込み済みテクスチャを*上書き*するのではなく*上に重ねる*ので、`null` で重ねを外すだけで元テクスチャが戻ります。フェッチは発生せず、埋め込み（`--embedded`）テクスチャでも動きます。
-- **所有権。** 渡した `Texture`（PixiJS）や `SSTextureEntry`（WebGL）は呼び出し側の所有物で、プレイヤーは解放しません。生の画像ソース（WebGL）や `Bitmap`（MZ）は*プレイヤー*が所有する GPU テクスチャにアップロードされ、復元・再差し替え・破棄時にプレイヤーが解放します。
+- **所有権。** 渡した `Texture`（PixiJS）や `SSTextureEntry`（WebGL）は呼び出し側の所有物で、プレイヤーは解放しません。生の画像ソース（WebGL）は*プレイヤー*が所有する GPU テクスチャにアップロードされ、復元・再差し替え・破棄時にプレイヤーが解放します。
 - **インスタンスの子はこのプレイヤーのテクスチャを共有します。** そのため、子のサブアニメーションが使っている名前を差し替えると子にも効きます。オーバーライドがインスタンス境界で止まるパーツオーバーライドとは異なります。
 - **別の `.ssab` をバインドすると全オーバーライドが解除されます**（セルマップのハッシュは古いパックに属するため）。
 - **WebGL のコンテキストロストでオーバーライドは破棄されます。** 元テクスチャは自動で再アップロードされます（[リソースとライフサイクル](./resources.md) 参照）が、ランタイムのオーバーライドは復元されません。コンテキストロスト後は再適用してください。
@@ -92,7 +86,6 @@ player.getReplaceableTextureNames(); // → ["Clothes", "common", "common.png", 
 |---|---|
 | `SSPlayer`（PixiJS） | 停止中は ticker が早期 return しますが、オーバーライドと同じく、差し替えると現在フレームを自動で再描画します |
 | `SSPlayer`（WebGL） | 内蔵の RAF ループが毎フレーム無条件に `draw()` するため、そのまま反映されます。**フレームを自前で駆動している場合**（`autoStart: false`）のみ `surface.draw()` を呼んでください |
-| RPG ツクール MZ | MZ が毎フレーム描画するため、そのまま反映されます |
 
 ## Web Component からの使い方
 

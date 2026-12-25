@@ -1,5 +1,5 @@
 ---
-description: "The ssplayer-rmmz plugin commands for RPG Maker MZ: showing an animation, animation control, tracks, part overrides and part tracking, playback, and lip-sync."
+description: "The ssplayer-rmmz plugin commands for RPG Maker MZ: showing an animation, animation control, tracks, part overrides, playback, and lip-sync."
 ---
 
 # RPG Maker MZ plugin commands
@@ -88,11 +88,11 @@ discarded comes back on load. Visibility has no priority mode and is always clea
 animation change. A crossfade (`Transition (ms)` above 0) is the exception: it keeps every
 override.
 
-## Part tracking (script only)
+## What the plugin does not offer
 
-Making a display object of your own follow a part has **no plugin command**. Get the
-`SSPlayer` from a script and call `attachToPart()` — see
-[Part tracking](../customize/part-following.md).
+Making a display object of your own follow a part, and swapping a cellmap's texture, have
+**no plugin command**, and the plugin does not hand its player to scripts, so neither is
+available in RPG Maker MZ.
 
 ## Playback / lifecycle
 

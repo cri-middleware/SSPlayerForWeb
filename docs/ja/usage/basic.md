@@ -127,7 +127,7 @@ player.flipX = velocityX < 0;
 - インスタンスパーツの子アニメーションは、親の反転を階層で受け継ぎます。子に対して個別に設定する必要はありません（設定しても効果はありません）。
 - `getPartTransform()` が返す変換にも反映されます。詳しくは [パーツトラッキング](../customize/part-following.md) を参照してください。
 
-TyranoScript / TyranoBuilder のタグは用意していません。スクリプトからプレイヤーを取得して設定してください。
+TyranoScript / TyranoBuilder には対応するタグが無く、プラグインのプレイヤーをスクリプトから取得することもできないため、設定できません。
 
 ## パーツ照会
 
