@@ -67,6 +67,7 @@ export class SSBlendState extends State {
         super();
         // As State.for2d().
         this.depthTest = false;
+        this.depthMask = false;
         this.blend = true;
     }
 
