@@ -149,7 +149,7 @@ Notes:
 - An instance part's child animation inherits the parent's flip through the hierarchy. There is no need to set it on the child (and doing so has no effect).
 - It is included in what `getPartTransform()` reports — see [part tracking](../customize/part-following.md).
 
-There are no TyranoScript / TyranoBuilder tags for these; reach the player from script instead.
+TyranoScript and TyranoBuilder have no tags for these, and their plugin does not hand its player to scripts, so they cannot be set there.
 
 ## Part lookup
 

@@ -11,7 +11,6 @@ What is offered differs per renderer: a **pull API shared by every player**, wit
 | Player | How to follow |
 |---|---|
 | `SSPlayer` (PixiJS) | Managed following via `attachToPart()` + the pull API |
-| `SSPlayer` (RPG Maker MZ) | Managed following via `attachToPart()` + the pull API |
 | `SSPlayer` (WebGL) | **Pull API only** (`getPartTransform()` + `onFrame()`) — this player has no scene graph |
 
 ::: warning Mesh (skinned) parts cannot be followed directly
@@ -52,14 +51,14 @@ player.detachFromPart(sword);
 
 | Method | Description |
 |---|---|
-| `attachToPart(part, target, options?)` | Makes the target follow the part. Returns an `SSPartAttachment` (a handle carrying `target` and `detach()`). **PixiJS / MZ only** |
-| `detachFromPart(target)` | Stops following for that `target`. **PixiJS / MZ only** |
+| `attachToPart(part, target, options?)` | Makes the target follow the part. Returns an `SSPartAttachment` (a handle carrying `target` and `detach()`). **PixiJS only** |
+| `detachFromPart(target)` | Stops following for that `target`. **PixiJS only** |
 | `getPartTransform(part, out?)` | The part's transform for the current frame, as a 2D affine `[m00, m01, m10, m11, tx, ty]`, with the player's `flipX` / `flipY` / `offsetX` / `offsetY` applied. `null` if the part is unknown |
 | `isPartHidden(part)` | Whether the part is hidden on the current frame. `null` if the part is unknown |
 | `isPartSkinnedMesh(part)` | Whether the part is a **skinned (bone-bound) mesh** — a poor follow target (see the warning above). `null` if the part is unknown |
 | `getPartQuad(part, out?)` | The outline the part is drawn with on the current frame, as four corners `[ltx, lty, rtx, rty, lbx, lby, rbx, rby]` in the same space as `getPartTransform` (see [A part's outline](#a-parts-outline)). `null` if the part is unknown or hidden, or draws nothing of its own |
 | `hitTestPart(x, y, parts?)` | Index of the front-most part whose outline holds the point, among `parts` (names or indices; every part when omitted), or `-1` |
-| `onFrame(cb)` | Fires on each advanced frame, after the world matrices are final — on PixiJS / MZ also while paused (see [Behaviour per playback state](#behaviour-per-playback-state)). Returns an unsubscribe function (`Unsubscribe`) |
+| `onFrame(cb)` | Fires on each advanced frame, after the world matrices are final — on PixiJS also while paused (see [Behaviour per playback state](#behaviour-per-playback-state)). Returns an unsubscribe function (`Unsubscribe`) |
 | `findPartIndex(partName)` | Part index, or `-1` if it isn't in the current animation |
 
 Every `part` argument takes either a **part name** or a **part index** (`number | string`).
@@ -109,7 +108,6 @@ Following is driven after that frame's world matrices are final, so the target u
 | Player | When it is driven |
 |---|---|
 | `SSPlayer` (PixiJS) | At the end of `renderFrame()`, **after** the frame's meshes are placed, so targets draw above the animation |
-| `SSPlayer` (MZ) | In `update()`, after the events are dispatched |
 | `SSPlayer` (WebGL) | No managed following (`onFrame` fires once the world matrices are final) |
 
 `getPartTransform()` returns an affine transformation matrix in **animation-local, Y-down** space — the space the parts themselves are drawn in. How exactly the target matches depends on where you place it.
@@ -122,8 +120,8 @@ Following is driven after that frame's world matrices are final, so the target u
 
 Following rides on the playback drive.
 
-- **Stopped (`stop()`)** — `SSPlayer` (PixiJS / MZ) returns early out of `update()`, so `onFrame` stops and nothing advances. On PixiJS a seek with `player.frameNo` (or a flip or an animation change) still redraws the frame and moves the followers with it, without firing `onFrame`; on MZ followers are driven only from `update()`, so they stay put.
-- **Paused (`pause()`)** — `SSPlayer` (PixiJS / MZ) keeps both the following and `onFrame` running. `SSPlayer` (WebGL) does not fire `onFrame`.
+- **Stopped (`stop()`)** — `SSPlayer` (PixiJS) returns early out of `update()`, so `onFrame` stops and nothing advances. A seek with `player.frameNo` (or a flip or an animation change) still redraws the frame and moves the followers with it, without firing `onFrame`.
+- **Paused (`pause()`)** — `SSPlayer` (PixiJS) keeps both the following and `onFrame` running. `SSPlayer` (WebGL) does not fire `onFrame`.
 
 ## Following by hand (the pull API)
 
@@ -217,8 +215,7 @@ The `examples/part-follow` demo does exactly this: the Ringo character's skinned
 ## Using it from each host
 
 - **`<ss-player>` Web Component** — the element deliberately carries only the playback verbs, so reach the pull API through `el.player` (the `SSPlayer` underneath) once its `load` event has fired. See [WebGL & Web Components](../usage/webgl.md).
-- **RPG Maker MZ** — there are no plugin commands for part tracking. Get the `SSPlayer` instance from a script and call `attachToPart()`. See [RPG Maker MZ](../usage/rmmz.md).
-- **TyranoScript / TyranoBuilder** — no tags are provided.
+- **RPG Maker MZ, TyranoScript, TyranoBuilder** — not available: the plugins have no command or tag for it, and do not hand their player to scripts.
 
 ## What this feature is not for
 
