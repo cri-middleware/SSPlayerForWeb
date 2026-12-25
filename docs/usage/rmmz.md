@@ -197,8 +197,8 @@ official MaterialBase.js plugin:
   characters and pictures.
 - Masks, effects, SpriteStudio's integration shaders (all 13) and instance parts draw as
   they do in the browser WebGL player.
-- Playback advances with the picture, so SS animations pause exactly with the game (menus,
-  message waits). After a menu, a battle or a load, the picture's animation carries on from
+- Playback advances with the picture, so SS animations pause with the game while a
+  menu is open, and keep moving while a message waits. After a menu, a battle or a load, the picture's animation carries on from
   the frame it was on, paused or finished ones included. Tracks start over, and a *Play SS
   Once* or a *Play SS Sequence* that has not reached its last entry gives way to the
   picture's animation from its start.

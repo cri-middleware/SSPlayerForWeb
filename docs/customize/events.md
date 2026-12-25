@@ -39,8 +39,8 @@ the `autoplay` attribute or a host script issued rather than your own code. A
 
 `onAnimationFinished` is the **edge** — it fires once, on the tick playback completed.
 If what you want is the standing state, read `player.isFinished`: it latches on
-completion and stays true until the next `play()` / `setAnimation()` (or a
-`crossfade` on track 0), so a caller that was not subscribed when the edge went by
+completion and stays true until the next `play()`, a `loopCount` write, or another
+animation on track 0 (`setAnimation()`, `setTrackAnimation` or `crossfade`), so a caller that was not subscribed when the edge went by
 can still ask whether the run is over. Neither is raised by `stop()`, which is what
 separates them from `!isPlaying`.
 

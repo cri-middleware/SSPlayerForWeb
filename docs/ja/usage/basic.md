@@ -51,7 +51,8 @@ player.frameNo;             // 現在フレーム。小数（get / set）
 player.speedScale = 1.5;    // 再生速度倍率
 player.isPlaying;           // 再生セッションが有効か（一時停止中も true。isPlaying && !isPausing で「実際に進行中」）
 player.isPausing;           // 一時停止中か
-player.isFinished;          // 設定したループを全て再生し終えたか。次の play() / setAnimation() まで貼り付き、
+player.isFinished;          // 設定したループを全て再生し終えたか。次の play()、loopCount への代入、トラック 0 の
+                            // アニメの切り替え（setAnimation / setTrackAnimation / crossfade）まで貼り付き、
                             // 無限ループでは立たず、stop() でも立たない（＝自然に終わったのか止めたのかを区別できる）
 player.frameRate;                 // フレームレート（get / set）
 player.totalFrames;         // 現在の再生範囲のフレーム数

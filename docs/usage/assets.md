@@ -117,11 +117,14 @@ ssconverter-cli project.sspj --embedded
 |---|---|
 | `-o`, `--out-dir <dir>` | Output directory (Single mode only) |
 | `-e`, `--embedded` | Embed referenced assets into the `.ssab` |
+| `--json` | Print one JSON object with what each project wrote or why it failed, instead of the progress log |
 | `-h`, `--help` | Show help |
+| `-V`, `--version` | Show the version |
 
 ### Batch mode (multiple / whole directory)
 
-Pass multiple file paths, or a directory containing `.sspj` files (recursive).
+Pass multiple file paths, or a directory containing `.sspj` files (recursive). A directory with
+only one `.sspj` in it is converted in Single mode.
 **In this mode `--out-dir` is ignored**, and each output is written next to its source
 as `<name>/`.
 

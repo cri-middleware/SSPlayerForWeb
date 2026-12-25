@@ -61,7 +61,8 @@ player.frameNo;             // current frame, fractional (get / set)
 player.speedScale = 1.5;    // playback speed multiplier
 player.isPlaying;           // a playback session is live — true even while paused (isPlaying && !isPausing = advancing)
 player.isPausing;           // whether playback is paused
-player.isFinished;          // whether every configured loop has played — sticky until the next play()/setAnimation(),
+player.isFinished;          // whether every configured loop has played — sticky until the next play(), a loopCount write,
+                            // or another animation on track 0 (setAnimation / setTrackAnimation / crossfade),
                             // never true on an infinite loop, and NOT raised by stop(), so it tells a run that ended
                             // on its own apart from one you stopped
 player.frameRate;                 // frame rate (get / set)
