@@ -53,6 +53,8 @@ export interface SavedPlayer {
   scale: number;
   loop: number;
   playing: boolean;
+  /** Held by `[ss_pause]`, not stopped. Absent from an older save, which restores as stopped. */
+  paused?: boolean;
   /**
    * Frame the animation was on. Refreshed when the engine announces a save is
    * being taken (`snapsave-start`), because that is the only moment the exact
@@ -117,10 +119,10 @@ export function persistPlayers(kag: TyranoKag, registry: PlayerRegistry): void {
       y: meta.y,
       scale: meta.scale,
       loop: meta.loop,
-      // "Was it advancing", which is what the restore replays: it calls
-      // `play()` for true and `pause()` for false, and `isPlaying` alone stays
-      // true across a pause — so a paused sprite would come back running.
+      // "Was it advancing": `isPlaying` alone stays true across a pause, so a
+      // paused sprite would come back running.
       playing: player.isPlaying && !player.isPausing,
+      paused: player.isPlaying && player.isPausing,
       frame: player.frameNo,
       visible: meta.visible,
       zindex: meta.zindex,

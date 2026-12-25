@@ -648,16 +648,40 @@ export function registerSSTags(tyrano?: TyranoGlobal): boolean {
     skippingEffects() ? Math.min(ms, num(kag.cutTimeWithSkip?.(ms), 0)) : ms;
 
   /**
+   * Whether nothing will move `entry` on for a waiting tag: it was freed, or it
+   * is hidden, itself or with its layer. The overlay updates only what is on
+   * screen, so a hidden character stands still until it is shown again.
+   */
+  const outOfSight = (entry: SSPlayerEntry): boolean => {
+    if (registry.get(entry.meta.name) !== entry) return true;
+    for (let el: HTMLElement | null = entry.element; el; el = el.parentElement) {
+      if (getComputedStyle(el).display === 'none') return true;
+    }
+    return false;
+  };
+
+  /** Call `gone` once `entry` is {@link outOfSight}. Returns a function that stops watching. */
+  const watchOutOfSight = (entry: SSPlayerEntry, gone: () => void): (() => void) => {
+    let id = 0;
+    const poll = (): void => {
+      if (outOfSight(entry)) gone();
+      else id = requestAnimationFrame(poll);
+    };
+    id = requestAnimationFrame(poll);
+    return () => cancelAnimationFrame(id);
+  };
+
+  /**
    * Settles once the fade on `track` is over. Also once nothing will move it:
-   * the player was freed, or its clock is stopped or held — a fade runs on the
-   * character's clock, so waiting on a held one would block the scenario until
-   * something else resumed it, as [ss_wait] avoids too.
+   * the player was freed or hidden, or its clock is stopped or held — a fade runs
+   * on the character's clock, so waiting on a held one would block the scenario
+   * until something else resumed it, as [ss_wait] avoids too.
    */
   const trackFadeDone = (entry: SSPlayerEntry, track: number): Promise<void> =>
     new Promise((resolve) => {
       const poll = (): void => {
         const ip = entry.player.internalPlayer;
-        const over = registry.get(entry.meta.name) !== entry || !ip.isTicking || ip.isHeld
+        const over = outOfSight(entry) || !ip.isTicking || ip.isHeld
           || entry.player.getTrackFadeProgress(track) === undefined;
         if (over) resolve();
         else requestAnimationFrame(poll);
@@ -1392,7 +1416,8 @@ export function registerSSTags(tyrano?: TyranoGlobal): boolean {
       // (a pause is a hold, not a stop), and a held player's animation-end
       // listener can never fire — so waiting on one would block the scenario
       // until something else resumed it.
-      if (!player.isPlaying || player.isPausing || skippingEffects()) {
+      // A hidden one stands still the same way.
+      if (!player.isPlaying || player.isPausing || outOfSight(entry) || skippingEffects()) {
         nextOrder();
         return;
       }
@@ -1402,10 +1427,12 @@ export function registerSSTags(tyrano?: TyranoGlobal): boolean {
         done = true;
         unsubEnd();
         unsubLoop();
+        unwatch();
         nextOrder();
       };
       const unsubEnd = player.onAnimationFinished(finish);
       const unsubLoop = player.onAnimationLooped(finish);
+      const unwatch = watchOutOfSight(entry, finish);
     },
   };
 
@@ -1434,8 +1461,8 @@ export function registerSSTags(tyrano?: TyranoGlobal): boolean {
         return;
       }
       const { player } = entry;
-      // A held or stopped player fires nothing, as for [ss_wait].
-      if (!player.isPlaying || player.isPausing) {
+      // A held, stopped or hidden player fires nothing, as for [ss_wait].
+      if (!player.isPlaying || player.isPausing || outOfSight(entry)) {
         nextOrder();
         return;
       }
@@ -1449,6 +1476,7 @@ export function registerSSTags(tyrano?: TyranoGlobal): boolean {
         unsubSignal();
         unsubEnd();
         unsubLoop();
+        unwatch();
         if (err) report('ss_wait_signal', err);
         nextOrder();
       };
@@ -1479,6 +1507,7 @@ export function registerSSTags(tyrano?: TyranoGlobal): boolean {
       const unsubLoop = player.onAnimationLooped(() => {
         if (++loops >= 2) giveUp('played a whole loop of');
       });
+      const unwatch = watchOutOfSight(entry, () => finish());
     },
   };
 
@@ -1691,14 +1720,15 @@ export function registerSSTags(tyrano?: TyranoGlobal): boolean {
         continue;
       }
       observeLayerOf(entry);
-      if (s.playing) entry.player.play();
-      else entry.player.pause();
+      // pause() holds only what is playing, and [ss_resume] lifts only a pause.
+      if (s.playing || s.paused) entry.player.play();
+      if (!s.playing) entry.player.pause();
       // After play/pause: starting playback rewinds, so seeking first would be
       // undone. A save written before frames were recorded has no frame.
       if (typeof s.frame === 'number') entry.player.frameNo = s.frame;
-      // Re-arm the follow-up only for a player that is actually running;
-      // a paused one would sit on a listener that can never fire.
-      if (s.next && s.playing) armChain(entry, persist);
+      // Not for a stopped player, which would sit on a listener that can never
+      // fire. A paused one waits for its [ss_resume].
+      if (s.next && (s.playing || s.paused)) armChain(entry, persist);
       if (s.chara) needsTalkHooks = true;
     }
     if (needsTalkHooks) ensureTalkHooks();
