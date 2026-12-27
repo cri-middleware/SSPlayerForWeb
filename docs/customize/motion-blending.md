@@ -9,7 +9,7 @@ a cut: a walk underneath, an aiming overlay on top, a one-shot reaction crossfad
 each authored by the artist as an animation of its own.
 
 The methods below are on `SSPlayer` in both the PixiJS and the WebGL packages, under the
-same names, and on RPG Maker MZ's `SSPlayer`. RPG Maker MZ also has plugin commands for tracks
+same names. RPG Maker MZ has plugin commands for tracks instead
 (**Set SS Track**, **Fade SS Track**, **Clear SS Track**) and a `Transition (ms)` on its animation
 commands that crossfades track 0 — see [RPG Maker MZ](../usage/rmmz.md). TyranoScript has `[ss_track]`,
 `[ss_track_fade]` and `[ss_track_clear]`, and `transition=` on `[ss_play]` — see
